@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.coverage
+# Paper full texts are cached locally and never committed: they are not ours to redistribute.
+.lab/
+# Installed copies of skills/, written by `llm-lab install --scope project`.
+.claude/skills/
+.agents/
+.claude/settings.local.json
+# Model weights and run outputs belong outside git.
+experiments/*/runs/
+*.safetensors
