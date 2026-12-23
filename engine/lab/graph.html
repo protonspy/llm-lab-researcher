@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Research graph</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --surface: light-dark(#ffffff, #191919);
+    --ink: light-dark(#191919, #efefef);
+    --muted: light-dark(#666666, #9c9c9c);
+    --line: light-dark(#d9d9d9, #3a3a3a);
+    --paper: light-dark(#257de0, #338ced);
+    --concept: light-dark(#f47230, #e76624);
+    --claim: light-dark(#00b894, #00a888);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; height: 100vh; display: grid; grid-template: auto 1fr / 1fr 24rem;
+    background: var(--surface); color: var(--ink); font: 14px/1.45 system-ui, sans-serif; }
+  header { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: .5rem 1.25rem;
+    align-items: center; padding: .6rem 1rem; border-bottom: 1px solid var(--line); }
+  h1 { font-size: 1rem; margin: 0; }
+  h2 { font-size: 1rem; margin: 0 0 .25rem; overflow-wrap: anywhere; }
+  label { display: inline-flex; gap: .35rem; align-items: center; }
+  input[type=search] { font: inherit; padding: .3rem .5rem; width: 16rem; color: inherit;
+    background: transparent; border: 1px solid var(--muted); border-radius: 6px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .dash { width: 22px; border-top: 2px dashed var(--ink); display: inline-block; }
+  canvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+  main { min-width: 0; min-height: 0; overflow: hidden; }
+  aside { border-left: 1px solid var(--line); overflow: auto; padding: 1rem; }
+  .muted { color: var(--muted); }
+  ul { list-style: none; margin: .75rem 0; padding: 0; }
+  li { padding: .45rem 0; border-top: 1px solid var(--line); }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
+    text-align: left; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+  @media (max-width: 800px) { body { grid-template: auto 55vh 1fr / 1fr; }
+    aside { border-left: 0; border-top: 1px solid var(--line); } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Research graph</h1>
+  <input type="search" id="find" placeholder="Filter by title or id" aria-label="Filter nodes">
+  <label><input type="checkbox" data-kind="paper" checked><span class="dot" style="background:var(--paper)"></span>Papers</label>
+  <label><input type="checkbox" data-kind="concept" checked><span class="dot" style="background:var(--concept)"></span>Concepts</label>
+  <label><input type="checkbox" data-kind="claim" checked><span class="dot" style="background:var(--claim)"></span>Claims</label>
+  <label><input type="checkbox" id="cites">Citations</label>
+  <span><span class="dash"></span> contradicts or qualifies</span>
+</header>
+<main><canvas id="view" aria-label="Graph of papers, concepts and claims; the side panel lists the same links as text"></canvas></main>
+<aside id="panel" aria-live="polite"></aside>
+<script type="application/json" id="data">__GRAPH__</script>
+<script>
+const { nodes, edges } = JSON.parse(document.getElementById("data").textContent);
+const canvas = document.getElementById("view"), pen = canvas.getContext("2d");
+const panel = document.getElementById("panel"), find = document.getElementById("find");
+const cites = document.getElementById("cites");
+const byId = new Map(nodes.map(n => [n.id, n]));
+const degree = new Map();
+for (const e of edges) {
+  e.a = byId.get(e.source); e.b = byId.get(e.target);
+  if (e.type !== "cites") for (const n of [e.a, e.b]) degree.set(n, (degree.get(n) || 0) + 1);
+}
+nodes.forEach((n, i) => {   // a sunflower spiral: even spread, and the same layout every time
+  const r = 26 * Math.sqrt(i + 1), t = i * 2.39996;
+  n.x = r * Math.cos(t); n.y = r * Math.sin(t); n.vx = n.vy = 0;
+  n.size = { paper: 6, concept: 5, claim: 4 }[n.kind] + Math.min(8, Math.sqrt(degree.get(n) || 0) * 1.6);
+});
+let shown = [], links = [], chosen = null, hovered = null, heat = 1;
+const camera = { x: 0, y: 0, zoom: 1 };
+let fitted = false;
+
+function filter() {
+  const kinds = new Set([...document.querySelectorAll("[data-kind]:checked")].map(i => i.dataset.kind));
+  const words = find.value.trim().toLowerCase();
+  const direct = new Set(nodes.filter(n => !words || `${n.id} ${n.title}`.toLowerCase().includes(words)));
+  const near = new Set(direct);
+  if (words) for (const e of edges) if (e.type !== "cites") {
+    if (direct.has(e.a)) near.add(e.b);
+    if (direct.has(e.b)) near.add(e.a);
+  }
+  shown = nodes.filter(n => kinds.has(n.kind) && near.has(n));
+  const set = new Set(shown);
+  links = edges.filter(e => set.has(e.a) && set.has(e.b) && (cites.checked || e.type !== "cites"));
+  heat = 1; fitted = false;
+}
+function step() {
+  for (let i = 0; i < shown.length; i++) for (let j = i + 1; j < shown.length; j++) {
+    const a = shown[i], b = shown[j];
+    const dx = a.x - b.x || .1, dy = a.y - b.y || .1, d2 = dx * dx + dy * dy + 40;
+    const f = 2600 / d2 / Math.sqrt(d2);
+    a.vx += dx * f; a.vy += dy * f; b.vx -= dx * f; b.vy -= dy * f;
+  }
+  for (const e of links) {
+    const dx = e.b.x - e.a.x, dy = e.b.y - e.a.y, d = Math.hypot(dx, dy) || 1;
+    const f = (d - 80) / d * (e.type === "cites" ? .004 : .03);
+    e.a.vx += dx * f; e.a.vy += dy * f; e.b.vx -= dx * f; e.b.vy -= dy * f;
+  }
+  for (const n of shown) {
+    n.vx = (n.vx - n.x * .006) * .8; n.vy = (n.vy - n.y * .006) * .8;
+    n.x += n.vx * heat; n.y += n.vy * heat;
+  }
+  heat *= .99;
+}
+function fit() {
+  if (!shown.length) return;
+  const xs = shown.map(n => n.x), ys = shown.map(n => n.y);
+  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  camera.x = (x0 + x1) / 2; camera.y = (y0 + y1) / 2;
+  camera.zoom = Math.min(2, canvas.clientWidth / (x1 - x0 + 220), canvas.clientHeight / (y1 - y0 + 90));
+}
+const short = t => t.length > 34 ? t.slice(0, 33).trimEnd() + "…" : t;
+function draw() {
+  const w = canvas.clientWidth, h = canvas.clientHeight, ratio = devicePixelRatio || 1;
+  if (canvas.width !== Math.round(w * ratio) || canvas.height !== Math.round(h * ratio)) {
+    canvas.width = Math.round(w * ratio); canvas.height = Math.round(h * ratio);
+  }
+  const probe = name => resolved[name];
+  const focus = hovered || chosen, near = new Set(focus ? [focus] : []);
+  if (focus) for (const e of links) { if (e.a === focus) near.add(e.b); if (e.b === focus) near.add(e.a); }
+  pen.setTransform(ratio, 0, 0, ratio, 0, 0); pen.clearRect(0, 0, w, h);
+  pen.translate(w / 2, h / 2); pen.scale(camera.zoom, camera.zoom); pen.translate(-camera.x, -camera.y);
+  for (const e of links) {
+    const lit = focus && (e.a === focus || e.b === focus);
+    pen.globalAlpha = focus && !lit ? .15 : 1;
+    pen.strokeStyle = probe(e.tension || lit ? "ink" : "line");
+    pen.lineWidth = (e.tension ? 1.8 : 1) / camera.zoom;
+    pen.setLineDash(e.tension ? [6 / camera.zoom, 4 / camera.zoom] : []);
+    pen.beginPath(); pen.moveTo(e.a.x, e.a.y); pen.lineTo(e.b.x, e.b.y); pen.stroke();
+  }
+  pen.setLineDash([]);
+  for (const n of shown) {
+    pen.globalAlpha = focus && !near.has(n) ? .2 : 1;
+    pen.beginPath(); pen.arc(n.x, n.y, n.size, 0, 7);
+    pen.fillStyle = probe(n.kind); pen.fill();
+    pen.lineWidth = 2; pen.strokeStyle = probe("surface"); pen.stroke();
+  }
+  // Labels go on last, most connected first, and give way when they would overlap.
+  pen.setTransform(ratio, 0, 0, ratio, 0, 0); pen.font = "12px system-ui, sans-serif";
+  pen.textBaseline = "middle"; pen.globalAlpha = 1;
+  const boxes = [], order = [...shown].sort((a, b) =>
+    (near.has(b) - near.has(a)) || (b.kind === "concept") - (a.kind === "concept") || b.size - a.size);
+  for (const n of order) {
+    if (focus && !near.has(n)) continue;
+    if (!focus && n.kind === "claim") continue;
+    const label = short(n.title), x = (n.x - camera.x) * camera.zoom + w / 2 + n.size * camera.zoom + 4;
+    const y = (n.y - camera.y) * camera.zoom + h / 2, width = pen.measureText(label).width;
+    if (boxes.some(b => x < b[2] && x + width > b[0] && y - 8 < b[3] && y + 8 > b[1])) continue;
+    boxes.push([x, y - 8, x + width, y + 8]);
+    pen.lineWidth = 3; pen.strokeStyle = probe("surface"); pen.strokeText(label, x, y);
+    pen.fillStyle = probe("ink"); pen.fillText(label, x, y);
+  }
+}
+const resolved = {};
+function colours() {   // canvas cannot read light-dark(), so let the browser resolve it once
+  const swatch = document.body.appendChild(document.createElement("i"));
+  for (const name of ["surface", "ink", "line", "paper", "concept", "claim"]) {
+    swatch.style.color = `var(--${name})`; resolved[name] = getComputedStyle(swatch).color;
+  }
+  swatch.remove();
+}
+function frame() {
+  if (heat > .02) { step(); if (!fitted) fit(); if (heat < .05) fitted = true; }
+  draw(); requestAnimationFrame(frame);
+}
+function add(parent, tag, text, cls) {
+  const el = parent.appendChild(document.createElement(tag));
+  el.textContent = text; if (cls) el.className = cls; return el;
+}
+function describe() {
+  panel.replaceChildren();
+  const list = (title, items) => {
+    add(panel, "h2", title);
+    const ul = add(panel, "ul", "");
+    for (const [lead, node, detail] of items) {
+      const li = add(ul, "li", "");
+      if (lead) add(li, "div", lead, "muted");
+      const go = add(li, "button", node.title); go.onclick = () => choose(node);
+      if (detail) add(li, "div", detail);
+    }
+  };
+  if (!chosen) {
+    add(panel, "p", "Select a node to see its links and the reason for each one.", "muted");
+    list("Tensions", edges.filter(e => e.tension).map(e => [`${e.source} ${e.type} ${e.target}`, e.a, e.why]));
+    list("Most connected papers", nodes.filter(n => n.kind === "paper")
+      .sort((a, b) => (degree.get(b) || 0) - (degree.get(a) || 0)).slice(0, 15).map(n => [n.id, n, ""]));
+    return;
+  }
+  const back = add(panel, "button", "Back to overview"); back.onclick = () => choose(null);
+  add(panel, "p", [chosen.kind, chosen.id, chosen.date].filter(Boolean).join(" · "), "muted");
+  if (chosen.kind === "paper") {
+    const link = add(add(panel, "p", ""), "a", "Open on alphaXiv");
+    link.href = `https://www.alphaxiv.org/abs/${chosen.id}`; link.rel = "noreferrer"; link.style.color = "inherit";
+  }
+  const mine = edges.filter(e => e.a === chosen || e.b === chosen)
+    .sort((a, b) => (a.type === "cites") - (b.type === "cites") || b.tension - a.tension);
+  list(chosen.title, mine.map(e => {
+    const out = e.a === chosen, basis = e.basis ? ` (${e.basis})` : "";
+    return [`${out ? "" : "← "}${e.type}${basis}`, out ? e.b : e.a, e.why];
+  }));
+}
+function choose(node) { chosen = node; describe(); panel.scrollTop = 0; }
+function under(event) {
+  const box = canvas.getBoundingClientRect();
+  const x = (event.clientX - box.left - box.width / 2) / camera.zoom + camera.x;
+  const y = (event.clientY - box.top - box.height / 2) / camera.zoom + camera.y;
+  let best = null, reach = Infinity;
+  for (const n of shown) {
+    const d = Math.hypot(n.x - x, n.y - y) - n.size;
+    if (d < 8 / camera.zoom && d < reach) { best = n; reach = d; }
+  }
+  return best;
+}
+let drag = null;
+canvas.onpointerdown = e => { canvas.setPointerCapture(e.pointerId); drag = { x: e.clientX, y: e.clientY, node: under(e), moved: false }; };
+canvas.onpointermove = e => {
+  if (!drag) { hovered = under(e); canvas.style.cursor = hovered ? "pointer" : "grab"; return; }
+  const dx = (e.clientX - drag.x) / camera.zoom, dy = (e.clientY - drag.y) / camera.zoom;
+  if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 4) return;
+  drag.moved = fitted = true; drag.x = e.clientX; drag.y = e.clientY;
+  if (drag.node) { drag.node.x += dx; drag.node.y += dy; } else { camera.x -= dx; camera.y -= dy; }
+};
+canvas.onpointerup = () => { if (drag && !drag.moved) choose(drag.node); drag = null; };
+canvas.onpointerleave = () => { hovered = null; };
+canvas.addEventListener("wheel", e => { e.preventDefault(); fitted = true;
+  camera.zoom = Math.min(6, Math.max(.15, camera.zoom * Math.exp(-e.deltaY * .0015))); }, { passive: false });
+document.querySelectorAll("header input").forEach(i => i.addEventListener("input", filter));
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", colours);
+colours(); filter(); describe(); for (let i = 0; i < 150; i++) step(); fit(); frame();
+</script>
+</body>
+</html>
