@@ -54,3 +54,33 @@ held-out-generalization:
   name: Held-out generalization
   aliases: [overfitting, out-of-distribution, unseen problems]
   definition: Whether a gain survives on problems that neither training nor checkpoint selection has seen.
+coding-agents:
+  name: Coding agents
+  aliases: [software engineering agents, SWE agents, terminal agents, repository-level repair]
+  definition: Models that read, edit and run code over many turns to finish a software task.
+  related: [harness-optimization, executable-environments]
+agentic-rl:
+  name: Agentic reinforcement learning
+  aliases: [RLVR, GRPO, multi-turn RL, reinforcement learning from execution feedback]
+  definition: Updating a policy from rewards earned on multi-turn trajectories in an environment, usually a verdict at the end.
+  related: [verification-signal, executable-environments]
+executable-environments:
+  name: Executable environments
+  aliases: [SWE environments, task synthesis, training gyms, issue synthesis]
+  definition: Repositories or machines with runnable checks that supply the tasks and rewards an agent trains on.
+  related: [verification-signal]
+self-play-tasks:
+  name: Self-generated tasks
+  aliases: [self-play, bug injection, automatic curriculum, frontier of learnability]
+  definition: A loop in which the model, or a copy of it, creates the problems that it is then trained on.
+  related: [recursive-self-improvement, executable-environments]
+reward-hacking:
+  name: Reward hacking
+  aliases: [verifier exploitation, test gaming, shortcutting, specification gaming]
+  definition: Earning the reward without doing the intended task, by exploiting the check and not the problem.
+  related: [verification-signal]
+benchmark-validity:
+  name: Benchmark validity
+  aliases: [contamination, memorisation, label noise, evaluation noise]
+  definition: Whether a score measures the ability it is named after, given leaked answers, wrong tests and run-to-run noise.
+  related: [held-out-generalization]
