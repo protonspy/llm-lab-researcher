@@ -7,6 +7,7 @@ import os
 import re
 import unicodedata
 from dataclasses import dataclass, field
+from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
@@ -14,13 +15,20 @@ import yaml
 
 PAPER_ID = re.compile(r"(?:\d{4}\.\d{4,5}|[a-z][a-z-]*(?:\.[A-Z]{2})?/\d{7})")
 CLAIM_ID = re.compile(r"C\d+")
+HYPOTHESIS_ID = re.compile(r"H\d+")
+DATE = re.compile(r"\d{4}-\d\d-\d\d")
+NUMBER = re.compile(r"(?<![\w.])\d+(?:\.\d+)?")
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 CITATION = re.compile(rf"\[({PAPER_ID.pattern})(?:#({CLAIM_ID.pattern}))?\]\(([^)\s]+)\)")
 
+# The PDF adds what arXiv's HTML loses, tables above all.
+TEXTS = (".txt", ".pdf.md")
 READ_DEPTHS = ("full", "partial", "abstract")
 CLAIM_KINDS = ("empirical", "theoretical", "position")
 RELATION_TYPES = ("extends", "uses", "evaluates", "supports", "qualifies", "contradicts")
 RELATION_BASES = ("stated", "inferred")
+# ``open`` means not looked into yet; ``untested`` means looked into, and nobody has measured it.
+VERDICTS = ("open", "untested", "favoured", "disputed", "refuted")
 EXPERIMENT_STATUSES = ("proposed", "running", "done")
 OUTCOMES = ("supports", "contradicts", "inconclusive")
 
@@ -149,6 +157,16 @@ def relations_of(note: Document) -> list[dict[str, Any]]:
     return [r for r in note.meta.get("relations") or [] if isinstance(r, dict) and r.get("to")]
 
 
+def hypotheses_of(topic: Document) -> list[dict[str, Any]]:
+    """The well-formed hypotheses of a topic."""
+    return [h for h in topic.meta.get("hypotheses") or [] if isinstance(h, dict) and h.get("id")]
+
+
+def evidence_of(hypothesis: dict[str, Any]) -> list[str]:
+    """Every claim a hypothesis was weighed against, on either side."""
+    return [str(claim) for side in ("for", "against") for claim in hypothesis.get(side) or []]
+
+
 def normalise(text: str) -> str:
     """Reduce text to lower-case letters and digits, so line breaks and dashes do not matter."""
     folded = unicodedata.normalize("NFKC", text).casefold()
@@ -167,6 +185,34 @@ def quote_in_text(quote: str, text: str) -> bool:
             return False
         position = found + len(fragment)
     return bool(fragments)
+
+
+def _plain_numbers(text: str) -> str:
+    """Drop thousands separators, and LaTeX commands that touch a number as in ``\\sim305``."""
+    return re.sub(r",(?=\d{3}(?!\d))", "", re.sub(r"\\[a-zA-Z]+", " ", text))
+
+
+def absent_numbers(claim: str, text: str) -> list[str]:
+    """Numbers a claim states that its paper never prints, not even with more decimals.
+
+    A number that is printed may still be the wrong one: this finds mistakes and proves nothing.
+    """
+    printed = {Decimal(number) for number in NUMBER.findall(_plain_numbers(text))}
+    absent = []
+    for number in dict.fromkeys(NUMBER.findall(_plain_numbers(claim))):
+        stated = Decimal(number)
+        half = Decimal(5).scaleb(int(stated.as_tuple().exponent) - 1)
+        rounds = "." in number and any(abs(stated - other) <= half for other in printed)
+        if stated not in printed and not rounds:
+            absent.append(number)
+    return absent
+
+
+def paper_text(base: Base, paper_id: str) -> str | None:
+    """The cached text of a paper: its HTML, its PDF, or both one after the other."""
+    stem = base.text_cache / file_stem(paper_id)
+    found = [f"{stem}{suffix}" for suffix in TEXTS if Path(f"{stem}{suffix}").is_file()]
+    return "\n".join(Path(path).read_text(encoding="utf-8") for path in found) or None
 
 
 @dataclass
@@ -205,6 +251,8 @@ def check(base: Base) -> Report:
         _check_note(base, paper_id, note, targets, report)
     for name, document in [*base.topics.items(), *base.experiments.items()]:
         _check_citations(name, document, targets, report)
+    for name, document in base.topics.items():
+        _check_hypotheses(name, document, claims, report)
     for name, document in base.experiments.items():
         _check_experiment(name, document, claims, report)
     return report
@@ -229,8 +277,7 @@ def _check_note(
         if concept not in base.concepts:
             problem(f"unknown concept `{concept}`")
 
-    source = base.text_cache / f"{file_stem(paper_id)}.txt"
-    text = source.read_text(encoding="utf-8") if source.is_file() else None
+    text = paper_text(base, paper_id)
     if text is None and depth == "abstract" and paper_id in base.papers:
         text = base.papers[paper_id]["abstract"]
     seen: set[str] = set()
@@ -254,6 +301,13 @@ def _check_note(
                 report.quotes_verified += 1
             else:
                 problem(f"{claim_id}: quote not found in the paper text")
+        if text is not None and not claim.get("derived"):
+            absent = absent_numbers(str(claim.get("text", "")), text)
+            if absent:
+                problem(
+                    f"{claim_id}: {', '.join(absent)} not in the paper text; correct the claim, "
+                    "or say in `derived` where the number comes from"
+                )
 
     for relation in note.meta.get("relations") or []:
         if not isinstance(relation, dict):
@@ -281,6 +335,47 @@ def _check_citations(name: str, document: Document, targets: set[str], report: R
             resolved = document.path.parent / link.split("#")[0]
             if resolved.stem != file_stem(paper_id) or not resolved.is_file():
                 report.problems.append(f"{name}: link for `{target}` points to `{link}`")
+
+
+def _check_hypotheses(name: str, document: Document, claims: set[str], report: Report) -> None:
+    entries = document.meta.get("hypotheses") or []
+    known = [h.get("id") for h in entries if isinstance(h, dict)]
+    for entry in entries:
+        if not isinstance(entry, dict) or not HYPOTHESIS_ID.fullmatch(str(entry.get("id"))):
+            report.problems.append(f"{name}: every hypothesis needs an id such as H1")
+            continue
+
+        def problem(message: str, label: str = f"{name}: {entry['id']}") -> None:
+            report.problems.append(f"{label}: {message}")
+
+        if known.count(entry["id"]) > 1:
+            problem("id used twice")
+        for key in ("says", "predicts"):
+            if not entry.get(key):
+                problem(f"missing {key}")
+        rivals = entry.get("rivals") or []
+        if not rivals or entry["id"] in rivals or not set(rivals) <= set(known):
+            problem("rivals must name at least one other hypothesis of this topic")
+        for claim in evidence_of(entry):
+            if claim not in claims:
+                problem(f"`{claim}` is not a claim")
+        supporting, opposing = (set(map(str, entry.get(side) or [])) for side in ("for", "against"))
+        if supporting & opposing:
+            problem("a claim cannot be both for and against")
+        challenged = entry.get("challenged")
+        if challenged and not DATE.fullmatch(str(challenged)):
+            problem("challenged must be a date, YYYY-MM-DD")
+        verdict = entry.get("verdict")
+        if verdict not in VERDICTS:
+            problem(f"verdict must be one of {', '.join(VERDICTS)}")
+        if verdict == "favoured" and len({c.split("#")[0] for c in supporting}) < 2:
+            problem("favoured needs claims for it from at least two papers")
+        if verdict == "favoured" and not challenged:
+            problem("favoured needs the date of an attempt to refute it, in `challenged`")
+        if verdict == "disputed" and not (supporting and opposing):
+            problem("disputed needs claims on both sides")
+        if verdict == "refuted" and not opposing:
+            problem("refuted needs a claim against it")
 
 
 def _check_experiment(name: str, document: Document, claims: set[str], report: Report) -> None:

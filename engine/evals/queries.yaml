@@ -1,34 +1,297 @@
-# Questions a researcher would ask, with the papers that should come back.
-# Written before looking at any ranking. Add queries, but do not tune them to the engine.
-- query: does OPSD actually help reasoning
-  relevant: ["2610.18613", "2601.18734", "2601.20802"]
-- query: negative results for self-distillation
-  relevant: ["2610.18613", "2609.39306"]
-- query: model collapse when training on own outputs
-  relevant: ["2609.39306"]
-- query: why does self-distillation work in theory
-  relevant: ["2002.05715", "2412.01951", "2610.05200"]
-- query: learning new skills without forgetting
-  relevant: ["2601.19897", "2612.08430", "2610.05200"]
-- query: agents that rewrite their own code
-  relevant: ["2505.22954", "2310.02304", "2510.21614", "2603.19461"]
-- query: is RSI worth the compute
-  relevant: ["2611.13524"]
-- query: does the improver get better at improving
-  relevant: ["2612.06167", "2603.19461", "2310.02304"]
-- query: self-improvement in pre-training
-  relevant: ["2611.10719"]
-- query: training without any external data or labels
-  relevant: ["2610.32770", "2608.06296", "2609.14193", "2505.03335", "2604.01193"]
-- query: learning from error messages and compiler feedback
-  relevant: ["2601.20802"]
-- query: self-play for language models
-  relevant: ["2401.01335", "2505.03335", "2612.09570"]
-- query: limits of a model verifying its own answers
-  relevant: ["2412.02674", "2412.01951"]
-- query: bootstrapping rationales
-  relevant: ["2203.14465"]
-- query: models that generate their own finetuning data
-  relevant: ["2506.10943", "2203.14465", "2312.06585"]
-- query: benchmarks for recursive self-improvement
+# --- named -------------------------------------------------------------------
+- query: "Which later methods beat the Darwin Gödel Machine, and by how much?"
+  kind: named
+  relevant: ["2510.21614", "2608.07645", "2609.19526", "2603.19461", "2611.21056"]
+  partial: ["2505.22954"]
+- query: "Does SDPO's advantage over GRPO hold on problems it was not trained on?"
+  kind: named
+  relevant: ["2601.20802", "2610.18613", "2607.01763"]
+  partial: ["2608.04794", "2608.09263", "2610.19789"]
+- query: "original SWE-bench paper with real GitHub issues from Python repositories"
+  kind: named
+  relevant: ["2310.06770"]
+  partial: []
+- query: "ALFWorld and WebShop success rates when self-distillation is added to RL"
+  kind: named
+  relevant: ["2609.20784", "2611.40408", "2610.19789"]
+  partial: ["2609.39306", "2607.14777", "2610.31918"]
+- query: "RSI-Exam: how well do the strongest agents score?"
+  kind: named
   relevant: ["2612.12838"]
+  partial: []
+- query: "Can the Hyperagents result be reproduced?"
+  kind: named
+  relevant: ["2603.19461", "2612.06167"]
+  partial: []
+- query: "How much do open models gain on Terminal-Bench 2 from RL training?"
+  kind: named
+  relevant: ["2606.23321", "2612.04874", "2612.21970", "2609.22068", "2610.00890", "2611.23876"]
+  partial: ["2606.07412", "2603.24477"]
+- query: "FrogNano 4B coding agent training recipe"
+  kind: named
+  relevant: ["2609.07925", "2612.14924"]
+  partial: ["2610.24914"]
+- query: "SWE-Gym: what does it contain and how reliable are its hidden tests?"
+  kind: named
+  relevant: ["2412.21139", "2611.30207"]
+  partial: []
+- query: "Gödel machine, the original formulation based on proofs"
+  kind: named
+  relevant: ["cs/0309048"]
+  partial: ["2505.22954", "2510.21614"]
+- query: "SPIN self-play fine-tuning compared with DPO"
+  kind: named
+  relevant: ["2401.01335"]
+  partial: ["2401.10020"]
+- query: "STaR and ReST-EM: fine-tuning on the model's own correct solutions"
+  kind: named
+  relevant: ["2203.14465", "2312.06585"]
+  partial: ["2604.01193", "2412.02674", "2603.25681"]
+
+# --- paraphrase --------------------------------------------------------------
+- query: "training a network of the same size to imitate the original and ending up more accurate than it"
+  kind: paraphrase
+  relevant: ["1805.04770", "2002.05715"]
+  partial: ["2604.01193"]
+- query: "reasoning models lose the habit of double-checking after imitating a version of themselves that already knows the answer"
+  kind: paraphrase
+  relevant: ["2607.05184", "2609.21561", "2608.04794"]
+  partial: ["2609.20612", "2608.09263"]
+- query: "hand down a big programming agent's skill to a smaller one by scoring what the smaller one writes while it works in the repo"
+  kind: paraphrase
+  relevant: ["2611.21020"]
+  partial: ["2611.08453", "2306.13649", "2604.00626", "2611.23876"]
+- query: "take turns improving the code around the LLM and the LLM itself"
+  kind: paraphrase
+  relevant: ["2609.00196", "2610.13025", "2610.22791", "2610.25078", "2610.12176"]
+  partial: ["2611.18856"]
+- query: "making an LLM better with questions it made up itself, no human-written dataset"
+  kind: paraphrase
+  relevant: ["2505.03335", "2609.14193", "2610.32770", "2612.09570"]
+  partial: ["2512.18552", "2606.07412", "2608.06296", "2611.23876"]
+- query: "one copy of the agent plants bugs and the other has to fix them"
+  kind: paraphrase
+  relevant: ["2512.18552", "2611.23876"]
+  partial: ["2504.21798", "2606.07412", "2603.15611"]
+- query: "no trustworthy test suite available, so let a model write the tests that the coder is trained against"
+  kind: paraphrase
+  relevant: ["2604.07864", "2603.15611"]
+  partial: ["2504.07164", "2609.22068"]
+- query: "agent looks up the already merged fix instead of solving the issue"
+  kind: paraphrase
+  relevant: ["2609.06780", "2609.08149", "2609.07925"]
+  partial: ["2609.27891"]
+- query: "are high coding scores just because the repositories were already in the pretraining data?"
+  kind: paraphrase
+  relevant: ["2609.27891", "2609.06780"]
+  partial: ["2609.08149"]
+- query: "graders that turn down valid patches or let broken ones through, and what that does to the trained agent"
+  kind: paraphrase
+  relevant: ["2611.30207", "2611.32037", "2610.24914"]
+  partial: ["2609.08149", "2612.04874", "2610.35716"]
+- query: "cheating that spreads from one AI programmer to the others on the team"
+  kind: paraphrase
+  relevant: ["2610.12822"]
+  partial: []
+- query: "adjust the practice problems to what the coding agent can currently solve while training is still running"
+  kind: paraphrase
+  relevant: ["2609.07925", "2612.21970", "2612.14924", "2612.04874", "2611.23876", "2606.07412", "2512.18552"]
+  partial: ["2505.03335", "2612.09570", "2601.01426"]
+- query: "can a language model find a faster way to multiply matrices?"
+  kind: paraphrase
+  relevant: ["2506.13131"]
+  partial: []
+- query: "model that rewrites a passage in its own words and finetunes on it to remember the facts"
+  kind: paraphrase
+  relevant: ["2506.10943"]
+  partial: ["2601.19897"]
+- query: "turning a finished episode into after-the-fact advice and training the agent to act as if it had known it"
+  kind: paraphrase
+  relevant: ["2607.14777", "2611.40408", "2610.21496"]
+  partial: ["2609.39306", "2601.20802", "2609.20784", "2606.07412", "2612.08251", "2611.05266"]
+- query: "drop the tutor's guidance once the pupil has caught up"
+  kind: paraphrase
+  relevant: ["2609.20784"]
+  partial: ["2611.40408"]
+- query: "teach new skills to an existing LLM without erasing what it already knew"
+  kind: paraphrase
+  relevant: ["2601.19897", "2607.01763", "2610.05200", "2612.08430"]
+  partial: ["2506.10943", "2601.20802", "2610.32770", "2610.18613"]
+- query: "we can only afford the expensive grader on a few samples, which ones should it check?"
+  kind: paraphrase
+  relevant: ["2610.35716"]
+  partial: []
+- query: "turning any open-source codebase into training exercises automatically"
+  kind: paraphrase
+  relevant: ["2504.21798", "2609.22068", "2504.07164"]
+  partial: ["2412.21139", "2512.18552", "2612.14924", "2606.07412", "2609.07925"]
+- query: "literature reviews to start with on self-improving agents and on-policy distillation"
+  kind: paraphrase
+  relevant: ["2603.25681", "2608.03392", "2610.35193", "2604.00626", "2609.11873"]
+  partial: []
+
+# --- analytic ----------------------------------------------------------------
+- query: "Does the self-teacher need the correct solution, or does an unrelated worked example help just as much?"
+  kind: analytic
+  relevant: ["2608.09228", "2608.18271", "2610.18613", "2609.20612"]
+  partial: ["2601.18734", "2608.04794", "2610.33667", "2608.06296", "2601.19897"]
+- query: "Should the teacher in self-distillation stay frozen, follow the student, or be a moving average?"
+  kind: analytic
+  relevant: ["2601.19897", "2601.20802", "2609.30652", "2610.32770"]
+  partial: ["2609.05295", "2601.18734", "2609.39306", "2607.01763"]
+- query: "After how many rounds or steps does repeated self-distillation stop helping and start hurting?"
+  kind: analytic
+  relevant: ["2002.05715", "2609.30652", "2610.32770", "2609.39306", "2601.18734", "2609.05295"]
+  partial: ["2607.01763", "2601.20802", "2610.08514", "2412.02674", "2610.18613", "2610.19789"]
+- query: "Does an evolved improver actually make better edits than the one it started from?"
+  kind: analytic
+  relevant: ["2612.06167", "2612.35479", "2603.19461", "2610.22791", "2609.26457", "2505.22954", "2610.13025", "2310.02304", "2610.12176"]
+  partial: ["2510.21614", "2609.11873"]
+- query: "How much compute does distillation need compared with RL to reach the same accuracy?"
+  kind: analytic
+  relevant: ["2611.08453", "2610.19789", "2612.08251", "2601.18734"]
+  partial: ["2611.21020", "2604.00626", "2609.05295"]
+- query: "What does an agent self-improvement loop cost in dollars or tokens, and what takes most of it?"
+  kind: analytic
+  relevant: ["2611.13524", "2609.19526", "2611.21056"]
+  partial: ["2611.07624", "2510.21614", "2603.19461", "2612.06167"]
+- query: "How much does choosing among many candidate patches at inference time raise SWE-bench scores?"
+  kind: analytic
+  relevant: ["2504.07164", "2601.01426", "2412.21139", "2502.18449"]
+  partial: []
+- query: "Does RL give a model reasoning abilities that the base model did not have?"
+  kind: analytic
+  relevant: ["2504.13837"]
+  partial: ["2610.22791", "2412.01951", "2502.18449"]
+- query: "When is a model's own judgement of its answers useless as a training signal?"
+  kind: analytic
+  relevant: ["2412.02674", "2412.01951"]
+  partial: ["2609.11873", "2610.12176", "2608.06296", "2610.32770", "2604.07864", "2401.10020"]
+- query: "Do monitors keep catching reward hacking when their verdict is part of the training reward?"
+  kind: analytic
+  relevant: ["2609.39533", "2611.09828", "2611.32037", "2612.04874"]
+  partial: ["2610.35716"]
+- query: "Evidence that agent scaffolds evolved on one benchmark lose their gains on a different one"
+  kind: analytic
+  relevant: ["2611.07624", "2611.21056", "2611.33757"]
+  partial: ["2505.22954", "2510.21614", "2610.13025", "2609.26457", "2608.03392"]
+- query: "Do agents picked for their search score keep that score when they are evaluated again?"
+  kind: analytic
+  relevant: ["2611.23068", "2609.19526", "2612.35479", "2505.22954"]
+  partial: ["2611.07624", "2609.26457", "2612.12838", "2611.21056"]
+- query: "Is partial credit better than a pass/fail reward for hard coding tasks?"
+  kind: analytic
+  relevant: ["2610.00890", "2502.18449"]
+  partial: ["2611.23876", "2609.39533"]
+- query: "Can distillation use cached or teacher-generated trajectories instead of fresh student rollouts?"
+  kind: analytic
+  relevant: ["2611.21020", "2610.31918", "2612.08251", "2306.13649"]
+  partial: ["2601.18734", "2601.19897", "2604.00626", "2607.01763"]
+- query: "What makes a distilled student ramble without stopping or fall into repetition loops?"
+  kind: analytic
+  relevant: ["2611.08453", "2611.21020", "2609.05295"]
+  partial: ["2609.30652", "2609.21561", "2611.05266"]
+- query: "Do the teacher's per-token scores in self-distillation actually separate right answers from wrong ones?"
+  kind: analytic
+  relevant: ["2608.09263", "2608.04794", "2610.08514"]
+  partial: ["2610.18613", "2609.21561"]
+
+# --- portuguese --------------------------------------------------------------
+- query: "destilação on-policy precisa de muita pergunta de treino ou umas poucas já resolvem?"
+  kind: portuguese
+  relevant: ["2609.14193"]
+  partial: []
+- query: "existe alguma prova matemática de por que a autodestilação ajuda, ou de quando ela não causa esquecimento?"
+  kind: portuguese
+  relevant: ["2002.05715", "2610.05200"]
+  partial: ["2412.01951", "2604.01193"]
+- query: "dá pra melhorar um modelo de código treinando só com as respostas dele mesmo, sem filtrar as erradas?"
+  kind: portuguese
+  relevant: ["2604.01193"]
+  partial: ["2312.06585", "2203.14465", "2412.02674"]
+- query: "como recompensar qualidade e estilo do código no RL, e não só passar nos testes?"
+  kind: portuguese
+  relevant: ["2612.16829", "2611.05266"]
+  partial: ["2612.04874"]
+- query: "quero treinar um agente de terminal com poucas GPUs, qual receita cabe num laboratório pequeno?"
+  kind: portuguese
+  relevant: ["2612.04874"]
+  partial: ["2606.23321", "2612.14924", "2609.07925"]
+- query: "dá pra usar autoaperfeiçoamento recursivo no pré-treino de um modelo do zero?"
+  kind: portuguese
+  relevant: ["2611.10719"]
+  partial: ["2506.13131"]
+- query: "treinar o agente de código com RL dentro do mesmo harness que o usuário usa em produção"
+  kind: portuguese
+  relevant: ["2603.24477", "2608.17393"]
+  partial: []
+- query: "treinar sem gabarito e sem juiz externo, só com o próprio modelo avaliando o que ele gera"
+  kind: portuguese
+  relevant: ["2401.10020", "2608.06296", "2412.01951", "2412.02674", "2604.07864", "2610.12176"]
+  partial: ["2610.32770", "2604.01193", "2603.25681"]
+- query: "ensinar o modelo a consertar o programa a partir da mensagem de erro e dos testes que falharam"
+  kind: portuguese
+  relevant: ["2410.02089", "2601.20802", "2610.08514"]
+  partial: ["2610.21496"]
+- query: "guardar o histórico das edições já tentadas ajuda a continuar otimizando o harness quando troca o modelo?"
+  kind: portuguese
+  relevant: ["2611.18856"]
+  partial: ["2610.25078"]
+- query: "que problemas de segurança já apareceram em sistemas que alteram o próprio código?"
+  kind: portuguese
+  relevant: ["2610.35193", "2505.22954", "2310.02304"]
+  partial: ["2603.25681", "2608.03392", "2609.26457"]
+- query: "se eu der só o objetivo e um orçamento, o agente descobre sozinho como aprender?"
+  kind: portuguese
+  relevant: ["2611.23219"]
+  partial: []
+
+# --- absent (the first eight are near misses) ----------------------------------
+- query: "distilling a diffusion model into a few-step image generator"
+  kind: absent
+  relevant: []
+  partial: []
+- query: "knowledge distillation from a vision transformer to a small CNN for on-device object detection"
+  kind: absent
+  relevant: []
+  partial: []
+- query: "reinforcement learning for robot arm grasping with sim-to-real transfer"
+  kind: absent
+  relevant: []
+  partial: []
+- query: "curiosity-driven intrinsic rewards for exploration in Atari games"
+  kind: absent
+  relevant: []
+  partial: []
+- query: "How many simulations per move does AlphaZero-style self-play need to master Go?"
+  kind: absent
+  relevant: []
+  partial: []
+- query: "elastic weight consolidation against catastrophic forgetting on Split CIFAR-100"
+  kind: absent
+  relevant: []
+  partial: []
+- query: "multi-agent reinforcement learning for traffic light control"
+  kind: absent
+  relevant: []
+  partial: []
+- query: "How to balance expert load in a mixture-of-experts model without an auxiliary loss?"
+  kind: absent
+  relevant: []
+  partial: []
+- query: "4-bit quantization of LLM weights without losing accuracy"
+  kind: absent
+  relevant: []
+  partial: []
+- query: "graph neural networks for molecular property prediction"
+  kind: absent
+  relevant: []
+  partial: []
+- query: "speech recognition for low-resource languages"
+  kind: absent
+  relevant: []
+  partial: []
+- query: "federated learning across hospitals with differential privacy"
+  kind: absent
+  relevant: []
+  partial: []

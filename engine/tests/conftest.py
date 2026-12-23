@@ -5,6 +5,8 @@ from pathlib import Path
 
 import pytest
 
+from lab import semantic
+
 
 def paper(title: str, abstract: str, references: list[str] | None = None) -> dict:
     return {
@@ -60,6 +62,12 @@ title: Self-improving loops
 One side [2601.00001#C1](../../papers/2601.00001.md), the other
 [2601.00002](../../papers/2601.00002.md).
 """
+
+
+@pytest.fixture(autouse=True)
+def no_models(monkeypatch):
+    """Keep every test from loading, or downloading, gigabytes of models."""
+    monkeypatch.setattr(semantic, "available", lambda: False)
 
 
 @pytest.fixture

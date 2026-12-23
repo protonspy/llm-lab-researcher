@@ -132,13 +132,48 @@ def test_add_survives_missing_references(root, offline, monkeypatch, capsys):
     assert "warning" in capsys.readouterr().err
 
 
-def test_text_reports_papers_without_html(root, monkeypatch, capsys):
-    def absent(paper_id):
-        raise store.BaseError("HTTP 404")
+def no_html(paper_id):
+    raise store.BaseError("HTTP 404")
 
-    monkeypatch.setattr(sources, "fetch_text", absent)
+
+def test_text_falls_back_to_the_pdf(root, monkeypatch, capsys):
+    monkeypatch.setattr(sources, "fetch_text", no_html)
+    monkeypatch.setattr(sources, "fetch_pdf", lambda i: b"%PDF")
+    monkeypatch.setattr(sources, "pdf_reader", lambda: lambda content, name: "| arXiv:2402.03300 |")
+    assert run(root, "text", "2601.00001") == 0
+    base = store.load(root)
+    assert (base.text_cache / "2601.00001.pdf.md").is_file()
+    assert "2402.03300" in base.papers["2601.00001"]["references"]
+    assert "2601.00001.pdf.md" in capsys.readouterr().out
+
+
+def test_pdf_is_read_on_request_and_loaded_once(root, monkeypatch):
+    loaded = []
+    monkeypatch.setattr(sources, "ARXIV_DELAY", 0)
+    monkeypatch.setattr(sources, "fetch_text", lambda i: "html text")
+    monkeypatch.setattr(sources, "fetch_pdf", lambda i: b"%PDF")
+    monkeypatch.setattr(
+        sources, "pdf_reader", lambda: loaded.append(1) or (lambda content, name: "pdf table")
+    )
+    assert run(root, "text", "2601.00001", "2601.00002", "--pdf") == 0
+    assert loaded == [1]
+    assert store.paper_text(store.load(root), "2601.00001") == "html text\npdf table"
+
+
+def test_text_says_what_to_do_when_nothing_can_be_read(root, monkeypatch, capsys):
+    def no_reader():
+        raise store.BaseError("reading PDFs needs the gpu extra")
+
+    monkeypatch.setattr(sources, "fetch_text", no_html)
+    monkeypatch.setattr(sources, "pdf_reader", no_reader)
     assert run(root, "text", "2601.00001") == 1
     assert "save the text as" in capsys.readouterr().err
+
+
+def test_a_page_that_is_not_a_pdf_is_refused(monkeypatch):
+    monkeypatch.setattr(sources, "request", lambda url: b"<html>wait</html>")
+    with pytest.raises(store.BaseError, match="did not return a PDF"):
+        sources.fetch_pdf("2601.00001")
 
 
 def test_text_saved_by_hand_is_used_instead_of_downloading(root, monkeypatch):
