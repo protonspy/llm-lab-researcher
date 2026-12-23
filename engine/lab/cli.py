@@ -11,8 +11,9 @@ from pathlib import Path
 from typing import Any
 
 from . import graph as graphs
-from . import sources, store
-from .search import search
+from . import semantic, sources, store
+from .depth import measure, next_steps, pairs
+from .search import WEAK, search, search_passages
 from .view import render
 
 
@@ -55,13 +56,32 @@ def _parser() -> argparse.ArgumentParser:
         "cache full texts in .lab/text (never committed) and collect the papers they cite",
     )
     sub.add_argument("papers", nargs="+", metavar="arxiv-id")
+    sub.add_argument(
+        "--pdf", action="store_true", help="also read the PDF, whose tables the HTML may lack"
+    )
 
+    quick = "match words and links only: instant, but blind to paraphrase and other languages"
     sub = command("search", _search, "search papers, claims, concepts, topics and experiments")
     sub.add_argument("query")
     sub.add_argument("-n", "--limit", type=int, default=10)
     sub.add_argument("--kind", choices=("paper", "claim", "concept", "topic", "experiment"))
     sub.add_argument("--topic")
+    sub.add_argument("--quick", action="store_true", help=quick)
     sub.add_argument("--json", action="store_true")
+
+    sub = command("passages", _passages, "search inside the cached full texts, read or not")
+    sub.add_argument("query")
+    sub.add_argument("-n", "--limit", type=int, default=8)
+    scope = sub.add_mutually_exclusive_group()
+    scope.add_argument("--topic")
+    scope.add_argument("--paper", metavar="arxiv-id")
+    sub.add_argument("--quick", action="store_true", help=quick)
+
+    sub = command("depth", _depth, "measure how deep a topic goes and what would deepen it")
+    sub.add_argument("topic")
+
+    sub = command("pairs", _pairs, "for each isolated claim, claims elsewhere to compare it with")
+    sub.add_argument("--topic")
 
     sub = command("show", _show, "show a node and everything linked to it")
     sub.add_argument("node")
@@ -135,32 +155,63 @@ def _text(base: store.Base, arguments: argparse.Namespace) -> int:
     if unknown:
         raise store.BaseError(f"not in the corpus, `lab add` first: {', '.join(unknown)}")
     base.text_cache.mkdir(parents=True, exist_ok=True)
-    failed = 0
-    downloads = 0
-    for paper_id in ids:
-        target = base.text_cache / f"{store.file_stem(paper_id)}.txt"
+    read_pdf = None
+    failed = downloads = 0
+
+    def cache(paper_id: str, suffix: str) -> None:
+        """Fetch one form of a paper unless it is there already."""
+        nonlocal read_pdf, downloads
+        target = base.text_cache / f"{store.file_stem(paper_id)}{suffix}"
         if target.is_file():
-            text = target.read_text(encoding="utf-8")
+            return
+        if suffix == ".pdf.md" and read_pdf is None:
+            read_pdf = sources.pdf_reader()
+        if downloads:
+            time.sleep(sources.ARXIV_DELAY)
+        downloads += 1
+        if suffix == ".txt":
+            text = sources.fetch_text(paper_id)
         else:
-            if downloads:
-                time.sleep(sources.ARXIV_DELAY)
-            downloads += 1
+            text = read_pdf(sources.fetch_pdf(paper_id), paper_id)
+        target.write_text(text, encoding="utf-8", newline="\n")
+
+    for paper_id in ids:
+        try:
             try:
-                text = sources.fetch_text(paper_id)
+                cache(paper_id, ".txt")
             except store.BaseError as error:
-                failed += 1
-                print(
-                    f"{paper_id}: {error}; save the text as {target} and run this again",
-                    file=sys.stderr,
-                )
-                continue
-            target.write_text(text, encoding="utf-8", newline="\n")
+                print(f"{paper_id}: no HTML, reading the PDF ({error})", file=sys.stderr)
+                cache(paper_id, ".pdf.md")
+            if arguments.pdf:
+                cache(paper_id, ".pdf.md")
+        except store.BaseError as error:
+            failed += 1
+            stem = base.text_cache / store.file_stem(paper_id)
+            print(f"{error}; or save the text as {stem}.txt", file=sys.stderr)
+        text = store.paper_text(base, paper_id)
+        if text is None:
+            continue
         entry = base.papers[paper_id]
         cited = {*entry.get("references", []), *sources.cited_ids(text, [paper_id])}
         entry["references"] = sorted(cited)
-        print(f"{paper_id}  {len(text):>7} characters  {target}")
+        stem = store.file_stem(paper_id)
+        have = [
+            f"{stem}{end}" for end in store.TEXTS if (base.text_cache / f"{stem}{end}").is_file()
+        ]
+        print(f"{paper_id}  {len(text):>7} characters  {base.text_cache}: {', '.join(have)}")
     store.save_corpus(base)
     return 1 if failed else 0
+
+
+def _models(base: store.Base, arguments: argparse.Namespace) -> dict[str, Any]:
+    """The search models, or nothing when they are unwanted or not installed."""
+    if arguments.quick:
+        return {}
+    if not semantic.available():
+        print("matching words only; for meaning too: uv sync --extra gpu", file=sys.stderr)
+        return {}
+    directory = base.root / ".lab"
+    return {"similar": semantic.embedder(directory), "rerank": semantic.reranker(directory)}
 
 
 def _search(base: store.Base, arguments: argparse.Namespace) -> None:
@@ -172,6 +223,7 @@ def _search(base: store.Base, arguments: argparse.Namespace) -> None:
         limit=arguments.limit,
         kind=arguments.kind,
         topic=arguments.topic,
+        **_models(base, arguments),
     )
     if arguments.json:
         rows = [
@@ -182,6 +234,7 @@ def _search(base: store.Base, arguments: argparse.Namespace) -> None:
                 "score": round(hit.score, 4),
                 "snippet": hit.snippet,
                 "via": hit.via,
+                "fit": hit.fit,
             }
             for hit in hits
         ]
@@ -189,9 +242,53 @@ def _search(base: store.Base, arguments: argparse.Namespace) -> None:
         return
     if not hits:
         print("no match")
+    fits = [hit.fit for hit in hits if hit.fit is not None]
+    if fits and max(fits) < WEAK:
+        print("weak match: the base may not cover this, so judge these before using them")
     for hit in hits:
         print(f"{hit.score:.2f}  {hit.node.kind:<10} {hit.node.id}  {hit.node.title}")
         print(f"      {hit.snippet}" if hit.snippet else f"      linked through {hit.via}")
+
+
+def _passages(base: store.Base, arguments: argparse.Namespace) -> None:
+    papers = _papers_in(base, arguments.topic)
+    if arguments.paper:
+        papers = set(_checked_ids([arguments.paper]))
+        if not papers <= base.papers.keys():
+            raise store.BaseError(f"`{arguments.paper}` is not in the corpus")
+    scope = set(base.papers) if papers is None else papers
+    hits = search_passages(
+        base,
+        arguments.query,
+        papers=scope,
+        limit=arguments.limit,
+        each=arguments.limit if arguments.paper else 2,
+        **_models(base, arguments),
+    )
+    for hit in hits:
+        print(f"## {hit.paper}  {base.papers[hit.paper]['title']}\n{hit.text}\n")
+    texts = sum(store.paper_text(base, paper_id) is not None for paper_id in scope)
+    print(f"searched {texts} of {len(scope)} papers; `lab text <id>` caches a missing one")
+
+
+def _depth(base: store.Base, arguments: argparse.Namespace) -> None:
+    _papers_in(base, arguments.topic)
+    depth = measure(base, graphs.build(base), arguments.topic)
+    print(f"papers: {', '.join(f'{count} {name}' for name, count in depth.read.most_common())}")
+    print(f"claims: {depth.claims}, of which {len(depth.isolated)} no other paper speaks to")
+    for h in depth.hypotheses:
+        print(f"{h.id}  {h.verdict}, evidence from {len(h.papers)} papers  {h.says}")
+    print("next:")
+    for step in next_steps(depth):
+        print(f"  - {step}")
+
+
+def _pairs(base: store.Base, arguments: argparse.Namespace) -> None:
+    graph = graphs.build(base)
+    for claim, others in pairs(base, graph, _papers_in(base, arguments.topic)):
+        print(f"{claim}  {graph.nodes[claim].title}")
+        for other in others:
+            print(f"    ? {other}  {graph.nodes[other].title}")
 
 
 def _show(base: store.Base, arguments: argparse.Namespace) -> None:

@@ -1,7 +1,7 @@
 {
   "name": "llm-lab-researcher",
   "version": "0.1.0",
-  "description": "Install and manage the skills and MCP connection of an LLM research kit in Claude Code, Codex and opencode",
+  "description": "Install and manage the skills, agents and MCP connection of an LLM research kit in Claude Code, Codex and opencode",
   "type": "module",
   "bin": {
     "llm-lab": "dist/bin.js"
@@ -9,6 +9,7 @@
   "files": [
     "dist",
     "skills",
+    "agents",
     "mcp"
   ],
   "engines": {

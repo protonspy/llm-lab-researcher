@@ -1,95 +1,151 @@
 ---
 name: frontier-survey
-description: Survey the research frontier on an LLM or AI training topic and record it as a cited, checkable dossier in the research base. Use it whenever the user asks what the state of the art is, wants a literature review, a comparison of training methods, or an overview of a line of work (self-distillation, RL post-training, continual learning, recursive self-improvement, data curation, scaling), and when they ask to refresh or extend a topic that already exists. Use it even if they only say "research X" or "what is new in X".
-compatibility: Needs the alphaXiv MCP server, uv, and a research base (research/corpus.json).
+description: Lead a research team through an LLM or AI training question, from rival hypotheses to a cited, checkable dossier in the research base. Use it whenever the user asks what the state of the art is, wants a literature review, a deep investigation, a comparison of training methods, a hypothesis checked against the literature, or an overview of a line of work (self-distillation, RL post-training, continual learning, recursive self-improvement, data curation, scaling), and when they ask to refresh or deepen a topic that already exists. Use it even if they only say "research X", "go deeper on X" or "what is new in X".
+compatibility: Needs the alphaXiv MCP server, uv, and a research base (research/corpus.json). The research agents are optional.
 ---
 
 # Frontier survey
 
-The product is a dossier at `research/topics/<slug>/README.md` in which every factual sentence can be
-traced to a claim, and every claim to a quote in a paper. A survey that reads well but cannot be
-checked is worth little at the frontier, where half the results are weeks old and many disagree.
+You lead the investigation. The product is a dossier at `research/topics/<slug>/README.md` in which every
+factual sentence can be traced to a claim, and every claim to a quote in a paper.
+
+A shallow survey collects papers that agree with its first idea. A deep one sets up explanations that cannot
+all be true, looks for the evidence that separates them, and lets someone attack the winner. That is the
+difference this process exists to make, so spend the effort there and not on the number of papers.
 
 Run the engine as `uv run lab` inside the llm-lab-researcher repository. In any other project, use
 `uvx --from git+https://github.com/protonspy/llm-lab-researcher lab`, and run `lab init` once.
 
-## 1. Look at what the base already knows
+## The team
+
+| Agent | Does | Why it is not you |
+|---|---|---|
+| `research-scout` | finds papers along one angle | separate branches do not inherit your first guess |
+| `research-reader` | reads in full, writes notes | keeps whole papers out of your context |
+| `research-auditor` | checks notes against the papers | whoever wrote a claim is the last to see its error |
+| `research-linker` | relates claims across papers | needs both papers open, and patience |
+| `research-challenger` | tries to refute one hypothesis | you will want your hypothesis to be true |
+
+You keep the question, the hypotheses, the verdicts and the dossier, because they need the whole picture.
+
+Match the team to the question. A narrow one needs one scout, a handful of papers and one challenge. A new topic
+deserves three to five scouts and two or three readers. If the tool you run in has no subagents, take the
+roles one after the other, and do the audit and the challenge from the paper's text and not from your notes.
+
+Agents see only what you send. Give each one the question, the hypotheses, the ids it needs, and where to stop.
+Never tell the auditor or the challenger which answer you expect.
+
+## 1. Start from what the base knows
 
 ```
-lab search "<topic>"        lab tensions --topic <slug>        lab gaps --topic <slug>
+lab search "<topic>"      lab depth <slug>      lab tensions --topic <slug>
 ```
 
-If the topic exists, you are refreshing it: read its README, then look only for work published after
-its `updated` date and for papers that `gaps` lists. Do not start over.
+If the topic exists you are deepening it: `lab depth` lists what would change it most, and new work since its
+`updated` date comes on top. Do not start over.
 
 ## 2. Fix the question
 
-Write one question the dossier will answer, and what is out of scope. "Self-distillation" is a
-subject; "when does a model's own output carry enough signal to improve it?" is a question. The
-question decides which papers matter, so settle it before searching.
+"Self-distillation" is a subject; "when does a model's own output carry enough signal to improve it?" is a
+question. Ask what would be done differently depending on the answer. If nothing would, choose another one.
 
-Create the topic so papers can be filed under it:
+## 3. Write rival hypotheses
+
+Do this before reading widely, while you can still be wrong cheaply. Two to five, in the topic's frontmatter:
 
 ```markdown
 ---
 title: <title>
 question: <the one question>
 updated: <YYYY-MM-DD>
+hypotheses:
+  - id: H1
+    says: Repeating the loop makes the model better at improving itself.
+    rivals: [H2]                     # what else could explain the same results
+    predicts: A student taught by the round 3 teacher beats one taught by the round 0 teacher, at equal compute.
+    for: ["2603.19461#C1"]           # claims in the base
+    against: ["2612.06167#C1"]
+    challenged: 2026-12-23           # when someone last tried to refute it; leave out until then
+    verdict: disputed                # open, untested, favoured, disputed, refuted
+  - id: H2
+    says: Later rounds only add training steps.
+    ...
 ---
 ```
 
-## 3. Discover
+- Rivals must be able to explain the same results. "It works" against "it does not" teaches little; "it works by X"
+  against "it works by Y" does. Always consider the dull one: more compute, a weak baseline, a leaked answer.
+- `predicts` names something that would be seen if this one is true and its rival is not. If two hypotheses predict the
+  same everywhere, they are one hypothesis.
+- `open` means not looked into yet. `untested` means you looked and nobody has measured it, which is a result.
 
-Use the alphaXiv tools. One search returns one neighbourhood, so vary the angle:
+## 4. Scout
 
-| Angle | Tool |
-|---|---|
-| What the field is doing now | `discover_papers`, default ranking |
-| What it stands on | `discover_papers` with `prioritize: historical` |
-| The last few weeks | `discover_papers` with `prioritize: recency` |
-| Who disagrees | `discover_papers` asking for failures, limits, collapse, re-evaluations |
-| A paper you can name | `lookup_paper`; never recall an arXiv id from memory |
+Send scouts out at the same time, one angle each: origin, frontier, dissent, citations, elsewhere. Dissent is the
+one that gets skipped, and search rankings favour positive results, so never skip it.
 
-The fourth row is the one that gets skipped. Positive results are over-represented in search
-rankings, so go looking for the negative ones on purpose.
+Compare what they bring before following any of it. File what is relevant yourself, in one command, because
+parallel writers to the corpus would overwrite each other:
 
-File what is relevant: `lab add <ids> --topic <slug>`. Then `lab gaps --topic <slug>` lists papers that
-many of yours cite and you do not have. Those are usually the foundations a keyword search missed.
-Papers that exist only on alphaXiv have no arXiv id and cannot join the corpus; if one matters, link
-it in the dossier and say that it was not checked.
+```
+lab add <ids> --topic <slug>
+lab text <ids>
+lab passages "<what a hypothesis predicts>" --topic <slug>     # looks inside papers nobody has read yet
+```
 
-## 4. Choose what to read in full
+Papers that exist only on alphaXiv cannot join the corpus; link one in the dossier and say it was not checked.
 
-Reading everything is not possible and reading only abstracts is how surveys go wrong. Pick 10 to 20
-papers that change the answer to the question: the origin of each main idea, the strongest result for
-each side, and every serious re-evaluation. Votes and views measure attention, not correctness.
+## 5. Read what decides
 
-Use the `paper-deep-read` skill for each. If you delegate to subagents, give each one 4 to 6 related
-papers and the list of ids in the corpus, so they can record relations between papers.
+Choose papers that separate the hypotheses: the origin of each idea, the strongest result on each side, every
+serious re-evaluation, and what the others cite most. Votes and views measure attention, not correctness. Give each
+reader one to five related papers. Add the concepts they ask for yourself.
 
-## 5. Connect
+## 6. Audit, then link
 
-Run `lab tensions --topic <slug>`. Two papers that contradict each other often measured different
-things, so for each tension compare model size, benchmark, baseline tuning, training budget, and
-whether the evaluation was held out. Record what you conclude as a relation in the note of the paper
-that came later. Then run `lab gaps` again: a central claim that nobody else speaks to is a finding.
+Send every new note to an auditor that did not write it, and correct what it finds in the paper's own words. Then
+the linker works through `lab pairs --topic <slug>`. In this order: a relation built on a wrong claim is worse than
+none.
 
-## 6. Write the dossier
+## 7. Weigh
+
+Put each claim under `for` or `against`, then set the verdict. Weigh and do not count: one careful comparison with a
+tuned baseline and several seeds outweighs five papers without them, and papers that share authors, code or a
+flawed benchmark are one source. When two results conflict, compare what was measured before choosing a side.
+Often both hold under different conditions, and the condition is the real finding.
+
+## 8. Challenge
+
+Give each hypothesis you are about to favour, or to build a conclusion on, to a challenger. Once per hypothesis and
+body of evidence is enough: repeated criticism of the same evidence changes little. Answer the strongest attack by
+changing the verdict, narrowing the hypothesis, or saying in the dossier why it fails. Then set `challenged`.
+
+A hypothesis you had to reword is `open` again, because its new prediction has survived nothing yet.
+
+## 9. Go round again, or stop
+
+Run `lab depth <slug>` and look at the first steps it lists. Go back to step 3 if the round produced a new
+explanation, and to step 4 if a hypothesis is still open. Stop when a whole round changed no verdict, or when the
+budget the user agreed to is spent, and say which of the two it was. A round usually costs less than the one before.
+
+A hypothesis that ends `untested` becomes an experiment: hand it to the `training-experiment` skill, whose decision
+rule is the prediction you already wrote.
+
+## 10. Write the dossier
 
 ```markdown
 ## Answer                what the evidence supports today, in one paragraph
+## Hypotheses            each with its verdict, what decided it, and the strongest attack it survived or not
 ## Map                   the main ideas and how they descend from each other
 ## What holds up         claims with support from more than one group
 ## What is disputed      each tension, and the most likely reason for it
 ## What nobody has shown open questions, phrased so an experiment could settle them
 ## Experiments worth running   small, ordered by information gained per GPU hour
-## Method                search date, searches run, papers read in full and by abstract only
+## Method                rounds, searches run, who read what, what changed in each round, why it stopped
 ```
 
 Cite as `[2601.20802#C1](../../papers/2601.20802.md)` for a claim and `[2601.20802](...)` for a paper.
-`lab check` follows these links.
-
-Keep three kinds of sentence apart, because readers act on them differently:
+`lab check` follows these links. Keep three kinds of sentence apart, because readers act on them differently:
 
 - **Reported**: the paper says it. Cite the claim, and give the number with its model and benchmark.
 - **Replicated or disputed**: more than one group speaks to it. Cite all of them.
@@ -97,8 +153,8 @@ Keep three kinds of sentence apart, because readers act on them differently:
 
 If a paper was read only as an abstract, say so where you cite it.
 
-## 7. Check
+## 11. Check
 
-`lab check` must report no problems and no quotes left without cached text. Then reread the Answer section
-against the tensions list: if it would surprise someone who had read only the disputed claims, it is
-overstated.
+`lab check` must report no problems and no quotes left without cached text. Send the dossier to an auditor too: does
+each sentence say what its claim says, and does each inference follow? You wrote it, so you will not see it. Then reread the Answer against the claims
+listed under `against`: if it would surprise someone who had read only those, it is overstated.

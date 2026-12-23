@@ -11,8 +11,9 @@ import time
 import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ElementTree
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from html.parser import HTMLParser
+from io import BytesIO
 from typing import Any
 
 from .store import PAPER_ID, BaseError
@@ -145,6 +146,37 @@ def html_to_text(page: str) -> str:
 def fetch_text(paper_id: str) -> str:
     """Fetch the full text of a paper from its arXiv HTML rendering."""
     return html_to_text(request(f"https://arxiv.org/html/{paper_id}").decode("utf-8", "replace"))
+
+
+def pdf_reader() -> Callable[[bytes, str], str]:
+    """Load Docling once, and return what turns a PDF into Markdown with its tables intact."""
+    try:
+        from docling.datamodel.base_models import DocumentStream, InputFormat
+        from docling.datamodel.pipeline_options import PdfPipelineOptions
+        from docling.document_converter import DocumentConverter, PdfFormatOption
+    except ImportError as error:
+        raise BaseError("reading PDFs needs the gpu extra: uv sync --extra gpu") from error
+    # arXiv PDFs carry their text, so recognising characters would only add mistakes.
+    options = PdfFormatOption(pipeline_options=PdfPipelineOptions(do_ocr=False))
+    converter = DocumentConverter(
+        allowed_formats=[InputFormat.PDF], format_options={InputFormat.PDF: options}
+    )
+
+    def read(content: bytes, name: str) -> str:
+        stream = DocumentStream(name=f"{name}.pdf", stream=BytesIO(content))
+        try:
+            return converter.convert(stream).document.export_to_markdown()
+        except Exception as error:  # Docling raises many kinds, and one bad file is not fatal
+            raise BaseError(f"{name}: Docling could not read the PDF: {error}") from error
+
+    return read
+
+
+def fetch_pdf(paper_id: str) -> bytes:
+    content = request(f"https://arxiv.org/pdf/{paper_id}")
+    if not content.startswith(b"%PDF"):
+        raise BaseError(f"{paper_id}: arXiv did not return a PDF")
+    return content
 
 
 def cited_ids(text: str, own_ids: Iterable[str] = ()) -> list[str]:

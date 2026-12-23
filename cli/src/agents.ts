@@ -13,7 +13,7 @@ export interface Server {
 export interface Environment {
   home: string;
   project: string;
-  /** Directory holding the packaged `skills/` and `mcp/`. */
+  /** Directory holding the packaged `skills/`, `agents/` and `mcp/`. */
   kit: string;
   run: (command: string, args: string[]) => { ok: boolean; output: string };
   hasCommand: (command: string) => boolean;
@@ -23,6 +23,8 @@ export interface Agent {
   label: string;
   /** Skill directory relative to the home or project directory. */
   skills: string;
+  /** Where research agents go in each scope, and the extension their files need. */
+  team: Record<Scope, string> & { extension: string };
   isConfigured: (env: Environment, server: string) => boolean;
   /** Arguments that add a server, or a reason why this scope cannot. */
   add: (server: string, url: string, scope: Scope) => string[] | string;
@@ -39,6 +41,7 @@ export const AGENTS: Record<AgentName, Agent> = {
   claude: {
     label: "Claude Code",
     skills: ".claude/skills",
+    team: { user: ".claude/agents", project: ".claude/agents", extension: ".md" },
     isConfigured: (env, server) => env.run("claude", ["mcp", "get", server]).ok,
     add: (server, url, scope) => [
       ...["mcp", "add", "--transport", "http", "--scope", scope],
@@ -49,6 +52,7 @@ export const AGENTS: Record<AgentName, Agent> = {
   codex: {
     label: "Codex",
     skills: ".agents/skills",
+    team: { user: ".codex/agents", project: ".codex/agents", extension: ".toml" },
     isConfigured: (env, server) => env.run("codex", ["mcp", "get", server]).ok,
     add: (server, url, scope) =>
       scope === "user" ? ["mcp", "add", server, "--url", url] : CODEX_IS_PER_USER,
@@ -58,6 +62,7 @@ export const AGENTS: Record<AgentName, Agent> = {
     label: "opencode",
     // opencode also reads .agents/skills, so it shares one copy with Codex.
     skills: ".agents/skills",
+    team: { user: ".config/opencode/agents", project: ".opencode/agents", extension: ".md" },
     isConfigured: (env, server) => {
       const { ok, output } = env.run("opencode", ["mcp", "list"]);
       return ok && new RegExp(`(^|[^\\w-])${server}([^\\w-]|$)`, "m").test(output);
