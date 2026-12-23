@@ -1,0 +1,10 @@
+# Every set declares what it may be used for, and the workflow refuses anything else. A test set is
+# scored once, after the last round, so no decision can be made on it.
+mbpp-train:
+  { id: google-research-datasets/mbpp, revision: 4bb6404fdc6cacfda99d4ac4205087b89d32030c, config: full, split: train, format: mbpp, use: train, license: cc-by-4.0 }
+mbpp-validation:
+  { id: google-research-datasets/mbpp, revision: 4bb6404fdc6cacfda99d4ac4205087b89d32030c, config: full, split: validation, format: mbpp, use: dev, license: cc-by-4.0 }
+mbpp-test:
+  { id: google-research-datasets/mbpp, revision: 4bb6404fdc6cacfda99d4ac4205087b89d32030c, config: full, split: test, format: mbpp, use: test, license: cc-by-4.0 }
+humaneval:
+  { id: openai/openai_humaneval, revision: 7dce6050a7d6d172f3cc5c32aa97f52fa1a2e544, config: openai_humaneval, split: test, format: humaneval, use: test, license: mit }

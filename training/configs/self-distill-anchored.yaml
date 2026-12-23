@@ -1,0 +1,9 @@
+# As self-distill, over several rounds, keeping only the samples that pass their tests.
+model: 1.5b-instruct
+method:
+  source: self
+  keep: passing
+  rounds: 5
+  samples: 4
+  temperature: 1.0
+  top_p: 0.95

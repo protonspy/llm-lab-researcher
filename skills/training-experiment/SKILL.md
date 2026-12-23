@@ -46,6 +46,25 @@ Tell the user the cost, and wait for their agreement before starting a run that 
 
 ## 3. Build it small
 
+Inside the llm-lab-researcher repository, use the workflow in `training/` and read its README first. It
+defaults to Qwen2.5-Coder and already pins revisions, separates training from evaluation data, runs
+generated code in a sandbox and records what a run needs to be repeated:
+
+```
+cd training
+cp configs/<template>.yaml ../experiments/<slug>/<run>.yaml   # one file per method compared
+uv run train check ../experiments/<slug>/<run>.yaml
+uv run train run ../experiments/<slug>/<run>.yaml --smoke     # every stage, in minutes
+uv run train run ../experiments/<slug>/<run>.yaml --seed 0    # then seeds 1 and 2
+uv run train compare <slug>                                   # the table for ## Result
+```
+
+Commit the plan and the configs before the first real run, so that the recorded commit describes it.
+A method the workflow lacks is added there, with a test, not in a script of its own: two methods can
+only be compared when everything around them is the same.
+
+Elsewhere, or for a task the workflow does not cover:
+
 - Python run with `uv`, with dependencies declared in the script header or in the experiment's own
   `pyproject.toml`, and the lock file committed.
 - One config file per run. Record the seed, model revision, dataset revision and Git commit with

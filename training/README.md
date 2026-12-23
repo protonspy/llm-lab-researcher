@@ -1,0 +1,114 @@
+# Training workflow
+
+One way to carry out every training run in this lab, on Qwen2.5-Coder unless a claim needs something
+else. An experiment says what is tested and decides what the numbers mean; this folder makes sure two
+numbers can be compared.
+
+## A run
+
+```
+measure → [ sample → judge → train → measure ] × rounds → test
+```
+
+1. The starting model is scored on the development set.
+2. Each round builds training pairs, from reference solutions or from the model's own samples, trains a
+   LoRA adapter on them, and scores the result.
+3. After the last round, the starting model and the final one are scored on the test set, once.
+
+Answers are judged by running their tests. Beside the pass rate, every score keeps `solved_by_any` (at
+least one of the samples passes), `distinct` (how many samples differ in more than layout), the length
+in tokens, and `cut_off` (answers stopped by the length limit).
+
+## Use
+
+You need an NVIDIA GPU, [uv](https://docs.astral.sh/uv/), and Docker running. From this folder:
+
+```
+docker pull python:3.12-slim@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14
+uv sync
+
+cp configs/sft.yaml ../experiments/<slug>/              # after writing the plan in its README.md
+uv run train check ../experiments/<slug>/sft.yaml       # every setting, defaults included
+uv run train run ../experiments/<slug>/sft.yaml --smoke # every stage on 8 problems; scores mean nothing
+uv run train run ../experiments/<slug>/sft.yaml --seed 0
+uv run train compare <slug>                             # all runs side by side, with the spread
+```
+
+Commit the plan and the config before the first real run: the result records the commit, and whether
+anything was uncommitted. Models go to the Hugging Face cache; set `HF_HOME` to move it to a larger disk.
+
+| Written to | What | In Git |
+|---|---|---|
+| `experiments/<slug>/results/<name>-s<seed>.json` | scores, settings, commit, model and data revisions, package versions | yes |
+| `experiments/<slug>/runs/<name>-s<seed>/` | adapters, and every answer with its verdict | no |
+| `.lab/smoke/` | everything a smoke run writes | no |
+
+## Methods
+
+| Template | Training data | Outside signal |
+|---|---|---|
+| [`sft`](configs/sft.yaml) | reference solutions | the solutions |
+| [`self-distill`](configs/self-distill.yaml) | the model's own samples, unfiltered | none |
+| [`self-distill-anchored`](configs/self-distill-anchored.yaml) | its own samples that pass their tests, over five rounds | the tests |
+
+`method.restart: true` trains a fresh copy of the starting model in every round, on the previous
+round's samples. That separates a teacher that got better at teaching from a student that was simply
+trained for longer.
+
+The baseline "same model, more samples at inference" needs no run of its own: it is `solved_by_any`
+of the starting model.
+
+## Models
+
+`uv run train models` lists them; [`models.yaml`](models.yaml) pins each to a commit. The default is
+`1.5b-instruct`. Use a base model when the claim is about learning something new, because an instruct
+model may already have the behaviour and only need it drawn out. The 3B models are not under
+Apache 2.0, unlike the rest.
+
+Measured with `1.5b-instruct` on an RTX 3060 (12 GB) that other programs were also using, over a few
+steps, with the default batch sizes:
+
+| | Sampling | Training step | Peak memory while training |
+|---|---|---|---|
+| 16-bit | 240 tokens/s | 8 to 9 s | 8.8 GB |
+| `four_bit: true` | 185 tokens/s | 4 to 5 s | 4.7 GB |
+
+Step times include loading the model, so they are upper bounds; 16-bit was probably slower for lack of room
+beside the other programs. From these, expect roughly an hour per seed for `sft` and several for
+`self-distill-anchored`. Set `four_bit: true` for 7B on such a card; that size has not been tried here.
+
+## Rules the code enforces
+
+- A dataset is for training, development or testing, as [`datasets.yaml`](datasets.yaml) says, and
+  is refused anywhere else. A problem that appears both in training and in evaluation stops the run.
+- Generated code runs only in a container without network or privileges, with a small scratch area.
+- An answer passes only if its program reaches the end of its tests. Exiting early does not count.
+- A run needs a plan, and never overwrites an earlier result.
+- Models load without the kernels that Transformers would otherwise download, unpinned, from the Hub.
+
+## What to watch for
+
+- Answers cut off by the length limit are never trained on, so training on the model's own samples also
+  favours short answers. When `cut_off` falls and the pass rate rises together, the gain may be brevity.
+  Raise `max_new_tokens` until `cut_off` is near zero before trusting a comparison.
+- Qwen2.5-Coder may have seen MBPP and HumanEval in pretraining. Compare a model with its own starting
+  point, and do not read the absolute scores as ability. The overlap check only finds matching
+  problems between the sets here; it cannot see what the model was pretrained on.
+- The sandbox contains careless programs, not a model that learns to cheat: an answer can exit with the
+  status that means success. Read some passing answers before believing a large gain from
+  `keep: passing`.
+- Sampling on a GPU is not bit for bit repeatable across hardware or batch sizes. Seeds make runs
+  independent, not identical.
+
+## Adding to it
+
+- **A dataset:** an entry in `datasets.yaml` with its commit and use, and a function in
+  `training_lab/problems.py` that turns a row into a prompt, a reference and tests.
+  Run its reference solutions through the sandbox first: all 1,128 of the current ones pass, so a
+  failure is the answer's and not the judge's.
+- **A method:** a setting in `Method` and its branch in `training_pairs` (`training_lab/loop.py`), with a
+  test and a template in `configs/`. A method with its own loss belongs beside `fine_tune` in
+  `training_lab/modeling.py`; TRL has trainers for GRPO, SDFT and SDPO.
+
+Checks: `uv run ruff format --check && uv run ruff check && uv run pytest`. The tests need no GPU, and
+the sandbox test is skipped without Docker.

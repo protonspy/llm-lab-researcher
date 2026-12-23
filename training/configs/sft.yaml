@@ -1,0 +1,4 @@
+# Plain fine-tuning on reference solutions. The baseline for every other method.
+model: 1.5b-instruct
+method:
+  source: reference

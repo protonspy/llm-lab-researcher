@@ -67,6 +67,17 @@ To start a base in another project:
 uvx --from git+https://github.com/protonspy/llm-lab-researcher lab init
 ```
 
+## Training
+
+[`training/`](training/README.md) carries out the experiments: one config file per run, on Qwen2.5-Coder
+by default, with pinned models and data, a sandbox for generated code, and a comparison across seeds.
+
+```
+cd training
+uv run train run ../experiments/<slug>/sft.yaml --seed 0
+uv run train compare <slug>
+```
+
 ## Research
 
 | Topic | Question |
@@ -81,6 +92,7 @@ skills/       the skills
 mcp/          MCP servers the installer connects
 engine/       search engine and evidence graph (Python)
 research/     corpus, paper notes, concepts and topic dossiers
+training/     the training workflow every experiment uses (Python)
 experiments/  training experiments, each tied to the claims it tests
 ```
 
