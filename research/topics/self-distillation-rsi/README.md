@@ -17,7 +17,10 @@ gains are of that kind. Repeating the loop is another matter. In the work we rea
 off within roughly two to seven, or collapse unless an outside reward, retained data or a slow-moving
 teacher holds them in place. For recursive self-improvement in the strict sense, where each generation is
 a better improver than the last, the evidence stops at one bounded step. No paper we read shows
-compounding under matched compute, and the best controlled tests find an effect close to zero.
+compounding under matched compute. Agents that only rewrite their own code show an effect close to zero in the best
+controlled tests; training the improver's weights on the results of its edits does help, for the one step that was tested.
+
+Work on coding agents, including reinforcement learning, has [its own topic](../coding-agent-self-improvement/README.md).
 
 ## Map
 
@@ -104,6 +107,8 @@ the evolved improver, and see whether it does better.
 | AIDE² as outer agent ([2609.26457#C1](../../papers/2609.26457.md)) | 0.780 | 0.782 | Inconclusive by its authors' account, 3 runs per arm |
 | Hyperagents, new domain, 50 iterations ([2603.19461#C1](../../papers/2603.19461.md)) | 0.630 | 0.0 | Large, against a very weak starting point |
 | Hyperagents, 200 iterations ([2603.19461#C3](../../papers/2603.19461.md)) | 0.640 | 0.610 | Not significant, 5 runs per arm |
+| Evo², editor's weights trained, Polyglot ([2610.13025#C1](../../papers/2610.13025.md)) | 78.0% | 61.8% | Clear (P = .001) for one step; on SWE-bench Verified 51.0 against 46.0, P = .086 |
+| R³, one edit to the same weights ([2612.35479#C3](../../papers/2612.35479.md)) | 0.1824 | 0.1763 | Inconclusive: a random edit gives 0.1719, no edit 0.1652 |
 | MASS, one weight update ([2610.12176#C3](../../papers/2610.12176.md)) | wins 64% of judgments | baseline | Positive for one generation; the second was not tested |
 
 Rising task scores do not answer the question. In the first row every editor model produced better agents
@@ -150,8 +155,8 @@ For all four: three seeds or more, problems split by question, and a checkpoint 
 ## Method
 
 Searched on 2026-12-23 through alphaXiv: current work on each subject, foundational work, and a separate search for
-collapse, saturation and negative results. Papers that the rest cite often were added from `lab gaps`. The corpus holds
-53 papers. We read 21 in full and one in part ([2609.11873](../../papers/2609.11873.md), skipping references and most of its appendix tables). Seven more have
+collapse, saturation and negative results. Papers that the rest cite often were added from `lab gaps`. The corpus held
+53 papers at that point; two rows of the improver table were added later from the coding-agent topic. We read 21 in full and one in part ([2609.11873](../../papers/2609.11873.md), skipping references and most of its appendix tables). Seven more have
 notes from their abstracts, and the other 24 are in the corpus unread. Language model agents did the reading, one group
 of papers each. Every quote was matched against its source by `lab check`.
 A script looked for every number in the source text; the few it did not find are differences we computed or values read
