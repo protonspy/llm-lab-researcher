@@ -2,20 +2,20 @@ import { parseArgs } from "node:util";
 import { AGENT_NAMES, type AgentName, type Environment, type Scope } from "./agents.ts";
 import { install, type Options, status, uninstall } from "./commands.ts";
 
-const HELP = `llm-lab: install and manage the research skills and their MCP connection
+const HELP = `llm-lab: install and manage the research skills, the research agents and their MCP connection
 
 Usage
-  llm-lab install   [skill...]   copy skills in and connect the MCP server
-  llm-lab update    [skill...]   refresh the skills that are already installed
-  llm-lab uninstall [skill...]   remove skills; add --mcp to disconnect the server too
-  llm-lab status                 show what is installed, outdated or edited
+  llm-lab install   [name...]   copy skills and agents in and connect the MCP server
+  llm-lab update    [name...]   refresh what is already installed
+  llm-lab uninstall [name...]   remove them; add --mcp to disconnect the server too
+  llm-lab status                show what is installed, outdated or edited
 
 Options
   --agent <name>   claude, codex or opencode; repeat for several (default: those on PATH)
   --scope <scope>  user (default) or project, meaning the current directory
   --no-mcp         install: leave MCP settings alone
   --mcp            uninstall: also remove the MCP server
-  --force          replace or delete skills that were edited or came from elsewhere
+  --force          replace or delete copies that were edited or came from elsewhere
   -h, --help
 `;
 
@@ -33,7 +33,7 @@ export function main(argv: string[], env: Environment, print: (text: string) => 
         help: { type: "boolean", short: "h", default: false },
       },
     });
-    const [command, ...skills] = positionals;
+    const [command, ...names] = positionals;
     if (values.help || !command) {
       print(HELP);
       return values.help ? 0 : 1;
@@ -49,7 +49,7 @@ export function main(argv: string[], env: Environment, print: (text: string) => 
     const options: Options = {
       agents: agents as AgentName[],
       scope: values.scope satisfies Scope,
-      skills,
+      names,
       mcp: values.mcp ?? command === "install",
       force: values.force,
     };

@@ -17,9 +17,9 @@ import { join, relative } from "node:path";
  * - `current`: installed, same as the packaged version
  * - `outdated`: installed and untouched, but the packaged version is different
  * - `modified`: installed by this kit, then edited
- * - `foreign`: a skill of the same name that this kit did not install
+ * - `foreign`: something of the same name that this kit did not install
  */
-export type SkillState = "missing" | "current" | "outdated" | "modified" | "foreign";
+export type State = "missing" | "current" | "outdated" | "modified" | "foreign";
 
 /** Records what was installed, so that later runs can tell an old copy from an edited one. */
 const STAMP = ".llm-lab.json";
@@ -45,7 +45,7 @@ function digest(directory: string): string {
   return hash.digest("hex");
 }
 
-export function skillState(source: string, target: string): SkillState {
+export function skillState(source: string, target: string): State {
   const found = lstatSync(target, { throwIfNoEntry: false });
   if (!found) return "missing";
   // A link leads to files that belong to someone else, stamped or not.
@@ -61,8 +61,8 @@ export function skillState(source: string, target: string): SkillState {
   return actual === digest(source) ? "current" : "outdated";
 }
 
-/** Whether replacing or deleting a skill in this state would lose someone's work. */
-export function isProtected(state: SkillState): boolean {
+/** Whether replacing or deleting a copy in this state would lose someone's work. */
+export function isProtected(state: State): boolean {
   return state === "modified" || state === "foreign";
 }
 

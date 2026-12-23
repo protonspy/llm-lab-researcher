@@ -1,12 +1,26 @@
 import { join } from "node:path";
 import { AGENTS, type AgentName, type Environment, loadServers, type Scope } from "./agents.ts";
-import { installSkill, isProtected, packagedSkills, removeSkill, skillState } from "./skills.ts";
+import {
+  installSkill,
+  isProtected,
+  packagedSkills,
+  removeSkill,
+  type State,
+  skillState,
+} from "./skills.ts";
+import {
+  installResearcher,
+  packagedResearchers,
+  removeResearcher,
+  render,
+  researcherState,
+} from "./team.ts";
 
 export interface Options {
   agents: AgentName[];
   scope: Scope;
-  /** Empty means every packaged skill. */
-  skills: string[];
+  /** Skills and research agents to act on. Empty means all of them. */
+  names: string[];
   mcp: boolean;
   force: boolean;
 }
@@ -16,47 +30,86 @@ export interface Outcome {
   ok: boolean;
 }
 
-function chosenSkills(env: Environment, options: Options): string[] {
-  const available = packagedSkills(env.kit);
-  const unknown = options.skills.filter((name) => !available.includes(name));
-  if (unknown.length > 0) {
-    throw new Error(`unknown skill: ${unknown.join(", ")} (available: ${available.join(", ")})`);
-  }
-  return options.skills.length > 0 ? options.skills : available;
+/** One packaged thing in one directory, whatever its kind. */
+interface Item {
+  name: string;
+  state: State;
+  install: () => void;
+  remove: () => void;
 }
 
-/** Skill directories to act on. Agents that share a directory are handled once. */
-function skillRoots(env: Environment, options: Options): Map<string, string> {
+interface Group {
+  title: string;
+  items: Item[];
+}
+
+/** Everything to act on, by directory. Agents that share a directory are handled once. */
+function groups(env: Environment, options: Options): Group[] {
+  const skills = packagedSkills(env.kit);
+  const researchers = packagedResearchers(env.kit);
+  const available = [...skills, ...researchers];
+  const unknown = options.names.filter((name) => !available.includes(name));
+  if (unknown.length > 0) {
+    throw new Error(
+      `unknown skill or agent: ${unknown.join(", ")} (available: ${available.join(", ")})`,
+    );
+  }
+  const chosen = (name: string) => options.names.length === 0 || options.names.includes(name);
   const base = options.scope === "user" ? env.home : env.project;
+
   const roots = new Map<string, string>();
   for (const name of options.agents) {
     const root = join(base, AGENTS[name].skills);
     const labels = roots.get(root);
     roots.set(root, labels ? `${labels} and ${AGENTS[name].label}` : AGENTS[name].label);
   }
-  return roots;
+  const found: Group[] = [...roots].map(([root, label]) => ({
+    title: `${label}: ${root}`,
+    items: skills.filter(chosen).map((name) => {
+      const source = join(env.kit, "skills", name);
+      const target = join(root, name);
+      return {
+        name,
+        state: skillState(source, target),
+        install: () => installSkill(source, target),
+        remove: () => removeSkill(target),
+      };
+    }),
+  }));
+  for (const agent of options.agents) {
+    const { label, team } = AGENTS[agent];
+    const root = join(base, team[options.scope]);
+    const items = researchers.filter(chosen).map((name) => {
+      const file = name + team.extension;
+      const content = render(env.kit, name, agent);
+      return {
+        name,
+        state: researcherState(root, file, content),
+        install: () => installResearcher(root, file, content),
+        remove: () => removeResearcher(root, file),
+      };
+    });
+    found.push({ title: `${label} agents: ${root}`, items });
+  }
+  return found.filter(({ items }) => items.length > 0);
 }
 
 export function install(env: Environment, options: Options, onlyExisting = false): Outcome {
   const lines: string[] = [];
   let ok = true;
-  const skills = chosenSkills(env, options);
-  for (const [root, label] of skillRoots(env, options)) {
-    lines.push(`${label}: ${root}`);
-    for (const skill of skills) {
-      const source = join(env.kit, "skills", skill);
-      const target = join(root, skill);
-      const state = skillState(source, target);
+  for (const { title, items } of groups(env, options)) {
+    lines.push(title);
+    for (const { name, state, install } of items) {
       if (state === "missing" && onlyExisting) continue;
       if (state === "current") {
-        lines.push(`  ${skill}: up to date`);
+        lines.push(`  ${name}: up to date`);
       } else if (isProtected(state) && !options.force) {
         ok = false;
         const reason = state === "modified" ? "was edited here" : "was not installed by llm-lab";
-        lines.push(`  ${skill}: kept, it ${reason}; --force replaces it`);
+        lines.push(`  ${name}: kept, it ${reason}; --force replaces it`);
       } else {
-        installSkill(source, target);
-        lines.push(`  ${skill}: ${state === "missing" ? "installed" : "replaced"}`);
+        install();
+        lines.push(`  ${name}: ${state === "missing" ? "installed" : "replaced"}`);
       }
     }
   }
@@ -92,23 +145,20 @@ function connect(env: Environment, options: Options, lines: string[]): boolean {
   return ok;
 }
 
-/** Remove skills. MCP servers go only with `mcp`, because other tools may rely on them. */
+/** Remove skills and agents. MCP servers go only with `mcp`: other tools may rely on them. */
 export function uninstall(env: Environment, options: Options): Outcome {
   const lines: string[] = [];
   let ok = true;
-  const skills = chosenSkills(env, options);
-  for (const [root, label] of skillRoots(env, options)) {
-    lines.push(`${label}: ${root}`);
-    for (const skill of skills) {
-      const target = join(root, skill);
-      const state = skillState(join(env.kit, "skills", skill), target);
+  for (const { title, items } of groups(env, options)) {
+    lines.push(title);
+    for (const { name, state, remove } of items) {
       if (state === "missing") continue;
       if (isProtected(state) && !options.force) {
         ok = false;
-        lines.push(`  ${skill}: kept, it is ${state}; --force deletes it`);
+        lines.push(`  ${name}: kept, it is ${state}; --force deletes it`);
       } else {
-        removeSkill(target);
-        lines.push(`  ${skill}: removed`);
+        remove();
+        lines.push(`  ${name}: removed`);
       }
     }
   }
@@ -127,16 +177,15 @@ export function uninstall(env: Environment, options: Options): Outcome {
   return { lines, ok };
 }
 
-/** Report every skill and server. Not ok when something needs attention. */
+/** Report every skill, agent and server. Not ok when something needs attention. */
 export function status(env: Environment, options: Options): Outcome {
   const lines: string[] = [];
   let ok = true;
-  for (const [root, label] of skillRoots(env, options)) {
-    lines.push(`${label}: ${root}`);
-    for (const skill of chosenSkills(env, options)) {
-      const state = skillState(join(env.kit, "skills", skill), join(root, skill));
+  for (const { title, items } of groups(env, options)) {
+    lines.push(title);
+    for (const { name, state } of items) {
       ok &&= state === "current";
-      lines.push(`  ${skill}: ${state}`);
+      lines.push(`  ${name}: ${state}`);
     }
   }
   for (const server of Object.keys(loadServers(env.kit))) {

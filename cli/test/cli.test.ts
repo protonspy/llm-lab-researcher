@@ -14,6 +14,7 @@ import { afterEach, beforeEach, test } from "node:test";
 import { type Environment, loadServers, onPath } from "../src/agents.ts";
 import { main } from "../src/cli.ts";
 import { packagedSkills } from "../src/skills.ts";
+import { packagedResearchers, render } from "../src/team.ts";
 
 let root: string;
 let env: Environment;
@@ -160,6 +161,80 @@ test("forcing over a linked skill never touches what the link points to", () => 
   assert.equal(readFileSync(claudeSkill("alpha"), "utf8"), "v1");
 });
 
+const ROLE = `---
+name: critic
+description: Finds the flaw, "politely"
+disallowedTools: Edit, Write
+---
+
+Look for C:\\temp and "quotes".
+`;
+
+function packageResearcher(text: string) {
+  mkdirSync(join(env.kit, "agents"), { recursive: true });
+  writeFileSync(join(env.kit, "agents", "critic.md"), text);
+}
+
+const teamFiles = () => [
+  join(env.home, ".claude/agents/critic.md"),
+  join(env.home, ".codex/agents/critic.toml"),
+  join(env.home, ".config/opencode/agents/critic.md"),
+];
+
+test("a research agent reaches every tool in its own format", () => {
+  packageResearcher(ROLE);
+  const { code, output } = lab("install", "critic");
+  assert.equal(code, 0, output);
+  const [claude, codex, opencode] = teamFiles().map((path) => readFileSync(path, "utf8"));
+  assert.equal(claude, ROLE);
+  assert.match(codex ?? "", /^name = "critic"\ndescription = "Finds the flaw, \\"politely\\""\n/);
+  assert.match(codex ?? "", /developer_instructions = "Look for C:\\\\temp and \\"quotes\\"\."\n$/);
+  assert.match(opencode ?? "", /mode: subagent\npermissions:\n {2}- action: edit/);
+  assert.ok(!existsSync(claudeSkill("alpha")));
+  assert.equal(lab("status", "critic").code, 0);
+});
+
+test("a research agent that may write is not restricted", () => {
+  packageResearcher(ROLE.replace("disallowedTools: Edit, Write\n", ""));
+  assert.doesNotMatch(render(env.kit, "critic", "opencode"), /permissions/);
+});
+
+test("an edited or foreign research agent survives unless forced", () => {
+  packageResearcher(ROLE);
+  const [target = ""] = teamFiles();
+  mkdirSync(join(env.home, ".claude/agents"), { recursive: true });
+  writeFileSync(target, "mine");
+  assert.match(lab("install", "critic", "--agent", "claude").output, /not installed by llm-lab/);
+  assert.equal(readFileSync(target, "utf8"), "mine");
+  assert.equal(lab("install", "critic", "--agent", "claude", "--force").code, 0);
+  writeFileSync(target, "edited");
+  for (const command of ["update", "uninstall"]) {
+    assert.equal(lab(command, "critic", "--agent", "claude").code, 1, command);
+    assert.equal(readFileSync(target, "utf8"), "edited");
+  }
+});
+
+test("research agents are updated and removed, leaving others in the directory", () => {
+  packageResearcher(ROLE);
+  lab("install", "critic", "--agent", "claude");
+  const [target = ""] = teamFiles();
+  const other = join(env.home, ".claude/agents/other.md");
+  writeFileSync(other, "someone else's");
+  packageResearcher(`${ROLE}More.\n`);
+  assert.match(lab("status", "critic", "--agent", "claude").output, /critic: outdated/);
+  assert.equal(lab("update", "critic", "--agent", "claude").code, 0);
+  assert.match(readFileSync(target, "utf8"), /More\./);
+  assert.equal(lab("uninstall", "critic", "--agent", "claude").code, 0);
+  assert.ok(!existsSync(target));
+  assert.ok(!existsSync(join(env.home, ".claude/agents/.llm-lab.json")));
+  assert.equal(readFileSync(other, "utf8"), "someone else's");
+});
+
+test("a research agent without instructions is refused", () => {
+  packageResearcher("---\nname: critic\n---\n");
+  assert.match(lab("install").output, /needs a name, a description and instructions/);
+});
+
 test("uninstall keeps the MCP server unless asked", () => {
   lab("install");
   calls = [];
@@ -198,7 +273,7 @@ test("an agent that is not installed is skipped with a reason", () => {
 
 test("bad input is refused before anything is written", () => {
   const cases: [string[], RegExp][] = [
-    [["install", "../alpha"], /unknown skill: \.\.\/alpha/],
+    [["install", "../alpha"], /unknown skill or agent: \.\.\/alpha/],
     [["install", "--agent", "vim"], /unknown agent: vim/],
     [["install", "--scope", "global"], /--scope must be/],
     [["toString"], /unknown command: toString/],
@@ -245,6 +320,17 @@ test("the packaged kit is valid", () => {
     assert.equal(/^name: (.+)$/m.exec(header)?.[1], name);
     const description = /^description: (.+)$/m.exec(header)?.[1] ?? "";
     assert.ok(description.length > 0 && description.length <= 1024, name);
+  }
+  const team = packagedResearchers(kit);
+  assert.ok(team.length >= 5);
+  for (const name of team) {
+    for (const format of ["claude", "codex", "opencode"] as const) {
+      assert.ok(render(kit, name, format).length > 500, name);
+    }
+    const header = readFileSync(join(kit, "agents", `${name}.md`), "utf8").split("---")[1] ?? "";
+    assert.equal(/^name: (.+)$/m.exec(header)?.[1], name);
+    // Claude Code reads this as YAML, where a colon and a space would start a mapping.
+    assert.doesNotMatch(/^description: (.+)$/m.exec(header)?.[1] ?? "", /: |^["'>|]/);
   }
   const committed = JSON.parse(readFileSync(join(kit, ".mcp.json"), "utf8")).mcpServers;
   for (const [name, { url }] of Object.entries(loadServers(kit))) {
