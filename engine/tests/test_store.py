@@ -121,3 +121,19 @@ def test_legacy_ids_get_a_flat_file_name():
     assert store.PAPER_ID.fullmatch("cs/0309048")
     assert store.file_stem("cs/0309048") == "cs_0309048"
     assert not store.PAPER_ID.fullmatch("../../etc")
+
+
+@pytest.mark.parametrize(
+    ("quote", "found"),
+    [
+        ("rises by 3.4 points", True),
+        ("rises by 34 points", False),
+        ("R minus F is \u22120.019", True),
+        ("R minus F is 0.019", False),
+        ("between 2-3 rounds", True),
+        ("between 2\u20133 rounds", True),
+    ],
+)
+def test_a_quote_keeps_its_numbers(quote, found):
+    text = "It rises by 3.4 points, R minus F is -0.019, between 2\u20133 rounds."
+    assert store.quote_in_text(quote, text) is found
