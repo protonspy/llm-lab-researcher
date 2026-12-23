@@ -1,0 +1,49 @@
+[project]
+name = "llm-lab-training"
+version = "0.1.0"
+description = "Organised, repeatable training runs on Qwen2.5-Coder"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "accelerate>=1.16",
+  "bitsandbytes>=0.51",
+  "datasets>=5.2",
+  "peft>=0.22",
+  "pyyaml>=6.0.2",
+  "torch==2.16.0",
+  "transformers>=5.27",
+  "trl>=1.20",
+]
+
+[project.scripts]
+train = "training_lab.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["training_lab"]
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.14"]
+
+# PyPI carries no CUDA build for Windows, so both platforms take torch from the PyTorch index.
+[[tool.uv.index]]
+name = "pytorch-cu132"
+url = "https://download.pytorch.org/whl/cu132"
+explicit = true
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cu132", marker = "sys_platform == 'win32' or sys_platform == 'linux'" }]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "SIM", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "S603", "S607"]

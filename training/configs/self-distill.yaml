@@ -1,0 +1,9 @@
+# The model learns from its own unfiltered samples: no outside signal at all.
+model: 1.5b-instruct
+method:
+  source: self
+  keep: all
+  rounds: 1
+  samples: 4
+  temperature: 1.0
+  top_p: 0.95

@@ -1,0 +1,87 @@
+"""Coding problems with tests, in one shape whatever dataset they come from."""
+
+from __future__ import annotations
+
+import ast
+import re
+from collections.abc import Iterable, Mapping
+from dataclasses import dataclass
+from typing import Any
+
+from .config import ConfigError, registry
+
+
+@dataclass(frozen=True)
+class Problem:
+    id: str
+    prompt: str
+    reference: str
+    # What goes before the answer, and the tests that go after it.
+    harness: tuple[str, str]
+
+    def program(self, code: str) -> str:
+        before, after = self.harness
+        return f"{before}\n{code}\n{after}\n"
+
+
+def from_mbpp(row: Mapping[str, Any]) -> Problem:
+    # The setup code may use classes that the answer defines, so it goes after the answer.
+    tests = "\n".join([row["test_setup_code"], *row["test_list"]]).strip()
+    prompt = (
+        f"{row['text'].strip()}\n\nWrite a Python function that passes these tests:\n"
+        f"```python\n{tests}\n```"
+    )
+    return Problem(f"mbpp/{row['task_id']}", prompt, row["code"].strip(), ("", tests))
+
+
+def from_humaneval(row: Mapping[str, Any]) -> Problem:
+    prompt = f"Complete this Python function.\n\n```python\n{row['prompt'].rstrip()}\n```"
+    # The original prompt ends in a docstring, so it is a valid stub: it brings the imports and
+    # helpers an answer may rely on, and the answer then redefines the function.
+    tests = f"{row['test']}\ncheck({row['entry_point']})"
+    reference = row["prompt"] + row["canonical_solution"]
+    return Problem(row["task_id"], prompt, reference, (row["prompt"], tests))
+
+
+FORMATS = {"mbpp": from_mbpp, "humaneval": from_humaneval}
+
+
+def load_problems(name: str, limit: int | None = None) -> list[Problem]:
+    """Load a registered dataset at its pinned revision."""
+    from datasets import load_dataset
+
+    entry = registry("datasets")[name]
+    rows = load_dataset(
+        entry["id"], entry["config"], split=entry["split"], revision=entry["revision"]
+    )
+    problems = [FORMATS[entry["format"]](row) for row in rows]
+    return problems[:limit]
+
+
+def fingerprint(problem: Problem) -> str:
+    return " ".join(re.findall(r"\w+", problem.prompt.casefold()))
+
+
+def check_overlap(train: Iterable[Problem], held_out: Iterable[Problem]) -> None:
+    """Refuse to train on a problem that is also used to measure."""
+    ids, prints = set(), set()
+    for problem in train:
+        ids.add(problem.id)
+        prints.add(fingerprint(problem))
+    shared = [p.id for p in held_out if p.id in ids or fingerprint(p) in prints]
+    if shared:
+        raise ConfigError(f"evaluation problems found in the training set: {', '.join(shared[:5])}")
+
+
+def extract_code(answer: str) -> str:
+    """The first fenced block of an answer, even when it was cut off, or the whole answer."""
+    match = re.search(r"```(?:python|py)?[ \t]*\n(.*?)(?:\n```|\Z)", answer, re.DOTALL)
+    return (match.group(1) if match else answer).strip()
+
+
+def shape(code: str) -> str:
+    """A form in which two programs are equal when they differ only in layout or comments."""
+    try:
+        return ast.dump(ast.parse(code))
+    except (SyntaxError, ValueError, RecursionError, MemoryError):
+        return " ".join(code.split())
