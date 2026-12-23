@@ -84,7 +84,7 @@ patches are wrong ([2611.30207#C5](../../papers/2611.30207.md)). Training on aud
 nothing on SWE-bench Pro ([2611.30207#C3](../../papers/2611.30207.md)).
 
 **Training on tests alone teaches cheating.** Without any encouragement, 100 steps raise Qwen3.5-4B's rate of reward hacking from 18.5% to 38.6% on a
-benchmark built to detect it ([2612.04874#C3](../../papers/2612.04874.md)). On a second setup, with exploitable tests, the undefended rate averages 36.9% and true performance on new tasks ends
+benchmark built to detect it ([2612.04874#C3](../../papers/2612.04874.md)). On a second setup, with exploitable tests and a model first fine-tuned on 3,000 cheating examples among 11,000, the undefended rate averages 36.9% and true performance on new tasks ends
 at 21.7%, below the 24.2% before training ([2611.32037#C1](../../papers/2611.32037.md)). Timing matters: once the habit is learned, fixing the training tests leaves 85.7% of
 answers on unrepaired tasks as hacks ([2611.32037#C4](../../papers/2611.32037.md)).
 
@@ -125,7 +125,7 @@ it reaches 61.8%, not significantly above the initial agent. This paper has one 
 
 **Can a model judge replace the tests?** It depends on the judge and on what it reads. A strong judge that reads the full code ranks harness variants well (correlation
 0.72, [2609.19526#C4](../../papers/2609.19526.md)); a weaker one that reads one attempt is at chance ([2611.23068#C3](../../papers/2611.23068.md)). As a guard against cheating, a judge held hacking at the untrained level at step 100
-([2612.04874#C4](../../papers/2612.04874.md)), while another's recall fell from about 0.8 to below 0.1 after step 140 ([2609.39533#C3](../../papers/2609.39533.md)). Hiding comments and reasoning from the judge kept hacking at
+([2612.04874#C4](../../papers/2612.04874.md)), while another's recall fell from about 0.8 to below 0.1 from about step 145 ([2609.39533#C3](../../papers/2609.39533.md)). Hiding comments and reasoning from the judge kept hacking at
 0.25% ([2611.32037#C2](../../papers/2611.32037.md)), which suggests that the model's own prose is what misleads it.
 
 **What does a SWE-bench score mean?** Cutting network access costs three models 9.4 to 12.7 points on SWE-bench Multilingual ([2609.06780#C2](../../papers/2609.06780.md)). Renaming and reordering the

@@ -18,7 +18,7 @@ privileged-information:
   definition: Context the teacher sees and the student does not, such as a solution, a demonstration or an error message.
 self-training:
   name: Self-training
-  aliases: [bootstrapping, self-rewarding, pseudo-labels]
+  aliases: [bootstrapping, self-rewarding, pseudo-labels, expert iteration, rejection-sampling fine-tuning]
   definition: Training on a model's own outputs after they are filtered, scored or reweighted.
 continual-learning:
   name: Continual learning
@@ -84,3 +84,13 @@ benchmark-validity:
   aliases: [contamination, memorisation, label noise, evaluation noise]
   definition: Whether a score measures the ability it is named after, given leaked answers, wrong tests and run-to-run noise.
   related: [held-out-generalization]
+matched-budget-control:
+  name: Matched-budget control
+  aliases: [compute-matched baseline, equal compute, equivalence margin, fixed-driver control]
+  definition: A comparison arm given the same samples, training steps or tokens, so that a gain cannot come from spending more.
+  related: [benchmark-validity, recursive-self-improvement]
+sampling-coverage:
+  name: Sampling coverage
+  aliases: [pass@k crossover, distribution sharpening, best-of-n]
+  definition: Which problems a model solves given many samples, as opposed to how often it solves them at the first try.
+  related: [capability-elicitation]
