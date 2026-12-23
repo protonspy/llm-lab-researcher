@@ -128,6 +128,7 @@ uv run train compare <slug>
 | Topic | Question |
 |---|---|
 | [Training coding agents with RL, self-distillation and self-improvement](research/topics/coding-agent-self-improvement/README.md) | Which signal makes a coding agent better, and how much of it can the agent supply for itself? |
+| [Research with AI, from documents to a validated result](research/topics/ai-assisted-research/README.md) | What makes conclusions hold up when a team uses AI to research from documents? |
 | [Self-distillation and recursive self-improvement](research/topics/self-distillation-rsi/README.md) | When does a model's own output carry enough signal to improve it, and can that loop compound? |
 
 ## Layout
