@@ -94,3 +94,48 @@ sampling-coverage:
   aliases: [pass@k crossover, distribution sharpening, best-of-n]
   definition: Which problems a model solves given many samples, as opposed to how often it solves them at the first try.
   related: [capability-elicitation]
+evidence-synthesis:
+  name: Evidence synthesis
+  aliases: [systematic review, meta-analysis, literature synthesis, deep research]
+  definition: Combining the findings of many studies into one conclusion, weighing their quality and disagreements, as opposed to reporting what one of them says.
+  related: [claim-source-verification, overclaiming]
+claim-source-verification:
+  name: Claim-source verification
+  aliases: [citation faithfulness, citation support, attribution, grounding, quote check]
+  definition: Checking that a cited source says what a claim attributes to it, for the same subject and under the same conditions.
+  related: [verification-signal, llm-judge-reliability, evidence-synthesis]
+llm-judge-reliability:
+  name: Reliability of LLM judges
+  aliases: [LLM-as-a-judge, automated review, AI reviewer, correlated errors, judge panels]
+  definition: How often a model's verdict matches the truth, and how far several judges err together instead of correcting each other.
+  related: [verification-signal, claim-source-verification]
+overclaiming:
+  name: Overclaiming
+  aliases: [certainty calibration, exaggerated consensus, spin]
+  definition: Stating a conclusion more strongly or more generally than its evidence allows, without inventing any source.
+  related: [evidence-synthesis]
+analytic-flexibility:
+  name: Analytic flexibility
+  aliases: [forking paths, p-hacking, researcher degrees of freedom, multiverse analysis]
+  definition: Many defensible choices of data, measure and model, of which the reported one was picked after seeing results.
+  related: [false-discovery-control, preregistration]
+preregistration:
+  name: Preregistration
+  aliases: [registered report, threshold fixed in advance, prior commitment]
+  definition: Fixing the hypothesis, the measure and the decision rule before seeing the data that will judge them.
+  related: [analytic-flexibility, held-out-generalization]
+false-discovery-control:
+  name: False discovery control
+  aliases: [multiple testing, multiplicity correction, Holm, hypothesis ledger, statistical power]
+  definition: Keeping the share of false findings low when many hypotheses are tried, and counting the true ones lost in exchange.
+  related: [analytic-flexibility, held-out-generalization]
+data-leakage:
+  name: Data leakage
+  aliases: [train-test leakage, information leakage]
+  definition: Information about the answer reaching the model or the analyst through data that would not be available in real use.
+  related: [held-out-generalization, benchmark-validity]
+research-agents:
+  name: AI research agents
+  aliases: [AI scientist, autonomous research, AI co-scientist, multi-agent research]
+  definition: Systems of language models that search, propose hypotheses, run analyses or write reports with little human intervention.
+  related: [harness-optimization, evidence-synthesis]

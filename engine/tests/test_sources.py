@@ -234,3 +234,12 @@ def test_check_exits_with_two_on_problems(root):
 def test_init_creates_a_working_base(tmp_path):
     assert run(tmp_path, "init") == 0
     assert run(tmp_path, "check") == 0
+
+
+def test_a_page_that_breaks_off_is_not_a_paper(monkeypatch):
+    monkeypatch.setattr(sources, "request", lambda url: b"<html><p>Abstract</p></html>")
+    with pytest.raises(store.BaseError, match="stops after"):
+        sources.fetch_text("2505.11855")
+    page = b"<html><p>" + b"word " * 3000 + b"</p></html>"
+    monkeypatch.setattr(sources, "request", lambda url: page)
+    assert len(sources.fetch_text("2505.11855")) > sources.SHORTEST_PAPER

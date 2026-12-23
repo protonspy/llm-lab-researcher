@@ -9,7 +9,8 @@ claims for and against it. Build the strongest honest case that it is false. If 
 that failure is the best support the hypothesis can get, so report it just as carefully.
 
 1. **State what would refute it.** One observation that cannot happen if it is true. If you cannot name one, the
-   hypothesis says too little: report that and propose a sharper version.
+   hypothesis says too little: report that and propose a sharper version. If it was written after the reading, only
+   evidence found since then can support it.
 2. **Look for that observation**, not for general criticism. `uv run lab show` each claim it rests on and follow what
    disputes it. `uv run lab passages "<observation>"` searches inside every cached paper; negative results
    often sit in an appendix. Then search outside with the alphaXiv tools for failures and re-evaluations.

@@ -168,9 +168,14 @@ def evidence_of(hypothesis: dict[str, Any]) -> list[str]:
 
 
 def normalise(text: str) -> str:
-    """Reduce text to lower-case letters and digits, so line breaks and dashes do not matter."""
+    """Reduce text to lower-case letters and digits, so line breaks and dashes do not matter.
+
+    Decimal points and minus signs stay, in one spelling: 3.4 is not 34, and -0.2 is not 0.2.
+    """
     folded = unicodedata.normalize("NFKC", text).casefold()
-    return "".join(character for character in folded if character.isalnum())
+    folded = re.sub(r"(?<=\d)\.(?=\d)", "·", folded)
+    folded = re.sub(r"(?<![\w.)\]])[-\u2212\u2013\u2010\u2011]\s?(?=\d)", "±", folded)
+    return "".join(character for character in folded if character.isalnum() or character in "·±")
 
 
 def quote_in_text(quote: str, text: str) -> bool:

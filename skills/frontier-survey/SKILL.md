@@ -32,6 +32,9 @@ Match the team to the question. A narrow one needs one scout, a handful of paper
 deserves three to five scouts and two or three readers. If the tool you run in has no subagents, take the
 roles one after the other, and do the audit and the challenge from the paper's text and not from your notes.
 
+A team pays when the reading is too much for one agent. For a narrow question, start with one agent told to keep going
+until nothing new turns up: whether a team does better there is disputed, and it usually costs more.
+
 Agents see only what you send. Give each one the question, the hypotheses, the ids it needs, and where to stop.
 Never tell the auditor or the challenger which answer you expect.
 
@@ -77,6 +80,9 @@ hypotheses:
   against "it works by Y" does. Always consider the dull one: more compute, a weak baseline, a leaked answer.
 - `predicts` names something that would be seen if this one is true and its rival is not. If two hypotheses predict the
   same everywhere, they are one hypothesis.
+- Leave room for none of them. In the one study that tested it, a model whose list lacked the right explanation settled
+  on a wrong one half the time, and almost never when it could answer "none of these". After weighing, ask what the
+  evidence would look like if every hypothesis here were false.
 - `open` means not looked into yet. `untested` means you looked and nobody has measured it, which is a result.
 
 ## 4. Scout
@@ -101,11 +107,21 @@ Choose papers that separate the hypotheses: the origin of each idea, the stronge
 serious re-evaluation, and what the others cite most. Votes and views measure attention, not correctness. Give each
 reader one to five related papers. Add the concepts they ask for yourself.
 
+Ask agents for facts with their quotes and conditions, not for opinions on the hypotheses. Passing facts on word for
+word is what let a group use evidence that no single member held; debating it did not.
+
 ## 6. Audit, then link
 
 Send every new note to an auditor that did not write it, and correct what it finds in the paper's own words. Then
 the linker works through `lab pairs --topic <slug>`. In this order: a relation built on a wrong claim is worse than
 none.
+
+An exact quote is where checking starts. In one of our topics every quote was exact, and auditors still asked for
+changes in about 40% of 281 claims, mostly because the claim reached further than the paper. Return each correction to
+the reader who wrote the note, who may contest it from the text, and have the reworded claims audited once more.
+
+Then have the linker's work audited against both papers. In the same topic 19 of 37 relations needed a correction, mostly
+in the reason they gave.
 
 ## 7. Weigh
 
@@ -114,13 +130,20 @@ tuned baseline and several seeds outweighs five papers without them, and papers 
 flawed benchmark are one source. When two results conflict, compare what was measured before choosing a side.
 Often both hold under different conditions, and the condition is the real finding.
 
+Say how certain each verdict is, and what lowers it: weak designs, results that disagree, a setting unlike ours, wide
+intervals, few sources, or results that were probably never published. Models judge certainty badly: they miss
+uncertainty and turn "some studies" into "consensus". So present the grade as a proposal, and ask the user to confirm it
+where a decision depends on it.
+
 ## 8. Challenge
 
-Give each hypothesis you are about to favour, or to build a conclusion on, to a challenger. Once per hypothesis and
-body of evidence is enough: repeated criticism of the same evidence changes little. Answer the strongest attack by
-changing the verdict, narrowing the hypothesis, or saying in the dossier why it fails. Then set `challenged`.
+Give each hypothesis you are about to favour, or to build a conclusion on, to a challenger. One challenge is one draw,
+and another run would raise other points. For the hypothesis the answer leans on most, send two who do not see each
+other: one into the evidence it rests on, one outside the base. Answer the strongest attack by changing the verdict,
+narrowing the hypothesis, or saying in the dossier why it fails. Then set `challenged`.
 
-A hypothesis you had to reword is `open` again, because its new prediction has survived nothing yet.
+A hypothesis you had to reword is `open` again, because its new prediction has survived nothing yet. One written after the
+reading explains what you had already seen, so say so in its text, and test it on papers found afterwards.
 
 ## 9. Go round again, or stop
 

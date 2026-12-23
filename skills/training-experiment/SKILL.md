@@ -38,6 +38,16 @@ tests: ["2601.20802#C1"]
 ## Result            empty until it has run
 ```
 
+The decision rule protects only what it names. Fix the metric, the threshold, the data, the subset and what will be left
+out, and say how many variants will be tried. Then:
+
+- Log every variant you run, the abandoned ones too. The best of twenty looks good by chance. Correct for the count, or
+  confirm the winner once on data that played no part in choosing it. After a wide search, do both.
+- Let a script apply the rule to the results, and put the rule in front of whoever writes the report. In one study the
+  rule an agent had written never reached that step, and its false claims did not fall.
+- A strict test also misses real effects that are weak. Report "not detected", with the smallest effect this run could
+  have shown, and not "no effect".
+
 Baselines decide what the experiment can teach. For any self-improvement or distillation claim include
 the unmodified model, the same model with more samples at inference, and plain fine-tuning on the same
 data. Many reported gains disappear against one of the three.
@@ -86,5 +96,6 @@ Elsewhere, or for a task the workflow does not cover:
 
 Fill in `## Result` with the numbers and the spread, set `status: done` and `outcome:` to `supports`,
 `contradicts` or `inconclusive` according to the decision rule you wrote beforehand, and run `lab check`.
-If you deviated from the plan, say where. An inconclusive or negative result is worth as much here as a
-positive one, because the next plan starts from it.
+If you deviated from the plan, say where. Give whoever reviews the result the configs, logs and code along with the
+text: in one study an auditor told which flaw to look for caught 79% with logs and code, and 50% from the paper alone.
+An inconclusive or negative result is worth as much here as a positive one, because the next plan starts from it.

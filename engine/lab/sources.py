@@ -21,6 +21,7 @@ from .store import PAPER_ID, BaseError
 ATOM = "{http://www.w3.org/2005/Atom}"
 ARXIV_DELAY = 3.0  # arXiv asks for at most one request every three seconds
 MAX_BYTES = 30_000_000
+SHORTEST_PAPER = 10_000  # characters; arXiv serves the pages whose conversion broke off as well
 _SKIPPED = {"script", "style", "nav", "header", "footer", "svg", "button"}
 _BLOCKS = {"p", "div", "section", "h1", "h2", "h3", "h4", "h5", "h6", "li", "tr", "figcaption"}
 
@@ -144,8 +145,12 @@ def html_to_text(page: str) -> str:
 
 
 def fetch_text(paper_id: str) -> str:
-    """Fetch the full text of a paper from its arXiv HTML rendering."""
-    return html_to_text(request(f"https://arxiv.org/html/{paper_id}").decode("utf-8", "replace"))
+    """Fetch the full text of a paper from its arXiv HTML rendering, or fail if it is cut short."""
+    url = f"https://arxiv.org/html/{paper_id}"
+    text = html_to_text(request(url).decode("utf-8", "replace"))
+    if len(text) < SHORTEST_PAPER:
+        raise BaseError(f"{url}: the page stops after {len(text)} characters")
+    return text
 
 
 def pdf_reader() -> Callable[[bytes, str], str]:
