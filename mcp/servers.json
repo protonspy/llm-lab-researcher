@@ -1,0 +1,6 @@
+{
+  "alphaxiv": {
+    "url": "https://api.alphaxiv.org/mcp/v1",
+    "description": "Paper search, full text, code and researchers. Signs in through the browser on first use."
+  }
+}
