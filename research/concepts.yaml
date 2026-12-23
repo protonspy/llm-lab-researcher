@@ -1,0 +1,56 @@
+self-distillation:
+  name: Self-distillation
+  aliases: [SD, self-teaching]
+  definition: Training a model on targets produced by itself, or by an earlier or better informed copy of itself.
+  related: [on-policy-distillation, self-training]
+on-policy-self-distillation:
+  name: On-policy self-distillation
+  aliases: [OPSD, SDPO, self-distilled reasoner]
+  definition: The model samples a trajectory, then learns token by token from its own distribution conditioned on privileged information.
+  related: [self-distillation, on-policy-distillation, privileged-information]
+on-policy-distillation:
+  name: On-policy distillation
+  aliases: [OPD, GKD, generalized knowledge distillation]
+  definition: Distillation on trajectories sampled from the student rather than from a fixed dataset or from the teacher.
+privileged-information:
+  name: Privileged information
+  aliases: [privileged context, hindsight feedback]
+  definition: Context the teacher sees and the student does not, such as a solution, a demonstration or an error message.
+self-training:
+  name: Self-training
+  aliases: [bootstrapping, self-rewarding, pseudo-labels]
+  definition: Training on a model's own outputs after they are filtered, scored or reweighted.
+continual-learning:
+  name: Continual learning
+  aliases: [catastrophic forgetting, continual post-training]
+  definition: Acquiring new skills or knowledge in sequence without losing earlier ones.
+recursive-self-improvement:
+  name: Recursive self-improvement
+  aliases: [RSI, self-improving AI]
+  definition: A loop in which each improvement also makes the system better at producing the next improvement.
+  related: [improver-improvement, harness-optimization]
+improver-improvement:
+  name: Improvement of the improver
+  aliases: [meta-improvement, improving at improving]
+  definition: Gains in the process that produces gains, as distinct from gains on the task itself.
+harness-optimization:
+  name: Harness optimization
+  aliases: [scaffold evolution, agent scaffolding, self-modifying agents]
+  definition: Improving the code, prompts and tools around a fixed model rather than its weights.
+collapse:
+  name: Collapse
+  aliases: [model collapse, diversity collapse, mode collapse]
+  definition: Loss of diversity or quality when a model is trained repeatedly on its own outputs.
+verification-signal:
+  name: Verification signal
+  aliases: [verifier, generation-verification gap, external feedback]
+  definition: The source of information that tells better outputs from worse ones, inside or outside the model.
+capability-elicitation:
+  name: Capability elicitation
+  aliases: [thinking-mode transfer, latent capability, elicitation]
+  definition: A gain that makes an ability the model already had show up by default, rather than adding a new one.
+  related: [self-distillation, privileged-information]
+held-out-generalization:
+  name: Held-out generalization
+  aliases: [overfitting, out-of-distribution, unseen problems]
+  definition: Whether a gain survives on problems that neither training nor checkpoint selection has seen.

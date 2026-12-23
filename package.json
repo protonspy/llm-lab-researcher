@@ -1,0 +1,33 @@
+{
+  "name": "llm-lab-researcher",
+  "version": "0.1.0",
+  "description": "Install and manage the skills and MCP connection of an LLM research kit in Claude Code, Codex and opencode",
+  "type": "module",
+  "bin": {
+    "llm-lab": "dist/bin.js"
+  },
+  "files": [
+    "dist",
+    "skills",
+    "mcp"
+  ],
+  "engines": {
+    "node": ">=20.12"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/protonspy/llm-lab-researcher.git"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepare": "npm run build",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check cli package.json tsconfig.json tsconfig.build.json mcp",
+    "test": "node --test --experimental-test-coverage \"cli/test/*.test.ts\""
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.12",
+    "@types/node": "^24.0.0",
+    "typescript": "^7.1.2"
+  }
+}
