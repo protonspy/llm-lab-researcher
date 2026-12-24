@@ -1,6 +1,7 @@
 ---
 title: Harness or weights on a 0.5B model, at equal samples
-status: running
+status: done
+outcome: inconclusive
 tests: ["2610.11655#C1", "2610.11655#C2", "2605.08741#C1", "2607.12227#C1", "2610.25812#C1", "2612.14010#C1"]
 ---
 
@@ -140,6 +141,36 @@ fail the shown test: asking again, and showing the model a failed answer.
 
 ## Cost
 
-One RTX 3060 with 12 GB. About 1 hour for the pilots, 3 hours for the searches and 9 hours for the weights: 13 hours in all.
+One RTX 3060 with 12 GB. About 1 hour for the pilots, which were run. The searches would take about 3 hours more and the
+weights about 9.
 
 ## Result
+
+**Stopped after the pilots, so none of the eight questions is answered.** On 2026-12-24 it was decided that this computer
+runs only trainings of minutes, and the series needed about 12 more hours. No arm has a file in `results/`, so `decide.py`
+has had nothing to judge. The outcome is *inconclusive* because the rules were never applied, not because they were applied
+and found nothing.
+
+**What was left behind.** Of the searches only `search-informed` with seed 0 got through its four rounds, once in each
+attempt. The first attempt ended with an empty instruction, and the log shows that it was scored on `test` before it broke
+off: 31.4% with one answer and 52.5% with the first of eight that passes the shown test. That is in effect the starting
+model. The second ended with a sentence of its own at 0.352 on `select`, against 0.318 for the plain prompt in its first
+round, and was stopped before its answers to `test` were all judged. One seed, 96 problems, and a score that was also used
+to choose: this is no evidence for or against H1 or H6. Anyone who resumes should know that these two test scores of the
+starting model have been seen.
+
+**What the pilots show**, on 200 development problems, with one seed and at the temperature that suited each model best:
+
+- After 32 steps the pass rate went from 34.1% to 59.9% with `grpo`, 52.8% with `passing` and 50.8% with `self-distill`,
+  each at the better of its two learning rates. The best rate and the best temperature were chosen on the same problems, so
+  these numbers are flattering, and one seed cannot rank the methods.
+- Most of the first gain is not better reasoning about the problem. The starting model often copies type hints without
+  importing their names, or adds wrong tests of its own. When both sides are judged after `mend`, a few lines of code that
+  see no test, 6.0 of the 25.9 points are left, with a 95% interval of 1.2 to 10.6 that covers the choice of problems and
+  not the choice of seed.
+
+**What follows from it.** Before a gain from training a small model is credited to the training, the starting model needs
+the obvious code around it. That is a warning about baselines and not a result about H1 to H6.
+
+**If it is resumed**, it should run on a rented GPU. The plan, the rates, `decide.py` and `run.sh` stand as they are, and
+the searches start from the beginning.

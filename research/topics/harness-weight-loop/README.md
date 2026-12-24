@@ -285,15 +285,20 @@ counts as support.
 
 ## Our experiment
 
-[harness-and-weights-05b](../../../experiments/harness-and-weights-05b/README.md) tests H1 to H6 with
-Qwen2.5-Coder-0.5B-Instruct on short Python problems, at equal samples and with three seeds. It is running, and its result
-will be added here. One finding of its first pilot already matters for reading this literature. Training seemed to add 25.9
-points on development problems. The original model often failed because it copied type hints without importing their names,
-or added wrong tests of its own. With both mended by a few lines of code, on both sides, 6.0 points were left (one seed, 95%
-interval 1.2 to 10.6). We infer that a gain from training a small model should not be read as better reasoning before the
-original model has been given the obvious harness.
+[harness-and-weights-05b](../../../experiments/harness-and-weights-05b/README.md) was planned to test H1 to H6 with
+Qwen2.5-Coder-0.5B-Instruct on short Python problems, at equal samples and with three seeds. It was stopped after its pilots on
+2026-12-24, because the rest needed about 12 hours of training on a local computer. **It therefore says nothing on H1 to H6.**
+
+Its first pilot still matters for reading this literature. Training seemed to add 25.9 points on development problems. The
+original model often failed because it copied type hints without importing their names, or added wrong tests of its own. With
+both mended by a few lines of code, on both sides, 6.0 points were left (one seed, 95% interval 1.2 to 10.6). We infer that a
+gain from training a small model should not be read as better reasoning before the original model has been given the obvious
+harness.
 
 ## Experiments worth running
+
+These need hours of training and three seeds, so they are plans for a rented GPU. The code, the rules and the learning rates
+of the stopped experiment are ready for the second and the fourth.
 
 1. **Trained inside against trained outside.** Train to the same score with and without the harness, then test each model
    both ways. This separates absorption (H2) from having less left to gain. The arm `grpo-mended` of our experiment is a
@@ -324,5 +329,5 @@ reading.
   certainty grades as proposals. Most sources are preprints of the last months with one run per arm. Several choose their
   checkpoint on the test set. The studies closest to our size (0.5B to 2B) mostly test one side only.
 - **Why it stopped.** The last round changed the verdict on H6 and added counterexamples on the loop, so the search is not
-  exhausted. It stopped to spend the effort on the experiment. Not read, and next in line: Meta-Harness (2603.28052), HELIX
+  exhausted. It stopped to spend the effort on the experiment, which was then stopped too. Not read, and next in line: Meta-Harness (2603.28052), HELIX
   (2608.13951) and Co-Harness (2607.22688).
