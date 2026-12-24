@@ -15,10 +15,10 @@ Usage: uv run python research/topics/frontier-trends/count.py
 from __future__ import annotations
 
 import json
-import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 LLM = '("language model" OR "language models" OR LLM OR LLMs)'
@@ -70,6 +70,27 @@ DIRECTIONS = {
         '"sparse autoencoders")',
     ),
     "reward hacking": ("other", '"reward hacking"'),
+    # Second round, for training, agents and harness. Words chosen on 2026-12-24 before counting.
+    "RL environments": (
+        "H1",
+        f'{LLM} AND ("RL environments" OR "training environments" OR "environment synthesis" OR '
+        '"task synthesis")',
+    ),
+    "rubric rewards": ("H1", f'{LLM} AND "reinforcement learning" AND (rubric OR rubrics)'),
+    "asynchronous RL": ("H1", f'{LLM} AND ("asynchronous RL" OR "asynchronous reinforcement")'),
+    "long-horizon agents": ("H1", f'{LLM} AND {AGENT} AND "long-horizon"'),
+    "multi-agent systems": ("H5", f'{LLM} AND ("multi-agent" OR subagents OR "sub-agents")'),
+    "computer use": (
+        "H1",
+        f'{LLM} AND ("computer use" OR "computer-use" OR "GUI agent" OR "GUI agents")',
+    ),
+    "agent skills": ("H6", f'{LLM} AND ("agent skills" OR "skill library" OR "skill libraries")'),
+    "context engineering": (
+        "H6",
+        f'{LLM} AND ("context engineering" OR "context compaction" OR "context management")',
+    ),
+    "prompt injection": ("other", f'{LLM} AND "prompt injection"'),
+    "Muon optimizer": ("H5", 'Muon AND (optimizer OR optimiser) AND (training OR "neural")'),
 }
 WINDOWS = {
     "2024 Oct-Dec": ("2024-10-01", "2024-12-20"),
@@ -97,27 +118,34 @@ def count(words: str, first: str, last: str) -> int:
     request = urllib.request.Request(
         f"https://api.openalex.org/works?{asked}", headers={"User-Agent": "paper-counts/1.0"}
     )
-    with urllib.request.urlopen(request, timeout=60) as reply:  # noqa: S310
+    with urllib.request.urlopen(request, timeout=25) as reply:  # noqa: S310
         return json.load(reply)["meta"]["count"]
 
 
 def main() -> None:
     out = Path(__file__).with_name("counts.json")
     table = json.loads(out.read_text("utf-8")) if out.exists() else {}
-    for window in reversed(WINDOWS):  # the newest first, in case the budget runs out
-        for name, (_, words) in DIRECTIONS.items():
-            row = table.setdefault(name, {})
-            if window in row:
+    missing = [
+        (name, window)
+        for window in reversed(WINDOWS)  # the newest first, in case the budget runs out
+        for name in DIRECTIONS
+        if window not in table.setdefault(name, {})
+    ]
+
+    def ask(cell: tuple[str, str]) -> int | OSError:
+        name, window = cell
+        try:
+            return count(DIRECTIONS[name][1], *WINDOWS[window])
+        except OSError as error:  # refused or too slow: the next run asks again
+            return error
+
+    with ThreadPoolExecutor(4) as pool:
+        for (name, window), answer in zip(missing, pool.map(ask, missing), strict=True):
+            if isinstance(answer, OSError):
+                print(f"{name}, {window}: {answer}")
                 continue
-            try:
-                row[window] = count(words, *WINDOWS[window])
-            except urllib.error.HTTPError as error:
-                print(f"{name}, {window}: {error}")
-                if error.code != 429:
-                    raise
-                time.sleep(3)
+            table[name][window] = answer
             out.write_text(json.dumps(table, indent=1) + "\n", encoding="utf-8", newline="\n")
-            time.sleep(0.25)
     base, (_, before, _, now) = table["all language models"], WINDOWS
     print(f"{'':<38}", *(f"{w:>13}" for w in WINDOWS), "  share x in a year")
     for name, row in table.items():
