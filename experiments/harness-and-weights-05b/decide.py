@@ -14,6 +14,7 @@ import numpy as np
 SEEDS = (0, 1, 2)
 DRAWS = 10_000
 WIDTH = 1 - 0.05 / 8
+FRAGILE = 3.0  # points of spread between seeds, see README.md
 TEST, WORDS = "acecode-test", "acecode-test with harness"
 
 
@@ -60,9 +61,11 @@ class Results:
         return 100 * scores.mean(), 100 * low, 100 * high
 
 
-def show(label: str, found: tuple[float, float, float]) -> None:
+def show(label: str, found: tuple[float, float, float], scores: np.ndarray) -> None:
     mean, low, high = found
-    print(f"  {label:<58} {mean:+5.1f}  [{low:+.1f}, {high:+.1f}]")
+    spread = 100 * scores.mean(axis=1).std(ddof=1)
+    warning = "  fragile" if spread > FRAGILE else ""
+    print(f"  {label:<58} {mean:+5.1f}  [{low:+.1f}, {high:+.1f}]  seeds {spread:.1f}{warning}")
 
 
 def decide(r: Results) -> dict[str, str]:
@@ -75,10 +78,13 @@ def decide(r: Results) -> dict[str, str]:
         verdicts[name] = verdict
         print(f"  => {name}: {verdict}\n")
 
-    def difference(label: str, a: np.ndarray, b: np.ndarray) -> tuple[float, float, float]:
-        found = r.interval(a - b)
-        show(label, found)
+    def change_of(label: str, scores: np.ndarray) -> tuple[float, float, float]:
+        found = r.interval(scores)
+        show(label, found, scores)
         return found
+
+    def difference(label: str, a: np.ndarray, b: np.ndarray) -> tuple[float, float, float]:
+        return change_of(label, a - b)
 
     print("Scores (mean of the seeds, %): one answer | chosen | solved, as written, then with the")
     print("words, then after the code part, then with both")
@@ -114,10 +120,11 @@ def decide(r: Results) -> dict[str, str]:
     before = difference("code on the starting weights", base_code, base)
     after = difference("code on grpo, trained without it", grpo_code, grpo)
     difference("code on grpo-mended, trained inside it", inside_code, inside)
-    shrink = r.interval((grpo_code - grpo) - (base_code - base))
-    show("change in what it adds, trained without it", shrink)
-    signal = r.interval((grpo_code - grpo) - (inside_code - inside))
-    show("trained without it - trained inside it", signal)
+    lost = (grpo_code - grpo) - (base_code - base)
+    shrink = change_of("change in what it adds, trained without it", lost)
+    signal = change_of(
+        "trained without it - trained inside it", (grpo_code - grpo) - (inside_code - inside)
+    )
     over_code = difference("weights and code - code alone", grpo_code, base_code)
     over_weights = difference("weights and code - weights alone", grpo_code, grpo)
     difference("trained inside it - trained without it, both with code", inside_code, grpo_code)
@@ -137,7 +144,7 @@ def decide(r: Results) -> dict[str, str]:
     both = r.get("grpo", "chosen", words=True, stage="48")
     before = difference("harness on the starting weights", harness, base)
     after = difference("harness on the trained weights", both, grpo)
-    show("change in what it adds", r.interval((both - grpo) - (harness - base)))
+    change_of("change in what it adds", (both - grpo) - (harness - base))
     over_harness = difference("both - harness alone", both, harness)
     over_weights = difference("both - weights alone", both, grpo)
     together = over_harness[1] > 0 and over_weights[1] > 0
@@ -148,15 +155,16 @@ def decide(r: Results) -> dict[str, str]:
     trained, trained_words = r.get("self-harness", "one"), r.get("self-harness", "one", words=True)
     words = difference("words on the starting weights", base_words, base)
     left = difference("words on the trained weights", trained_words, trained)
-    change = r.interval((trained_words - trained) - (base_words - base))
-    show("change in what they add", change)
+    change = change_of("change in what they add", (trained_words - trained) - (base_words - base))
     reached = difference("trained, no words - starting, words", trained, base_words)
     # A better model leaves less to gain whatever it was trained on. Only a larger loss than after
     # training without the words is a sign that the words themselves were absorbed.
     plain, plain_words = r.get("passing", "one"), r.get("passing", "one", words=True)
     difference("words on weights trained without them", plain_words, plain)
-    extra = r.interval((trained_words - trained) - (plain_words - plain))
-    show("change beyond that of weights trained without them", extra)
+    extra = change_of(
+        "change beyond that of weights trained without them",
+        (trained_words - trained) - (plain_words - plain),
+    )
     if words[1] <= 0:
         verdicts["H2"] = "cannot be tested, the words do not help"
         print(f"  => H2: {verdicts['H2']}\n")

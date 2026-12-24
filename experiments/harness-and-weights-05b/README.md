@@ -35,6 +35,11 @@ problems had been seen, except those of two-step smoke runs on eight of them.
 are asked, so the intervals are 99.4% wide (5% divided by eight). *Above zero* and *below zero* refer to the whole
 interval. Everything else is reported as not detected, with the interval.
 
+Added on 2026-12-23, before any run that these rules apply to: three seeds say little about how much seeds vary. On made-up
+data without an effect, the interval excludes zero in at most 0.3% of cases while the seeds of a difference spread by up to
+about 2 points (standard deviation), in 3% at 3 points and in 9% at 6 points. So the spread is printed beside every
+difference, and a verdict that rests on a difference with a spread above 3 points is reported as fragile.
+
 | Question | Compared | Supports | Contradicts |
 |---|---|---|---|
 | H1, gains add up | `grpo` at step 48 and `base`, with and without the harness | both together above harness alone and above weights alone, and the harness adds at least 75% of what it added before training | both together not above the better of the two (point estimate at or below zero) |
