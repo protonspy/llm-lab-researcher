@@ -164,3 +164,8 @@ decoding-baseline:
   aliases: [best-of-n, majority voting, temperature sweep, sharpening]
   definition: The untrained model at its own best temperature, or with several answers and a vote or a check, as the bar a trained model has to clear.
   related: [sampling-coverage, capability-elicitation, matched-budget-control]
+harness-specificity:
+  name: Harness specificity
+  aliases: [interface shift, prompt-format sensitivity, harness-model compatibility]
+  definition: A trained model losing its gain, or falling below the original, when the prompt, tools or interface differ from those of its training.
+  related: [harness-weight-co-training, harness-internalization, held-out-generalization]
