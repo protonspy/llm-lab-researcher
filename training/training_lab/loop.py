@@ -15,7 +15,7 @@ from typing import Any
 
 from .config import REPOSITORY, Config, ConfigError, registry
 from .problems import Problem, check_overlap, extract_code, load_problems, shape
-from .sandbox import IMAGE, check_ready, run_programs
+from .sandbox import check_ready, describe, run_programs
 
 PACKAGES = ("torch", "transformers", "trl", "peft", "datasets", "bitsandbytes")
 # What a run depends on. Results of earlier seeds change nothing about how the next one is run, and
@@ -183,8 +183,8 @@ def provenance(config: Config, gpu: str) -> dict[str, Any]:
         "model": registry("models")["models"][config.model],
         "datasets": {n: {k: datasets[n][k] for k in ("id", "revision", "split")} for n in names},
         "packages": {package: version(package) for package in PACKAGES},
-        "sandbox": IMAGE,
-        "platform": platform.system(),
+        "sandbox": describe(),
+        "platform": platform.platform(),
         "gpu": gpu,
     }
 

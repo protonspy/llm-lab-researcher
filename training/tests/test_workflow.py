@@ -154,6 +154,25 @@ def test_sandbox_contains_what_it_runs(monkeypatch):
     assert sandbox.run_programs(["print('noise')", "open('/tmp/x', 'w').write('ok')"]) == [True] * 2
 
 
+def test_a_batch_without_verdicts_is_judged_again(monkeypatch):
+    monkeypatch.delenv("SANDBOX", raising=False)
+    monkeypatch.setattr(sandbox.time, "sleep", lambda seconds: None)
+    tries = []
+
+    def start(command, **_):
+        tries.append(command)
+        if len(tries) < 3:
+            raise subprocess.CalledProcessError(125, "docker")
+        return subprocess.CompletedProcess(command, 0, "[true]")
+
+    monkeypatch.setattr(sandbox.subprocess, "run", start)
+    assert sandbox.run_programs(["x = 1"]) == [True]
+    monkeypatch.setattr(sandbox, "TRIES", 1)
+    tries.clear()
+    with pytest.raises(subprocess.CalledProcessError):
+        sandbox.run_programs(["x = 1"])
+
+
 def test_a_missing_docker_is_reported_before_training(monkeypatch):
     monkeypatch.setattr(sandbox, "COMMAND", ["no-such-program"])
     with pytest.raises(ConfigError, match="is Docker started"):

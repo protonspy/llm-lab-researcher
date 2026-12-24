@@ -125,11 +125,33 @@ beside the other programs. From these, expect roughly an hour per seed for `sft`
 
 - A dataset is for training, development or testing, as [`datasets.yaml`](datasets.yaml) says, and
   is refused anywhere else. A problem that appears both in training and in evaluation stops the run.
-- Generated code runs only in a container without network or privileges, with a small scratch area.
+- Generated code runs only in a container without network or privileges, with a small scratch area, or
+  in the jail described below. The result records which.
 - An answer passes only if its program reaches the end of its tests. Exiting early does not count.
 - A run needs a plan, and never overwrites an earlier result.
 - On Windows a run keeps the computer awake until it ends. Programs judged while it falls asleep would time out.
 - Models load without the kernels that Transformers would otherwise download, unpinned, from the Hub.
+
+## Without Docker, on a rented machine
+
+A RunPod Pod is itself a container and cannot start another. With `SANDBOX=jail` programs are judged by
+[`jail.py`](training_lab/jail.py) instead. Each gets a user of its own, sees only the Python installation, system libraries and
+tools, and its own empty folder, and cannot connect to anything outside. If the kernel or the container forbids one of these locks,
+nothing runs. The jail is never chosen on its own, and all runs of a comparison should use the same judge.
+
+It needs Linux 5.13 or later on x86-64, root, and a Python that other users may read, which one in `/root` is not. Keep that Python off
+volumes that everybody may write to:
+
+```
+export SANDBOX=jail UV_PYTHON_INSTALL_DIR=/opt/python HF_HOME=/workspace/hf
+uv sync
+uv run pytest tests/test_jail.py    # attacks the jail on this very machine; do not go on if it fails
+```
+
+On 2026-12-24 Docker and the jail judged 1,200 programs that other models wrote for the `acecode-hard` problems, twice, in 19 and
+15 seconds. They agreed on all of them once (686 passed) and on all but one the other time; which one, and why, we did not look up. That
+was in a container on our own computer, with a 6.18 kernel. It has not been tried on a rented machine. `platform` in the result holds the
+kernel, on which the strength of the locks depends.
 
 ## What to watch for
 
@@ -150,11 +172,11 @@ beside the other programs. From these, expect roughly an hour per seed for `sft`
 - **A dataset:** an entry in `datasets.yaml` with its commit and use, and a function in
   `training_lab/problems.py` that turns a row into a prompt, a reference and tests.
   Run its reference solutions through the sandbox first, so that a failure is the answer's and not the
-  judge's. All 1,128 of MBPP and HumanEval pass. Of AceCode, whose tests a model wrote, 3 of the 696 used
+  judge's. All 1,128 of MBPP and HumanEval pass, but `mbpp/123` takes 3 of its 4 seconds and can fail on a busy machine. Of AceCode, whose tests a model wrote, 3 of the 696 used
   for selection, development and testing fail.
 - **A method:** a setting in `Method` and its branch in `training_pairs` (`training_lab/loop.py`), with a
   test and a template in `configs/`. A method that takes a step per batch belongs in `lessons`
   (`training_lab/online.py`), and one with its own loss beside `Learner` in `training_lab/modeling.py`.
 
 Checks: `uv run ruff format --check && uv run ruff check && uv run pytest`. The tests need no GPU, and
-the sandbox test is skipped without Docker.
+the tests of the sandbox and the jail are skipped without Docker.
