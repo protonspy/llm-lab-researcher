@@ -14,7 +14,7 @@ from .config import ConfigError
 
 # Pinned by digest: the interpreter that judges a program is part of the measurement.
 IMAGE = "python:3.12-slim@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14"
-TIMEOUT = 8
+TIMEOUT = 4
 BATCH = 48
 # Containers at a time, with four processors each.
 CONTAINERS = 3
@@ -78,8 +78,12 @@ def check_ready() -> None:
 def run_programs(programs: list[str]) -> list[bool]:
     """Whether each program ran to its end, tests included."""
 
+    # Dealt out like cards: endless loops tend to come from the same problem, and would otherwise
+    # all wait in one container.
+    count = max(1, -(-len(programs) // BATCH))
+
     def run(start: int) -> list[bool]:
-        batch = programs[start : start + BATCH]
+        batch = programs[start::count]
         job = {"programs": batch, "timeout": TIMEOUT, "reached_end": REACHED_END}
         done = subprocess.run(  # noqa: S603
             COMMAND,
@@ -95,5 +99,7 @@ def run_programs(programs: list[str]) -> list[bool]:
         return verdicts
 
     with ThreadPoolExecutor(CONTAINERS) as pool:
-        batches = pool.map(run, range(0, len(programs), BATCH))
-        return [verdict for batch in batches for verdict in batch]
+        results = [False] * len(programs)
+        for start, verdicts in enumerate(pool.map(run, range(count if programs else 0))):
+            results[start::count] = verdicts
+        return results
