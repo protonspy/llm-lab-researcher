@@ -2,6 +2,7 @@
 
 Run with `uv run python research/topics/capability-and-cost-2026/cost_per_solved.py`.
 ARC-AGI-2 rows hold the mean cost of one task and the share solved, so they count as one task tried.
+Copilot Fusion is left out of the records, because it is a product and not one model.
 """
 
 import csv
