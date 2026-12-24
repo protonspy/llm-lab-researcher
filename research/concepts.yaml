@@ -139,3 +139,28 @@ research-agents:
   aliases: [AI scientist, autonomous research, AI co-scientist, multi-agent research]
   definition: Systems of language models that search, propose hypotheses, run analyses or write reports with little human intervention.
   related: [harness-optimization, evidence-synthesis]
+harness-weight-co-training:
+  name: Harness and weight co-training
+  aliases: [joint harness and model optimization, harness-model co-evolution, alternating harness and weights]
+  definition: Improving the harness and the weights of the same system, together or in turn, and how the two gains interact.
+  related: [harness-optimization, recursive-self-improvement, harness-internalization]
+harness-internalization:
+  name: Harness internalization
+  aliases: [harness distillation, absorbing the harness, harness forcing]
+  definition: Training a model on what its harness made it produce, so that it does the same without the harness.
+  related: [on-policy-self-distillation, privileged-information, harness-weight-co-training]
+self-repair:
+  name: Self-repair
+  aliases: [self-debugging, self-refinement, retry with feedback, blind resampling]
+  definition: Asking a model again with its own failed answer in the prompt, as against simply asking again.
+  related: [sampling-coverage, matched-budget-control]
+sampler-refresh:
+  name: Sampler refresh
+  aliases: [on-policy sampling, offline draw, iterated rejection sampling]
+  definition: How often the model that produces the training samples is replaced by the one being trained.
+  related: [self-training, agentic-rl]
+decoding-baseline:
+  name: Decoding baseline
+  aliases: [best-of-n, majority voting, temperature sweep, sharpening]
+  definition: The untrained model at its own best temperature, or with several answers and a vote or a check, as the bar a trained model has to clear.
+  related: [sampling-coverage, capability-elicitation, matched-budget-control]

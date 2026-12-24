@@ -746,6 +746,108 @@
     "2401.01335"
    ]
   },
+  "2402.03300": {
+   "title": "DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models",
+   "authors": [
+    "Zhihong Shao",
+    "Peiyi Wang",
+    "Qihao Zhu",
+    "Runxin Xu",
+    "Junxiao Song",
+    "Xiao Bi",
+    "Haowei Zhang",
+    "Mingchuan Zhang",
+    "Y. K. Li",
+    "Y. Wu",
+    "Daya Guo"
+   ],
+   "published": "2024-02-05",
+   "updated": "2024-04-27",
+   "categories": [
+    "cs.CL",
+    "cs.AI",
+    "cs.LG"
+   ],
+   "abstract": "Mathematical reasoning poses a significant challenge for language models due to its complex and structured nature. In this paper, we introduce DeepSeekMath 7B, which continues pre-training DeepSeek-Coder-Base-v1.5 7B with 120B math-related tokens sourced from Common Crawl, together with natural language and code data. DeepSeekMath 7B has achieved an impressive score of 51.7% on the competition-level MATH benchmark without relying on external toolkits and voting techniques, approaching the performance level of Gemini-Ultra and GPT-4. Self-consistency over 64 samples from DeepSeekMath 7B achieves 60.9% on MATH. The mathematical reasoning capability of DeepSeekMath is attributed to two key factors: First, we harness the significant potential of publicly available web data through a meticulously engineered data selection pipeline. Second, we introduce Group Relative Policy Optimization (GRPO), a variant of Proximal Policy Optimization (PPO), that enhances mathematical reasoning abilities while concurrently optimizing the memory usage of PPO.",
+   "topics": [
+    "harness-weight-loop"
+   ],
+   "references": [
+    "1506.02438",
+    "1612.03651",
+    "1707.06347",
+    "1711.05101",
+    "2009.03300",
+    "2009.03393",
+    "2103.03874",
+    "2107.03374",
+    "2108.07732",
+    "2109.00110",
+    "2110.14168",
+    "2210.09261",
+    "2210.12283",
+    "2303.08774",
+    "2304.05302",
+    "2305.10601",
+    "2305.20050",
+    "2306.17492",
+    "2308.01825",
+    "2308.09583",
+    "2309.02144",
+    "2309.16609",
+    "2310.06825",
+    "2310.10631",
+    "2312.09390",
+    "2401.07851"
+   ]
+  },
+  "2407.06023": {
+   "title": "Distilling System 2 into System 1",
+   "authors": [
+    "Ping Yu",
+    "Jing Xu",
+    "Jason Weston",
+    "Ilia Kulikov"
+   ],
+   "published": "2024-07-08",
+   "updated": "2024-07-24",
+   "categories": [
+    "cs.CL",
+    "cs.AI"
+   ],
+   "abstract": "Large language models (LLMs) can spend extra compute during inference to generate intermediate thoughts, which helps to produce better final responses. Since Chain-of-Thought (Wei et al., 2022), many such System 2 techniques have been proposed such as Rephrase and Respond (Deng et al., 2023a), System 2 Attention (Weston and Sukhbaatar, 2023) and Branch-Solve-Merge (Saha et al., 2023). In this work we investigate self-supervised methods to ``compile'' (distill) higher quality outputs from System 2 techniques back into LLM generations without intermediate reasoning token sequences, as this reasoning has been distilled into System 1. We show that several such techniques can be successfully distilled, resulting in improved results compared to the original System 1 performance, and with less inference cost than System 2. We posit that such System 2 distillation will be an important feature of future continually learning AI systems, enabling them to focus System 2 capabilities on the reasoning tasks that they cannot yet do well.",
+   "topics": [
+    "harness-weight-loop"
+   ],
+   "references": [
+    "1503.02531",
+    "1709.08568",
+    "2002.09758",
+    "2110.14168",
+    "2112.00114",
+    "2203.11171",
+    "2210.03350",
+    "2212.09561",
+    "2305.01879",
+    "2305.05364",
+    "2306.14050",
+    "2307.09288",
+    "2308.06259",
+    "2309.11495",
+    "2310.13548",
+    "2310.15123",
+    "2311.01460",
+    "2311.04205",
+    "2311.11829",
+    "2311.17311",
+    "2401.10020",
+    "2402.12875",
+    "2403.03348",
+    "2405.01470",
+    "2405.14838",
+    "2406.09136"
+   ]
+  },
   "2409.13740": {
    "title": "Language agents achieve superhuman synthesis of scientific knowledge",
    "authors": [
@@ -1549,6 +1651,75 @@
     "2502.18449"
    ]
   },
+  "2504.11343": {
+   "title": "A Minimalist Approach to LLM Reasoning: from Rejection Sampling to Reinforce",
+   "authors": [
+    "Wei Xiong",
+    "Jiarui Yao",
+    "Yuhui Xu",
+    "Bo Pang",
+    "Lei Wang",
+    "Doyen Sahoo",
+    "Junnan Li",
+    "Nan Jiang",
+    "Tong Zhang",
+    "Caiming Xiong",
+    "Hanze Dong"
+   ],
+   "published": "2025-04-15",
+   "updated": "2025-06-12",
+   "categories": [
+    "cs.LG",
+    "cs.AI",
+    "cs.CL",
+    "stat.ML"
+   ],
+   "abstract": "Reinforcement learning (RL) has become a prevailing approach for fine-tuning large language models (LLMs) on complex reasoning tasks. Among recent methods, GRPO stands out for its empirical success in training models such as DeepSeek-R1, yet the sources of its effectiveness remain poorly understood. In this work, we revisit GRPO from a reinforce-like algorithm perspective and analyze its core components. Surprisingly, we find that a simple rejection sampling baseline, RAFT, which trains only on positively rewarded samples, yields competitive performance than GRPO and PPO. Our ablation studies reveal that GRPO's main advantage arises from discarding prompts with entirely incorrect responses, rather than from its reward normalization. Motivated by this insight, we propose Reinforce-Rej, a minimal extension of policy gradient that filters both entirely incorrect and entirely correct samples. Reinforce-Rej improves KL efficiency and stability, serving as a lightweight yet effective alternative to more complex RL algorithms. We advocate RAFT as a robust and interpretable baseline, and suggest that future advances should focus on more principled designs for incorporating negative samples, rather than relying on them indiscriminately. Our findings provide guidance for future work in reward-based LLM post-training.",
+   "topics": [
+    "harness-weight-loop"
+   ],
+   "references": [
+    "1705.08439",
+    "1707.06347",
+    "2103.03874",
+    "2203.02155",
+    "2203.14465",
+    "2204.05862",
+    "2206.14858",
+    "2304.06767",
+    "2305.10425",
+    "2305.18290",
+    "2307.09288",
+    "2308.01825",
+    "2309.05653",
+    "2309.06657",
+    "2309.12284",
+    "2309.17452",
+    "2310.10505",
+    "2312.11456",
+    "2312.16682",
+    "2401.10020",
+    "2402.03300",
+    "2402.10176",
+    "2402.14008",
+    "2402.14740",
+    "2405.07863",
+    "2407.21783",
+    "2409.02392",
+    "2409.06957",
+    "2409.12122",
+    "2409.19256",
+    "2410.07627",
+    "2412.15115",
+    "2412.16145",
+    "2412.16720",
+    "2501.03262",
+    "2501.18578",
+    "2502.19613",
+    "2503.09516",
+    "2503.14476"
+   ]
+  },
   "2504.13837": {
    "title": "Does Reinforcement Learning Really Incentivize Reasoning Capacity in LLMs Beyond the Base Model?",
    "authors": [
@@ -1919,6 +2090,58 @@
     "2502.18864",
     "2503.00096",
     "2504.06196"
+   ]
+  },
+  "2505.13697": {
+   "title": "RL in Name Only? Analyzing the Structural Assumptions in RL post-training for LLMs",
+   "authors": [
+    "Soumya Rani Samineni",
+    "Durgesh Kalwar",
+    "Karthik Valmeekam",
+    "Kaya Stechly",
+    "Subbarao Kambhampati"
+   ],
+   "published": "2025-05-19",
+   "updated": "2026-02-03",
+   "categories": [
+    "cs.LG",
+    "cs.AI"
+   ],
+   "abstract": "Reinforcement learning based post-training of large language models (LLMs) has recently gained attention, particularly following the release of DeepSeek R1, which applied GRPO for fine-tuning. Amid the growing claims around improved reasoning abilities attributed to RL post-training, we critically examine the formulation and assumptions underlying these methods. We start by highlighting popular structural assumptions made in modeling LLM training as an MDP, and show how they lead to a degenerate MDP, that characterizes the problem as a contextual bandit, where RL updates naturally collapse into a form of on-policy variant of outcome-driven supervised learning. The two critical structural assumptions include (1) making the MDP states be just a concatenation of the actions with states becoming the context window and the actions becoming the tokens in LLMs and (2) splitting the reward of a state-action trajectory uniformly across the trajectory. Our comprehensive analysis demonstrates that, due to these simplifying assumptions, GRPO objective reduces to filtered Iterative SFT, an on-policy variant of supervised fine-tuning. Our experiments on benchmarks including GSM8K and Countdown, across a diverse set of model families show that Filtered Iterative SFT, incorporating both positive and negative samples, achieves performance comparable to GRPO-based training. We also show that these structural assumptions indirectly incentivize RL to generate longer sequences of intermediate tokens which in turn feeds into the narrative of \"RL incentivizing thinking because it generates longer thinking traces.\"",
+   "topics": [
+    "harness-weight-loop"
+   ],
+   "references": [
+    "1502.05477",
+    "1707.06347",
+    "2110.14168",
+    "2203.14465",
+    "2205.10816",
+    "2304.06767",
+    "2308.01825",
+    "2308.08998",
+    "2312.06585",
+    "2402.03300",
+    "2409.19256",
+    "2501.12599",
+    "2501.12948",
+    "2502.04463",
+    "2503.04697",
+    "2503.06639",
+    "2503.14476",
+    "2503.20783",
+    "2504.05118",
+    "2504.05185",
+    "2504.09696",
+    "2504.11343",
+    "2504.13837",
+    "2505.13379",
+    "2505.13417",
+    "2506.10947",
+    "2506.19143",
+    "2507.20673",
+    "2508.09726",
+    "2512.16912"
    ]
   },
   "2505.22787": {
@@ -3256,7 +3479,8 @@
    ],
    "abstract": "Reinforcement learning for code generation relies on verifiable rewards from unit test pass rates. Yet high-quality test suites are scarce, existing datasets offer limited coverage, and static rewards fail to adapt as models improve. Recent self-play methods unify code and test generation in a single model, but face a inherent dilemma: white-box access leads to self-collusion where the model produces trivial tests for easy rewards, yet black-box restriction yields generic tests that miss implementation-specific bugs. We introduce Code-A1, an adversarial co-evolution framework that jointly optimizes a Code LLM and a Test LLM with opposing objectives. The Code LLM is rewarded for passing more tests, while the Test LLM is rewarded for exposing more defects. This architectural separation eliminates self-collusion risks and safely enables white-box test generation, where the Test LLM can inspect candidate code to craft targeted adversarial tests. We further introduce a Mistake Book mechanism for experience replay and a composite reward balancing test validity with adversarial difficulty. Experiments on Qwen2.5-Coder models demonstrate that Code-A1 achieves code generation performance matching or exceeding models trained on human-annotated tests, while significantly improving test generation capability.",
    "topics": [
-    "coding-agent-self-improvement"
+    "coding-agent-self-improvement",
+    "harness-weight-loop"
    ],
    "references": [
     "2107.03374",
@@ -4243,6 +4467,37 @@
     "2601.21165"
    ]
   },
+  "2605.08741": {
+   "title": "Training with Harnesses: On-Policy Harness Self-Distillation for Complex Reasoning",
+   "authors": [
+    "Zhengyang Zhao",
+    "Lu Ma",
+    "Wentao Zhang"
+   ],
+   "published": "2026-05-09",
+   "updated": "2026-05-09",
+   "categories": [
+    "cs.CL"
+   ],
+   "abstract": "Inference-time harnesses substantially improve large language models on complex reasoning tasks. However, the intrinsic capabilities of the underlying model remain unchanged by the addition of these external workflows. To bridge this gap, we introduce \\emph{On-Policy Harness Self-Distillation} (OPHSD), which employs the harness-augmented current model as a teacher for self-distillation, thereby introducing extra supervisory signals from the harness beyond training data. OPHSD internalizes task-specific harness capabilities into the student model, yielding robust generalizability and strong standalone performance across diverse reasoning tasks. Evaluated across draft--verify harness for text classification and plan--solve for mathematical reasoning tasks, OPHSD consistently outperforms strong baselines (e.g., +10.83\\% over OPSD on HMMT25). Our analysis further indicates that reattaching the harness during inference yields no additional benefits and can even degrade performance, suggesting that complex harnesses need not always be permanent fixtures; instead, they can serve as temporary training scaffolds whose benefits are permanently fed back into the base model. Our code and training data are available at https://github.com/zzy1127/OPHSD-On-Policy-Harness-Self-Distillation.",
+   "topics": [
+    "harness-weight-loop"
+   ],
+   "references": [
+    "2504.11456",
+    "2601.02780",
+    "2601.19897",
+    "2602.02276",
+    "2602.10604",
+    "2602.15763",
+    "2603.03329",
+    "2603.11137",
+    "2603.25562",
+    "2603.25723",
+    "2604.00626",
+    "2604.03128"
+   ]
+  },
   "2605.09661": {
    "title": "MedMeta: A Benchmark for LLMs in Synthesizing Meta-Analysis Conclusion from Medical Studies",
    "authors": [
@@ -4559,6 +4814,93 @@
     "2511.04703"
    ]
   },
+  "2605.30621": {
+   "title": "Harness Updating Is Not Harness Benefit: Disentangling Evolution Capabilities in Self-Evolving LLM Agents",
+   "authors": [
+    "Minhua Lin",
+    "Juncheng Wu",
+    "Zijun Wang",
+    "Zhan Shi",
+    "Yisi Sang",
+    "Bing He",
+    "Zewen Liu",
+    "Tianxin Wei",
+    "Zongyu Wu",
+    "Zhiwei Zhang",
+    "Dakuo Wang",
+    "Xiang Zhang",
+    "Benoit Dumoulin",
+    "Cihang Xie",
+    "Yuyin Zhou",
+    "Suhang Wang",
+    "Hanqing Lu"
+   ],
+   "published": "2026-05-28",
+   "updated": "2026-11-04",
+   "categories": [
+    "cs.AI"
+   ],
+   "abstract": "LLM agents are increasingly deployed as systems built around editable external harnesses, including prompts, skills, memories and tools, that shape task execution without changing model parameters. Harness self-evolution adapts such agents by updating these harnesses from execution evidence. Yet it remains unclear whether a model's base capability in task-solving predicts its capabilities in harness self-evolution: which models produce useful harness updates, and which actually benefit from them? We analyze two harness self-evolution capabilities: (i) harness-updating, the capability to produce useful persistent harness updates from execution evidence; (ii) harness-benefit, the capability to benefit from updated harnesses during task solving. Our analysis reveals two findings. First, harness-updating is flat in base capability: models from different capability tiers produce harness updates that lead to surprisingly similar gains; even Qwen3.5-9B's updates yield gains comparable to those of Claude Opus~4.6. Second, harness-benefit is non-monotonic in base capability: weak-tier models benefit little from updated harnesses, mid-tier models benefit most, and strong-tier models benefit less than mid-tier. We trace low gains at the weak tier to two failure modes: weak-tier models may fail to activate relevant harness artifacts, or activate them but fail to follow them faithfully. These findings suggest investing capability budget in the task-solving agent rather than the evolver, and targeting harness invocation and long-horizon instruction following in agent training. Our source code is publicly available at https://github.com/A-EVO-Lab/a-evolve/tree/release/harness-evolution.",
+   "topics": [
+    "harness-weight-loop"
+   ],
+   "references": [
+    "2009.03300",
+    "2201.11903",
+    "2210.03629",
+    "2211.01910",
+    "2302.13971",
+    "2303.11366",
+    "2303.17651",
+    "2305.16291",
+    "2307.16789",
+    "2308.10144",
+    "2309.03409",
+    "2310.06770",
+    "2405.15793",
+    "2405.18369",
+    "2406.07496",
+    "2409.00920",
+    "2409.07429",
+    "2410.06617",
+    "2410.17462",
+    "2502.12110",
+    "2503.23278",
+    "2505.09388",
+    "2506.00309",
+    "2506.00869",
+    "2507.19457",
+    "2508.10925",
+    "2508.19828",
+    "2509.17677",
+    "2509.25140",
+    "2510.04618",
+    "2510.16079",
+    "2510.16724",
+    "2510.18866",
+    "2511.20857",
+    "2512.18746",
+    "2601.11868",
+    "2601.18226",
+    "2602.00359",
+    "2602.00528",
+    "2602.00933",
+    "2602.04837",
+    "2602.08234",
+    "2602.12670",
+    "2603.01145",
+    "2603.02766",
+    "2603.18718",
+    "2603.25723",
+    "2603.28052",
+    "2604.05333",
+    "2604.08224",
+    "2604.08988",
+    "2605.18747",
+    "2606.01770",
+    "2608.15071"
+   ]
+  },
   "2606.07412": {
    "title": "Socratic-SWE: Self-Evolving Coding Agents via Trace-Derived Agent Skills",
    "authors": [
@@ -4825,6 +5167,57 @@
     "2609.04148"
    ]
   },
+  "2606.25447": {
+   "title": "The Interplay of Harness Design and Post-Training in LLM Agents",
+   "authors": [
+    "Kyungmin Kim",
+    "Youngbin Choi",
+    "Seoyeon Lee",
+    "Suhyeon Jun",
+    "Dongwoo Kim",
+    "Sangdon Park"
+   ],
+   "published": "2026-06-24",
+   "updated": "2026-09-28",
+   "categories": [
+    "cs.LG",
+    "cs.CL"
+   ],
+   "abstract": "Tool-integrated LLM agents are often wrapped within a harness: the scaffolding that determines which tools are exposed, how they are described, and what auxiliary information accompanies each per-step observation. While agents are routinely post-trained, this scaffolding is typically treated as a fixed engineering detail, with design effort limited to the training-free regime. Moreover, existing post-training algorithms assume a static environment, even though tool environments and tasks often shift upon deployment. To address this gap, we extend $\\texttt{ALFWorld}$ (i) to treat the harness as a controllable design dimension and (ii) to support evaluation under task and tool environment shifts. Building on this, we systematically analyze how the harness design influences post-training in both in-distribution and out-of-distribution (OOD) settings. We empirically show that harness-aware post-training not only improves in-distribution performance but also enables agents to robustly adapt to OOD settings. Under a harness with minimal design effort, post-training suffers a drastic performance drop under stronger tool environment shifts, further highlighting the importance of harness-aware post-training under such shifts.",
+   "topics": [
+    "harness-weight-loop"
+   ],
+   "references": [
+    "2010.03768",
+    "2012.07421",
+    "2207.01206",
+    "2302.04761",
+    "2305.15334",
+    "2306.04618",
+    "2307.16789",
+    "2402.03300",
+    "2405.15793",
+    "2406.18518",
+    "2410.06153",
+    "2410.20285",
+    "2501.17161",
+    "2502.04644",
+    "2503.09516",
+    "2504.11536",
+    "2504.13958",
+    "2505.10978",
+    "2505.14146",
+    "2505.20411",
+    "2509.02479",
+    "2510.04678",
+    "2510.08558",
+    "2511.14460",
+    "2602.19225",
+    "2603.05910",
+    "2603.28052",
+    "2604.25850"
+   ]
+  },
   "2606.27687": {
    "title": "Mitigating LLM-based p-Hacking by Preregistering for the Next LLM",
    "authors": [
@@ -4870,6 +5263,67 @@
     "2603.20450",
     "2605.18890",
     "2606.15497"
+   ]
+  },
+  "2606.31511": {
+   "title": "Falsification, Not Exposure: An Internally Preregistered Placebo-Controlled Decomposition of Self-Repair Feedback in Frozen Small Code Models",
+   "authors": [
+    "Mehmet Iscan"
+   ],
+   "published": "2026-06-30",
+   "updated": "2026-06-30",
+   "categories": [
+    "cs.SE",
+    "cs.CL",
+    "cs.LG"
+   ],
+   "abstract": "In deployment settings where retraining is infeasible, small frozen code models are routinely asked to repair a failed program after seeing their own failing output, usually treated as a retry mechanism. From a Popperian view, a generated program is a conjecture and a test-execution violation is an oracle-relative, executable counterexample, so feedback's value should be attributed not to re-exposure to failing code but to whether the conjecture is opened to external, executable criticism. As the third stage of a falsification-centered measurement program, this study builds a placebo-controlled instrument that decomposes the feedback packet against a blind-resampling baseline at matched output-generation budget and against content-free, shape-matched placebos. The contribution is not a new repair algorithm but a reflexive methodology (packet decomposition, placebo mirroring, matched-budget discordant-pair tests, fresh-generation confirmation, executable audits) that makes both the model's program conjecture and the researcher's \"feedback content works\" claim falsifiable. Across six HumanEval+/MBPP+ cells with three 0.5B-1.5B frozen models, 290 dead task-cell units (no best-of-8 candidate passing the public tier) were evaluated; the main run produced 7,000 fresh generations and a preregistered follow-up 1,400 more. Blind resampling exceeded bare-code retry by +18 net unlocks (25/7, Holm p=0.0021). Code-plus-facts recovered +18 over bare code (21/3, p=0.00042) and +15 over a generic-bullet placebo (p=0.0041). An instruction-only effect was not distinguishable (+3, p=0.36). Code-plus-facts and blind resampling tied at 26 unlocks each (not equivalence). Six external-controller follow-ups tied a content-free shape placebo. In this regime, falsification helped not as vocabulary or self-critique, but as comparison with external, executable counterexamples.",
+   "topics": [
+    "harness-weight-loop"
+   ],
+   "references": [
+    "2107.03374",
+    "2108.07732",
+    "2202.12299",
+    "2303.11366",
+    "2303.17651",
+    "2304.05128",
+    "2305.01210",
+    "2305.14591",
+    "2306.03438",
+    "2306.09896",
+    "2307.07221",
+    "2308.11396",
+    "2310.01798",
+    "2310.08118",
+    "2310.11324",
+    "2311.18807",
+    "2312.05562",
+    "2401.04621",
+    "2401.14196",
+    "2402.08115",
+    "2402.14658",
+    "2402.16906",
+    "2403.18746",
+    "2404.13076",
+    "2405.18649",
+    "2405.20092",
+    "2407.21787",
+    "2408.03314",
+    "2409.03733",
+    "2409.12186",
+    "2410.04707",
+    "2410.08105",
+    "2412.02674",
+    "2412.15287",
+    "2412.20545",
+    "2504.01005",
+    "2504.14119",
+    "2505.23060",
+    "2506.10948",
+    "2508.12358",
+    "2606.06454",
+    "2606.16999"
    ]
   },
   "2607.01507": {
@@ -5003,6 +5457,51 @@
     "2604.01193",
     "2604.03128",
     "2604.12002"
+   ]
+  },
+  "2607.12227": {
+   "title": "Rethinking the Evaluation of Harness Evolution for Agents",
+   "authors": [
+    "Yike Wang",
+    "Huaisheng Zhu",
+    "Zhengyu Hu",
+    "Yige Yuan",
+    "Zhengyu Chen",
+    "Shakti Senthil",
+    "Hannaneh Hajishirzi",
+    "Yulia Tsvetkov",
+    "Noah A. Smith",
+    "Pradeep Dasigi",
+    "Teng Xiao"
+   ],
+   "published": "2026-07-14",
+   "updated": "2026-10-05",
+   "categories": [
+    "cs.AI"
+   ],
+   "abstract": "Harness evolution is an iterative search procedure that repeatedly evaluates and revises candidate harnesses used for LLM agents using task feedback. We revisit the evaluation of such automatic harness evolution procedures and identify two fundamental issues in the protocol. First, prior work does not compare these approaches with simple task-level search baselines under matched feedback and inference budgets. Second, prior work searches for harness configurations using verification signals (e.g., unit test cases) drawn from the same benchmarks on which it reports the final performance of the evolved harnesses, violating the standard separation between training and test data. To address this, we compare automatic harness evolution with simple test-time scaling and discovery baselines under comparable feedback and inference budgets, and evaluate evolved harnesses on held-out tasks to assess generalization. Following prior work, we experiment on Terminal-Bench 2.1 and find that automatic harness evolution fails to outperform simple test-time scaling methods both with and without test cases, and exhibits limited generalization. However, we find that long-horizon games are a promising setting for automatic harness evolution, as they are difficult enough to leave headroom, rely heavily on adaptation to out-of-distribution dynamics, and provide granular feedback by design. In these settings, task-specific harness evolution improves over the search baseline by 80% on ARC-AGI-3 and by 11% on EdgeBench games under matched budgets. Together, these findings highlight the need for matched-budget baselines and held-out evaluation to distinguish genuine harness improvements from benchmark-specific search and overfitting, and point to a more careful characterization of when automatic harness evolution is actually useful. Our code is available at https://github.com/rethinking-harness-evolution.",
+   "topics": [
+    "harness-weight-loop"
+   ],
+   "references": [
+    "2203.11171",
+    "2303.17651",
+    "2308.10144",
+    "2310.03714",
+    "2405.15793",
+    "2406.11695",
+    "2407.21787",
+    "2408.03314",
+    "2506.13131",
+    "2507.19457",
+    "2510.04618",
+    "2601.11868",
+    "2602.18998",
+    "2603.28052",
+    "2604.25850",
+    "2605.13821",
+    "2607.05155",
+    "2610.02200"
    ]
   },
   "2607.14777": {
@@ -5196,6 +5695,31 @@
     "2506.01829",
     "2510.27106",
     "2602.23452"
+   ]
+  },
+  "2607.26117": {
+   "title": "Try Again, Don't Look Back: Blind Resampling Outperforms Self-Repair in Small Code Models",
+   "authors": [
+    "Yuvraj Verma"
+   ],
+   "published": "2026-07-28",
+   "updated": "2026-07-28",
+   "categories": [
+    "cs.SE",
+    "cs.AI",
+    "cs.LG"
+   ],
+   "abstract": "Self-repair - returning a failed program to the model together with its test output and asking for a correction - is a standard component of code agents, and is almost always evaluated against a baseline that does not retry at all. We argue that this comparison confounds the value of the feedback with the value of the extra attempt. Using a placebo-controlled design on MBPP+ at three model scales (1.5B, 3B, 7B), we compare four matched-budget retry conditions: blind resampling, a content-free failure notice, genuine execution feedback, and feedback augmented with verbal self-reflection. Blind resampling is the strongest condition below 7B, and remains statistically tied with the best condition at 7B, while consuming 2.5-5.5x fewer tokens; conditioning on the model's own failed attempt costs 6.1 points at 1.5B (p=0.006), and the informational content of execution feedback adds nothing measurable over the placebo. We attribute this to anchoring: when shown its previous attempt, a model reproduces a near-identical program in 33-68% of retries, against 2-14% under blind resampling. Two further experiments delimit the effect. Retrieved solutions to other tasks change nothing (bounded to +/-3.5 points), which localizes the harm to self-conditioning rather than context length; and reflection, the only condition that measurably weakens the anchor, remains dominated on cost. Replication rules out two competing explanations: the penalty is unchanged at full precision, and it reproduces on an independent model family. Across six configurations spanning two families and two precisions, its magnitude is predicted by baseline quality alone (r=0.96) - the cost of anchoring is the cost of committing to a bad first attempt.",
+   "topics": [
+    "harness-weight-loop"
+   ],
+   "references": [
+    "2107.03374",
+    "2108.07732",
+    "2407.01489",
+    "2409.12186",
+    "2505.22954",
+    "2507.23361"
    ]
   },
   "2607.27191": {
@@ -5989,7 +6513,8 @@
    ],
    "abstract": "Agent performance depends jointly on the model parameters and the executable harness code that manages context and control flow. Optimizing either component in isolation can leave the system bottlenecked by its frozen counterpart: weight updates can change which harness is effective, while harness updates can change which model capabilities are exposed. Existing joint-adaptation methods optimize weights and textual prompts but leave the broader harness fixed. We propose Weight-Harness Alternating LEarning (WHALE), a simple recipe that alternates two phases: updating the model under the current harness, then searching for a better harness under the updated model. We instantiate these two phases with online rejection-sampling fine-tuning and Meta-Harness, respectively. When to switch is a key design choice: to separate real improvements from noise without over-optimizing against a changing counterpart, WHALE uses either fixed phase durations or an adaptive patience rule over training signals. Using Qwen3.5-2B/4B agents across three domains (search question answering, mathematical reasoning, and chess puzzles), WHALE outperforms weight-only, harness-only, and Fast-Slow Training by 4.15-24.38 percentage points in best mean@8 accuracy. Either component can be the bottleneck: harness search matches peak weight-only accuracy with far fewer rollouts in SearchQA, but improves math accuracy only after a weight update. Small interleaved updates also outperform stagewise weight-then-harness optimization in accuracy and rollout cost. The code is available at https://github.com/krafton-ai/WHALE.",
    "topics": [
-    "coding-agent-self-improvement"
+    "coding-agent-self-improvement",
+    "harness-weight-loop"
    ],
    "references": [
     "1502.04759",
@@ -6073,6 +6598,85 @@
     "2601.16725",
     "2602.02276",
     "2603.28376"
+   ]
+  },
+  "2609.01437": {
+   "title": "HarnessDev: Can LLMs Create and Evolve Their Own Agent Harness?",
+   "authors": [
+    "Yuhao Wu",
+    "Jingyuan Zhang",
+    "Jiajun Shi",
+    "Xinping Lei",
+    "Qingshui Gu",
+    "Yuxuan Zhang",
+    "Zexuan Wang",
+    "Chen He",
+    "Chen Huang",
+    "Maojia Song",
+    "Zhiyuan Zeng",
+    "Shaowen Wang",
+    "Jinkai Liu",
+    "Yunfeng Shi",
+    "Jiaheng Liu",
+    "Shen Yan",
+    "Wenhao Huang",
+    "Ge Zhang",
+    "Wenxuan Zhang"
+   ],
+   "published": "2026-09-01",
+   "updated": "2026-09-01",
+   "categories": [
+    "cs.SE",
+    "cs.CL"
+   ],
+   "abstract": "As agents move from research prototypes to deployed tools, their capability increasingly depends on model-external execution infrastructure, commonly termed the agent harness. Changing this harness while holding model weights fixed can substantially alter task performance. Current agent evaluations typically report downstream performance under a chosen harness, leaving a model's ability to develop the harness itself comparatively underexplored. We introduce HarnessDev, a benchmark that shifts the unit of evaluation from task outputs to runnable infrastructure. HarnessDev covers two stages. In Creation, the agent starts from a minimal seed and a small number of cases, then builds a complete execution system. In Evolution, it starts from its own created harness and iteratively revises it using downstream execution feedback, with the goal of improving benchmark performance. We then evaluate each constructed harness on capability (task success on held-out benchmarks) and efficiency (execution-token cost). The reported Creation results cover six creator LLMs, four domains, and five downstream benchmarks totaling 2,207 unique downstream instances, with hidden evaluation tasks withheld from development. We find that generated harnesses remain substantially behind mature human-engineered references on code and on search and research, while matching or exceeding the selected references on writing and machine-learning experimentation, with large variation in execution cost. Evolution produces some performance gains, but they are unstable and transfer only partially to held-out tasks. Experiments with a fixed runtime model further show that the gains depend strongly on the model executing the harness, indicating limited transfer across models.",
+   "topics": [
+    "harness-weight-loop"
+   ],
+   "references": [
+    "2303.11366",
+    "2305.16291",
+    "2307.13854",
+    "2308.03688",
+    "2310.06770",
+    "2311.12983",
+    "2405.15793",
+    "2406.12045",
+    "2407.16741",
+    "2408.08435",
+    "2410.07095",
+    "2410.10762",
+    "2502.02533",
+    "2504.12516",
+    "2505.18646",
+    "2507.03616",
+    "2509.16941",
+    "2510.13220",
+    "2602.16891",
+    "2602.22480",
+    "2603.25723",
+    "2603.28052",
+    "2604.03515",
+    "2604.25850",
+    "2605.09998",
+    "2605.18747",
+    "2605.22505",
+    "2605.24539",
+    "2605.27922",
+    "2605.30621",
+    "2606.04455",
+    "2606.04465",
+    "2606.06324",
+    "2606.09498",
+    "2606.14249",
+    "2606.17546",
+    "2607.12227",
+    "2607.13683",
+    "2607.15524",
+    "2608.01918",
+    "2608.02276",
+    "2608.06301",
+    "2608.09096"
    ]
   },
   "2609.01870": {
@@ -6948,6 +7552,66 @@
     "2607.27146"
    ]
   },
+  "2609.24974": {
+   "title": "Harness-Zero: Harness Distillation via Agent-as-Harness",
+   "authors": [
+    "Haoran Ye",
+    "Yuxing Lu",
+    "Haonan Dong",
+    "Zhaochen Su",
+    "Guojie Song"
+   ],
+   "published": "2026-09-21",
+   "updated": "2026-11-18",
+   "categories": [
+    "cs.AI",
+    "cs.CL",
+    "cs.NE"
+   ],
+   "abstract": "Agent harnesses, the external systems that mediate model-environment interaction, can substantially improve agent performance, but their gains remain tied to the harness at deployment. Because the best harness varies across domains, instances, and models, a general-purpose agent must either settle for a suboptimal shared harness or route among an ever-growing set of specialized ones. We therefore study agent harness distillation: using a domain- or instance-optimized harness as training-time guidance and transferring the behaviors it induces into model weights, so that its gains survive under a single fixed target harness. The challenge is that the two harnesses differ in action space and available information, so guidance from the optimized harness cannot serve directly as supervision for the target one. We introduce Harness-Zero, which enables harness distillation through agent-as-harness. Guided by the optimized harness, a harnessing agent corrects student responses before execution in the target harness's action space, turning harness guidance into training demonstrations. Fine-tuning on the resulting trajectories internalizes harness-induced behavior into the model, so the specialized harness can be removed at deployment. Our experiments spanning knowledge work, tool use, and science domains show that: (1) For frontier LLMs using the same evolved harness, agent-as-harness outperforms code-as-harness. (2) With the specialized harness removed at deployment, Harness-Zero improves the base model's macro-average task success from 23.3% to 44.3%, even exceeding the 41.7% it reaches with that harness still attached, while reducing inference token usage by 27%-86%. (3) Harness-Zero recovers harness-induced behaviors absent from the base model, with 82.3% average recovery across 28 patterns in the three domains.",
+   "topics": [
+    "harness-weight-loop"
+   ],
+   "references": [
+    "1503.02531",
+    "2309.16797",
+    "2310.03714",
+    "2406.14991",
+    "2507.19457",
+    "2601.21557",
+    "2603.25723",
+    "2603.28052",
+    "2604.08224",
+    "2604.25850",
+    "2605.05716",
+    "2605.08741",
+    "2605.09998",
+    "2605.18747",
+    "2605.27276",
+    "2605.27922",
+    "2606.01779",
+    "2606.09498",
+    "2606.14249",
+    "2606.19348",
+    "2606.24597",
+    "2607.03935",
+    "2607.13683",
+    "2607.22688",
+    "2607.24653",
+    "2608.01964",
+    "2608.05446",
+    "2608.12307",
+    "2608.15127",
+    "2608.17433",
+    "2608.23552",
+    "2608.25593",
+    "2609.00196",
+    "2609.01481",
+    "2609.02786",
+    "2609.04298",
+    "2609.04518"
+   ]
+  },
   "2609.26457": {
    "title": "Recursive self-improvement of AI research agents",
    "authors": [
@@ -7288,6 +7952,35 @@
     "2609.04148"
    ]
   },
+  "2609.39321": {
+   "title": "GRPO Training Dynamics for Small Language Models",
+   "authors": [
+    "Rajat Ghosh",
+    "Vaishnavi Bhargava",
+    "Henry Wong",
+    "Aryan Singhal",
+    "Debojyoti Dutta"
+   ],
+   "published": "2026-09-30",
+   "updated": "2026-09-30",
+   "categories": [
+    "cs.LG",
+    "cs.AI"
+   ],
+   "abstract": "Group Relative Policy Optimization (GRPO) has emerged as a memory-efficient reinforcement fine-tuning (RFT) technique for reasoning-intensive tasks. How- ever, GRPO training dynamics on small language models (SLMs) remain poorly understood, limiting its reliable adoption and reproducibility in open and resource- constrained environments. In this work, we present a systematic study of GRPO fine-tuning for SLMs ranging from 1.5B to 7B parameters under a practical single- node 8xA100 compute budget. Our study spans multiple model families and reasoning domains, including mathematics, coding, and multiple-choice question answering (MCQ) in science. Across these settings, we analyze how group size affects policy convergence, training stability, and downstream benchmark per- formance. We further characterize tensor-level update dynamics during GRPO training and investigate whether the choice of LoRA target modules and layers can improve the performance of GRPO-tuned models. While our initial GRPO-tuned models outperform their base counterparts on approximately 80% of mathematical benchmark evaluations, they demonstrate limited capability on MCQ and code reasoning tasks. Guided by our mechanistic evaluations, we refined our LoRA and reward-shaping configurations to improve performance in latter domains. These findings provide practical guidance for GRPO training for SLMs.",
+   "topics": [
+    "harness-weight-loop"
+   ],
+   "references": [
+    "1707.06347",
+    "2407.02646",
+    "2503.14476",
+    "2504.06683",
+    "2504.15777",
+    "2505.18830",
+    "2602.11180"
+   ]
+  },
   "2609.39533": {
    "title": "CATCH: A Controllable Analysis Testbed for Reward Hacking in Coding RL",
    "authors": [
@@ -7433,6 +8126,208 @@
     "2603.21454"
    ]
   },
+  "2610.01509": {
+   "title": "Sharpening Tax in Post-Training",
+   "authors": [
+    "Changdae Oh",
+    "Qi Zeng",
+    "Qi Qi",
+    "Andrey Zhmoginov",
+    "Deren Lei",
+    "Yun He",
+    "Hoang Phan",
+    "Hangoo Kang",
+    "Azalia Mirhoseini",
+    "Sharon Li"
+   ],
+   "published": "2026-10-01",
+   "updated": "2026-10-01",
+   "categories": [
+    "cs.AI",
+    "cs.LG"
+   ],
+   "abstract": "An emerging hypothesis about reinforcement learning (RL) post-training of large language models (LLMs) is that it merely sharpens existing behaviors of a base model, improving single-shot accuracy at the cost of solution coverage. Although this trade-off has been observed in math and coding tasks, it need not extend to agentic tasks, where multi-turn tool use and interaction may require capabilities newly acquired during post-training. Our surprising finding is that pre-trained LLMs, equipped with a light inference harness, can serve as capable agents. Despite far lower accuracy (pass@1), they often surpass their post-trained counterparts in solution coverage (pass@K) given a sufficient test-time budget. We further analyze the underlying mechanism and show that post-training pushes tasks toward two extremes, always solved or never solved, and thereby improves sampling efficiency and consistency at the cost of solution coverage. To measure this cost, we propose Sharpening Tax, a diagnostic metric that quantifies the loss in test-time scalability after post-training. Across 14 base/post-trained model pairs from four families and three agentic benchmarks (42 cases in total), the tax is prevalent in most settings, can be estimated from a few rollouts, and correlates well with other metrics. Finally, we present posterior-tempered group sampling (PTGS), a simple plug-and-play Bayesian sampler that adapts the sampling temperature per prompt to its estimated difficulty. Applied during RL training in two agentic environments, PTGS pays a smaller tax than the fixed-temperature baseline, solving more tasks under repeated sampling while also improving single-shot accuracy.",
+   "topics": [
+    "harness-weight-loop"
+   ],
+   "references": [
+    "1503.02531",
+    "1506.02438",
+    "1511.05952",
+    "1707.06347",
+    "1711.05101",
+    "2001.08361",
+    "2107.03374",
+    "2211.14275",
+    "2306.08543",
+    "2309.09117",
+    "2402.03300",
+    "2406.06592",
+    "2406.12045",
+    "2406.16768",
+    "2407.21787",
+    "2408.00724",
+    "2412.01981",
+    "2412.15115",
+    "2501.12851",
+    "2501.12948",
+    "2504.07912",
+    "2504.08066",
+    "2504.10478",
+    "2504.12501",
+    "2504.20073",
+    "2506.13923",
+    "2507.14843",
+    "2509.06941",
+    "2510.05197",
+    "2510.05251",
+    "2510.08325",
+    "2510.09596",
+    "2511.19942",
+    "2512.07783",
+    "2512.13961",
+    "2512.20848",
+    "2601.03220",
+    "2601.08584",
+    "2602.02710",
+    "2603.01301",
+    "2604.06268",
+    "2604.18574",
+    "2605.29548",
+    "2606.25447",
+    "2606.26080",
+    "2607.02770",
+    "2607.05391",
+    "2607.15161",
+    "2607.16097",
+    "2607.20543",
+    "2609.14896"
+   ]
+  },
+  "2610.02616": {
+   "title": "VERSE: Verified Self-Evolving Optimizer for Agent Harnesses",
+   "authors": [
+    "Zekai Wang",
+    "Yingqiang Ge",
+    "Zekun Wang",
+    "Hai Wang",
+    "Yuhui Xu",
+    "Joshua Frandsen",
+    "Shancong Fu",
+    "Ashia C. Wilson",
+    "Chandan K. Reddy"
+   ],
+   "published": "2026-10-02",
+   "updated": "2026-10-02",
+   "categories": [
+    "cs.AI",
+    "cs.CL",
+    "cs.LG"
+   ],
+   "abstract": "Harness evolution improves an LLM agent's prompts, tools, and workflow, while the optimizer's own tools and procedures often remain fixed. We study whether an optimizer can improve another agent more effectively by also improving how it diagnoses failures, develops edits, and tests their effects. Two observations guide our design. In a controlled study, optimizer self-evolution fails to improve performance without execution-based verification, but achieves the best result of that study when verification is available. Across five executors, self-evolving optimizers build their own tools for failure analysis, verification, training audits, and workflow control. Motivated by these findings, we introduce VERSE, a Verified Self-Evolving optimizer for agent harnesses. VERSE lets the optimizer test draft edits, replay failures, and perturb suspected steps before submission, while tracking fixes and regressions across rounds. Using this feedback, the optimizer revises both the executor harness and its own prompts, skills, tools, hooks, and notes, while the weights of the optimizer and executor models stay fixed. Under a shared protocol with disjoint training, validation, and test tasks, VERSE improves all four evaluated harness optimizers on held-out SWE-rebench tasks and newer out-of-distribution tasks in five languages. Its best validation-selected harness reaches 42.3% and 37.7% accuracy, respectively, against 39.2% and 29.3% for the strongest baselines. Code is available at https://github.com/wzekai/VERSE.",
+   "topics": [
+    "harness-weight-loop"
+   ],
+   "references": [
+    "1206.2944",
+    "1401.4788",
+    "1502.04585",
+    "1506.02629",
+    "1611.01578",
+    "1705.07809",
+    "2303.11366",
+    "2309.03409",
+    "2309.16797",
+    "2310.02304",
+    "2310.06770",
+    "2402.04054",
+    "2404.03290",
+    "2505.20411",
+    "2505.22954",
+    "2507.19457",
+    "2601.11868",
+    "2601.21557",
+    "2602.22480",
+    "2603.02766",
+    "2603.19461",
+    "2603.25158",
+    "2603.28052",
+    "2604.11641",
+    "2604.21003",
+    "2604.25850",
+    "2605.07076",
+    "2605.10913",
+    "2605.13821",
+    "2605.26275",
+    "2605.27276",
+    "2606.03108",
+    "2606.04465",
+    "2606.06324",
+    "2606.09498",
+    "2606.11045",
+    "2606.14249",
+    "2607.03935",
+    "2607.05297",
+    "2607.08124",
+    "2607.12227",
+    "2607.13083",
+    "2607.13683",
+    "2607.15524",
+    "2608.08466",
+    "2608.19880",
+    "2608.23041",
+    "2609.00829",
+    "2609.06396",
+    "2609.14857",
+    "2609.24972"
+   ]
+  },
+  "2610.02858": {
+   "title": "Harness-Aware Distillation for Small Language Model Agents",
+   "authors": [
+    "Moonseok Choi",
+    "Taehong Moon",
+    "Giung Nam",
+    "Juho Lee"
+   ],
+   "published": "2026-10-02",
+   "updated": "2026-10-02",
+   "categories": [
+    "cs.AI"
+   ],
+   "abstract": "Language model agents are deployed with a harness, the software around the model that manages its context, tools, and feedback. When such an agent is distilled into a smaller one, the harness stays in place, so the student mainly needs the teacher-specific abilities that the harness cannot provide, such as acting correctly on harness information. Standard distillation, however, imitates the teacher's full outputs and treats the harness as part of the input. We propose Harness-Aware Distillation (HAD), which focuses distillation on what the teacher adds beyond the harness. HAD complements on-policy distillation with two components: an action preference that contrasts the same teacher's actions with and without the harness information, scored after the student's own reasoning, and a validity check that drops preference pairs whose preferred action contradicts the harness records. We show that the contrast gives the student information that imitating the teacher alone cannot provide, and HAD needs no task rewards, success labels, or future information. Across multiple long-horizon agent benchmarks and models, HAD outperforms on-policy distillation baselines with the same fixed harness. Our analysis shows that HAD enters fewer unproductive loops and recovers from errors more often than the baselines, and suggests that it adaptively keeps learnable feedback in its weights while reading state information from the harness.",
+   "topics": [
+    "harness-weight-loop"
+   ],
+   "references": [
+    "1503.02531",
+    "1606.07947",
+    "2010.03768",
+    "2203.07540",
+    "2207.01206",
+    "2303.11366",
+    "2305.18290",
+    "2306.13649",
+    "2310.12823",
+    "2401.08417",
+    "2405.15793",
+    "2406.19774",
+    "2407.16741",
+    "2501.13726",
+    "2505.13820",
+    "2505.17612",
+    "2506.02153",
+    "2602.12275",
+    "2603.28052",
+    "2604.24005",
+    "2605.05040",
+    "2605.08741",
+    "2606.15912",
+    "2606.19659",
+    "2606.25447",
+    "2606.29502"
+   ]
+  },
   "2610.04133": {
    "title": "Auditing Pairwise Equivalence Judgments: Self-Critique Effects and Diversity Measurement in Multi-Agent Hypothesis Generation",
    "authors": [
@@ -7474,6 +8369,42 @@
     "2503.04474",
     "2506.12928",
     "2511.08866"
+   ]
+  },
+  "2610.04433": {
+   "title": "What Does a Harness Buy? Tokens, Mostly",
+   "authors": [
+    "Yangze Liu",
+    "Zhongyi Han"
+   ],
+   "published": "2026-10-03",
+   "updated": "2026-12-21",
+   "categories": [
+    "cs.AI",
+    "cs.LG",
+    "cs.SE"
+   ],
+   "abstract": "A coding agent is a language model inside a harness: the system prompt, the tools, and the context management that let a chat model work in a repository. Most of the engineering on these agents goes into the harness, and vendors and leaderboards credit it with score gains. Earlier studies have fixed the model and swapped the harness, but have not measured whether the swap changes the pass rate more than running the same harness again. We run seven models through three production harnesses, Claude Code, mini-SWE-agent, and OpenCode, on SWE-bench Verified and two benchmarks of other kinds, and rerun them unchanged. No harness leads consistently across models. Where the data can bound the difference between two harnesses, the bound is 2 to 5 points, and a harness swap changes about as many task outcomes as a rerun. The exceptions are harness effects in particular pairings of model and harness, whose direction changes with the model: OpenCode trails by 8 to 9 points on one model and leads by 14 on another. Cost differences between harnesses also depend on the model, from under 10% to 3 to 4 times. Which harness is better therefore has no answer apart from the model, and a harness difference should be reported next to a rerun.",
+   "topics": [
+    "harness-weight-loop"
+   ],
+   "references": [
+    "2411.00640",
+    "2602.07150",
+    "2604.03515",
+    "2605.23950",
+    "2605.27922",
+    "2606.05405",
+    "2606.08529",
+    "2606.12344",
+    "2607.03691",
+    "2607.10569",
+    "2607.22585",
+    "2608.08654",
+    "2608.11323",
+    "2608.18389",
+    "2608.26218",
+    "2609.20804"
    ]
   },
   "2610.05200": {
@@ -7576,6 +8507,146 @@
     "2606.26091",
     "2608.09263",
     "2610.25973"
+   ]
+  },
+  "2610.10426": {
+   "title": "CoTrace: Data Recipes for Training Terminal Agents with Harness-Model Co-Evolution",
+   "authors": [
+    "Jixuan Chen",
+    "Jiaxin Zhang",
+    "Qinyuan Ye",
+    "Yada Pruksachatkun",
+    "Haoxiang Zhang",
+    "Jingming Zhuo",
+    "Yifan Zhang",
+    "Yutong Dai",
+    "Juntao Tan",
+    "Xiangyu Peng",
+    "Silvio Savarese",
+    "Zeyuan Chen",
+    "Lianhui Qin",
+    "Chien-Sheng Wu"
+   ],
+   "published": "2026-10-07",
+   "updated": "2026-10-07",
+   "categories": [
+    "cs.CL"
+   ],
+   "abstract": "Terminal-agent capability depends jointly on model weights and the runtime harness that formats prompts, binds tools, and handles error recovery. Existing harness-model co-evolution approaches improve both components, yet often treat trajectories produced during harness search as an undifferentiated replay buffer. This practice overlooks that a trajectory's value for model training depends on the harness under which it was generated. To systematically analyze this interface, we establish an alternating co-evolution framework that decouples harness search and policy training through component-wise promotion decisions. Within this framework, we introduce CoTrace, a harness-aware data recipe that explicitly governs trajectory routing, provenance matching, and curriculum refresh. Under CoTrace, recurring execution failures guide harness synthesis, while policy training is strictly conditioned on verified rollouts matched to the adopted runtime for supervised fine-tuning (SFT) or fresh online interactions for reinforcement learning (RL). On the Tmax promotion split, CoTrace advances Qwen3.5-9B from 78 to 88 solved tasks under supervised fine-tuning while an online reinforcement variant reaches 90. Specifically, a compact harness-matched corpus produces steady model gains at substantially lower compute than much larger corpora pooled across sibling harnesses. Furthermore, evaluations on Terminal-Bench 2.1 and SWE-bench Lite show that out-of-distribution transfer depends fundamentally on harness compatibility, where maintaining consistency between training and evaluation runtimes prevents procedural execution breakdowns observed under foreign scaffolds.",
+   "topics": [
+    "harness-weight-loop"
+   ],
+   "references": [
+    "1504.04909",
+    "1707.06347",
+    "2010.03934",
+    "2211.01910",
+    "2303.11366",
+    "2305.11206",
+    "2305.16291",
+    "2306.13649",
+    "2308.01825",
+    "2308.08998",
+    "2309.03409",
+    "2310.03714",
+    "2310.06770",
+    "2310.12823",
+    "2312.06585",
+    "2402.01030",
+    "2402.03300",
+    "2402.16827",
+    "2403.12881",
+    "2404.14367",
+    "2405.15793",
+    "2406.07496",
+    "2406.10229",
+    "2406.11011",
+    "2407.16741",
+    "2408.08435",
+    "2411.02337",
+    "2411.15124",
+    "2412.21139",
+    "2502.18449",
+    "2503.14476",
+    "2504.21798",
+    "2505.22954",
+    "2506.13131",
+    "2601.11868",
+    "2602.04837",
+    "2602.04879",
+    "2602.16891",
+    "2603.28052",
+    "2604.25850",
+    "2606.03108",
+    "2606.09498",
+    "2606.14249",
+    "2606.23321",
+    "2606.24311",
+    "2606.25447",
+    "2607.03935",
+    "2607.08938",
+    "2607.22688"
+   ]
+  },
+  "2610.11655": {
+   "title": "Harness Evolution Hits a Ceiling: When Weight Training Should Begin",
+   "authors": [
+    "Yuan Tian",
+    "Bing Hu",
+    "Hao Wang",
+    "Binghang Lu",
+    "Fang Wu"
+   ],
+   "published": "2026-10-08",
+   "updated": "2026-10-08",
+   "categories": [
+    "cs.AI",
+    "cs.CL",
+    "cs.LG"
+   ],
+   "abstract": "Improving a long-horizon LLM agent means evolving the harness around a frozen model or training its weights. We let a self-evolving harness make the system stronger first, then cross seed and evolved harnesses with base and trained weights to learn which gains the trained model keeps and which still need the runtime. We show that the right lever can be read off the agent's failure composition: labelling failed trajectories by the first signal that fires separates process failures (blocked calls, loops, exhausted step budgets) from content failures (a delivered plan that is poor). Harness evolution repairs the former, the behaviour it instils can be trained into the weights, and content failures are what weight training is for. On DeepPlanning, a self-evolving harness loop lifts the held-out score of Qwen3.5-4B from 0.16 to 0.30 and of Qwen3.5-9B from 0.32 to 0.44; for 4B, held-out delivery rises from 55% to 90% while content failures are left for the weights. LoRA adapters trained on evolved-harness trajectories internalise the gain: under the original harness they add +0.13 on held-out tasks for both sizes; on 4B they stack with the harness to more than double the held-out score, and on 9B the adapter alone matches the full evolution line, cutting content failures from a quarter of trajectories to one in twenty. A placebo adapter trained on answer-shuffled trajectories falls below the base model. The loop transfers to WebArena-Lite (+0.09 on 117 unseen tasks), where the gain lives in what the model sees and adapters do not add to it. The result is a diagnose-then-intervene rule applied twice: read the failure composition to choose between harness and weights, then read what the accepted edits changed to decide which gains to train in. Scores are four-rollout means against fresh anchors, same-night except where marked, across eight models from six families and two benchmarks.",
+   "topics": [
+    "harness-weight-loop"
+   ],
+   "references": [
+    "1707.06347",
+    "2106.09685",
+    "2203.14465",
+    "2305.14314",
+    "2307.13854",
+    "2308.03688",
+    "2310.05915",
+    "2310.08560",
+    "2310.12823",
+    "2401.13178",
+    "2402.03300",
+    "2407.01502",
+    "2407.06023",
+    "2408.08435",
+    "2410.10762",
+    "2411.00640",
+    "2411.02337",
+    "2503.13657",
+    "2505.08638",
+    "2509.25370",
+    "2601.18137",
+    "2603.08754",
+    "2604.25850",
+    "2605.05973",
+    "2606.16285",
+    "2606.25447",
+    "2607.01224",
+    "2607.12227",
+    "2607.13083",
+    "2607.22688",
+    "2608.01918",
+    "2609.00196",
+    "2609.09134",
+    "2609.11677",
+    "2609.17930",
+    "2609.20474",
+    "2609.24972",
+    "2609.24974"
    ]
   },
   "2610.12176": {
@@ -7985,6 +9056,59 @@
     "2610.16859"
    ]
   },
+  "2610.22466": {
+   "title": "Harness-Delta Attribution: Dissecting Gains From Harness Evolution",
+   "authors": [
+    "Wenxuan Ding",
+    "Qin Lu",
+    "Changlong Yu",
+    "Sha Li",
+    "Shuowei Jin",
+    "Xin Liu",
+    "Zhenyu Shi",
+    "Greg Durrett"
+   ],
+   "published": "2026-10-15",
+   "updated": "2026-10-15",
+   "categories": [
+    "cs.AI"
+   ],
+   "abstract": "Harness evolution automatically optimizes the prompts, skills, tools, and orchestration code around a fixed-weight model, offering a way to improve agentic systems without updating model weights. The agent harness is iteratively optimized to achieve higher performance on the search set. But how much of this gain reflects benchmark-specific overfitting or additional inference-time compute, and how much may generalize beyond the search set? In this work, we introduce Harness-Delta Attribution (HDA), an evaluation protocol that dissects an evolution gain into artifact-driven overfitting, gains explained by test-time scaling, and the remainder, which gives an upper bound on residual generalizable improvement. We apply HDA to 11 executor models and three harness-evolution frameworks across math, coding, creativity, and agentic tasks. In 21 of these settings that show statistically significant search-set gains, we find that a large share of the improvement is explained by overfitting or test-time scaling. Specifically, among these 21 settings, overfitting and test-time scaling account for 54% and 14% of the gain on average; their combined share exceeds 50% in 14 settings. The residual and held-out transfer vary substantially across tasks, models, and frameworks. Importantly, search-set gains often fail to transfer to held-out tasks, and provide limited evidence that they will persist under practical distribution shifts. Moreover, validation-based signals are insufficient to prevent overfitting. These results motivate attribution-aware evaluation in future harness evolution research.",
+   "topics": [
+    "harness-weight-loop"
+   ],
+   "references": [
+    "2501.14275",
+    "2505.09388",
+    "2506.13131",
+    "2603.00729",
+    "2603.09970",
+    "2603.19461",
+    "2603.25158",
+    "2603.28052",
+    "2604.15804",
+    "2604.24955",
+    "2604.25850",
+    "2605.09998",
+    "2605.13821",
+    "2605.13941",
+    "2605.18747",
+    "2605.23904",
+    "2605.26079",
+    "2605.30621",
+    "2606.09498",
+    "2606.14249",
+    "2607.01224",
+    "2607.13683",
+    "2608.01918",
+    "2608.07545",
+    "2608.09096",
+    "2608.19880",
+    "2608.27454",
+    "2609.04280",
+    "2609.24972"
+   ]
+  },
   "2610.22791": {
    "title": "Self-Evolving Coding Agents via Harness-Policy Optimization",
    "authors": [
@@ -8205,7 +9329,8 @@
    ],
    "abstract": "Model--harness co-evolution has emerged as a prominent paradigm for recursive self-improving (RSI) agents, jointly evolving their execution scaffolds and intrinsic capabilities. We study the persistent yet often overlooked brain--body mismatch problem in this paradigm, where an evolving harness (body) demands behaviors its model (brain) has not learned or restricts capabilities it already possesses. We introduce CoEvo-RSI, a RSI framework that advances model--harness co-evolution through agent-driven, bidirectional historical inheritance. Drawing on a shared evolutionary archive and execution feedback, a meta-agent coordinates harness development from historical designs with model checkpoint selection or merging and subsequent adaptation under the selected harness, aligning inherited capabilities with evolving execution requirements to reduce brain--body mismatch. Using only supervised fine-tuning (SFT) on its own rejection-sampled trajectories, CoEvo-RSI makes Qwen3.5-9B competitive with larger models across diverse vertical applications, including multi-agent failure attribution, role-aware text-to-SQL, and smart-home instruction following. It surpasses DeepSeek-V4-Pro on TraceElephant (+14.16 agent accuracy) and GLM-5.3 on HomeBench VM (+4.90 success rate), underscoring the need for brain--body alignment and the potential of bidirectional historical inheritance to advance agent co-evolution.",
    "topics": [
-    "coding-agent-self-improvement"
+    "coding-agent-self-improvement",
+    "harness-weight-loop"
    ],
    "references": [
     "2210.03629",
@@ -8282,6 +9407,74 @@
     "2609.19656",
     "2609.29892",
     "2609.37105"
+   ]
+  },
+  "2610.25812": {
+   "title": "Is it RL or Data? A Controlled Comparison of GRPO and Rejection-Sampling Fine-Tuning",
+   "authors": [
+    "Lakshya Chaudhry"
+   ],
+   "published": "2026-10-19",
+   "updated": "2026-10-19",
+   "categories": [
+    "cs.LG"
+   ],
+   "abstract": "Bauer et al. (2026) showed that in low-data reinforcement learning with verifiable rewards, training GRPO on mixed-difficulty prompts gives up to 5x the sample efficiency of easy-only prompts. They did not test whether this benefit is specific to GRPO, or whether another post-training method given the same data would obtain it too. We test this on their procedural counting task with Qwen3-4B-Base and LoRA, comparing GRPO to rejection-sampling fine-tuning (RFT) on the same prompts, verifier and token cap. Six primary arms cross the two methods with three prompt sets (Easy, Mixed, and a Curated subset of prompts the base model sometimes solves, which makes GRPO's implicit filter explicit). We use three seeds per arm. Hypotheses and falsifiers were registered before training. To rule out a poorly tuned baseline, RFT receives a 27-run hyperparameter sweep, while GRPO uses Bauer et al.'s recipe unchanged. GRPO outperforms RFT at every prompt set: by 10.9 points on held-out test problems with curated prompts, and, in post hoc comparisons with matched rollout budgets, by 8.4 and 9.2 points on the easy and mixed prompts. On test the advantage survives the least favorable treatment of truncated completions; out of distribution, truncation prevents a conclusion. Curating prompts does not help RFT (-2.7 points). Mixed-difficulty data helps RFT (+3.7 points), while for GRPO the evidence is inconclusive. A secondary iterated-RFT arm, which resamples from the current policy, recovers 3.2 of the 10.9-point gap (about 30%). These are controlled measurements on one synthetic task family and one base model with three seeds per arm.",
+   "topics": [
+    "harness-weight-loop"
+   ],
+   "references": [
+    "2308.01825",
+    "2308.08998",
+    "2312.06585",
+    "2402.03300",
+    "2503.14476",
+    "2503.20783",
+    "2504.11343",
+    "2505.13697",
+    "2602.10815"
+   ]
+  },
+  "2610.27889": {
+   "title": "Elicitation or Expansion? Demystifying Gains from Agent Harness Optimization",
+   "authors": [
+    "Younghyun Kim",
+    "Wooseok Seo",
+    "Minseo Kim",
+    "Seunghyuk Oh",
+    "Minjae Lee",
+    "Donghoon Kim",
+    "Hyung Il Koo",
+    "Jaehyung Kim",
+    "Wonjun Kang"
+   ],
+   "published": "2026-10-20",
+   "updated": "2026-10-20",
+   "categories": [
+    "cs.LG"
+   ],
+   "abstract": "Recent studies in harness optimization have shown substantial performance gains in language model agents without updating model weights. A well-designed harness more effectively leverages the underlying model's capabilities by shaping context, tool use, and execution workflows. However, naïve success rates alone do not fully characterize whether optimized harness yields more reliable success on tasks already within reach (elicitation) or a broader range of solvable tasks (expansion). This distinction is crucial for recursive self-improvement and evolutionary search, as expansion may provide a broader range of successful experiences to push the capability boundaries. Despite the growing significance, this distinction remains underexplored in harness optimization. We conduct a systematic analysis to study the effect of gains from harness optimization. Building on pass@k analyses in the reinforcement learning (RL) literature that compare models before and after RL training, we compare optimized harnesses with their pre-optimization counterparts. Specifically, we assess changes in reachable task coverage, compare harness optimization with model scaling and increased inference-time compute, and examine how gains vary with task difficulty. Across static prediction and dynamic tasks, we find that pass@1 advantages of harness over stronger interventions can reverse at larger attempt budgets and aggregate gains conceal shortfalls on hard tasks, underscoring the need for a fine-grained diagnosis.",
+   "topics": [
+    "harness-weight-loop"
+   ],
+   "references": [
+    "2107.03374",
+    "2110.14168",
+    "2407.21787",
+    "2505.09388",
+    "2508.10925",
+    "2604.14877",
+    "2604.25850",
+    "2605.26655",
+    "2605.30621",
+    "2607.15524",
+    "2608.01918",
+    "2608.07545",
+    "2608.10178",
+    "2608.23041",
+    "2609.05736",
+    "2609.11677",
+    "2609.13443"
    ]
   },
   "2610.29812": {
@@ -9423,6 +10616,26 @@
     "2610.33624"
    ]
   },
+  "2611.11499": {
+   "title": "JoMoHa: Joint Model--Harness Optimization with Reinforcement Learning",
+   "authors": [
+    "Xudong Wu",
+    "Guangchen Lan",
+    "Mingqi Yuan",
+    "Jiayu Chen"
+   ],
+   "published": "2026-11-08",
+   "updated": "2026-11-08",
+   "categories": [
+    "cs.LG",
+    "cs.AI"
+   ],
+   "abstract": "The performance of language agents depends jointly on model weights and the harness. Optimizing either alone can be constrained by the other component, limiting overall performance gains. Our analysis of naive alternating training reveals progressive incompatibility between the model and harness, which increasingly interferes with task execution and may also undermine model training, leading to performance degradation. To coordinate the evolution of models and harnesses, we introduce JoMoHa, to our knowledge the first framework to jointly train an executable harness generation policy and a task execution policy through reinforcement learning. JoMoHa outperforms the evaluated weight-only and harness-only baselines and achieves the highest success rates among the evaluated methods on ALFWorld, WebShop, and DBBench, averaging 70.3% and reaching 97.0% on ALFWorld. By learning both task execution and runtime improvement from its own generated trajectories, JoMoHa performs recursive self-improvement (RSI).",
+   "topics": [
+    "harness-weight-loop"
+   ],
+   "references": []
+  },
   "2611.12820": {
    "title": "How Well Does AI Peer Review Work? A Benchmark Built from 100 Planted Errors",
    "authors": [
@@ -10053,6 +11266,69 @@
     "2608.04975"
    ]
   },
+  "2611.23716": {
+   "title": "Learning through Discernment: when a small language model learns from user feedback on the job, and when it decays",
+   "authors": [
+    "Sirisilp Kongsilp"
+   ],
+   "published": "2026-11-18",
+   "updated": "2026-11-18",
+   "categories": [
+    "cs.LG",
+    "cs.AI",
+    "cs.CL"
+   ],
+   "abstract": "Small language models on devices could keep improving by learning, overnight, from their own daily work. Without a true outcome, however, something must decide which attempts are worth learning from, and both the model's own judgment and the user's reaction can be wrong. We study a small model (Qwen3 0.6B and 1.7B) with a LoRA adapter, fine-tuned each night on the attempts a judge accepts, over 127 lives of up to a year on WebShop and $τ^2$-bench. We compare the true outcome, the user's stated verdict and the model's own judgment with a separate, frozen \"feedback sense\" that reads the user's reaction, built in three versions. Judging itself, the model improved and then decayed, over a year and whatever its adapter. A sense that took polite give-ups for success collapsed 3 of 5 lives; one built for discernment, which first asks whether the user gave a clear verdict, kept 4 of 5 near the oracle for two weeks, then faded on clean but scarce lessons, to the level of self-judging by day 60. When the user cannot see the outcome ($τ^2$-bench), the sense read reactions correctly, yet 80% of its lessons were failures the customer had thanked. Across 97 lives, the share of failed attempts among the lessons predicted the outcome (Spearman $ρ$ = -0.81). In our experiments, learning from users held up only where the judge kept failures out and the user could see the outcome; lopsided lessons may also narrow the model.",
+   "topics": [
+    "harness-weight-loop"
+   ],
+   "references": [
+    "1503.02531",
+    "1612.00796",
+    "1705.08439",
+    "1706.03741",
+    "1804.05958",
+    "1811.11682",
+    "1812.07617",
+    "1901.05415",
+    "1909.05358",
+    "2007.12720",
+    "2203.02155",
+    "2203.14465",
+    "2207.01206",
+    "2208.03270",
+    "2210.10760",
+    "2212.08073",
+    "2303.11366",
+    "2305.18290",
+    "2306.05685",
+    "2308.01825",
+    "2308.08747",
+    "2308.08998",
+    "2309.06180",
+    "2310.01798",
+    "2310.12823",
+    "2310.17752",
+    "2312.06585",
+    "2401.10020",
+    "2402.14905",
+    "2403.02502",
+    "2405.01470",
+    "2405.09673",
+    "2406.04151",
+    "2406.12045",
+    "2407.19594",
+    "2408.15549",
+    "2410.11845",
+    "2410.13852",
+    "2505.09388",
+    "2506.07982",
+    "2510.17281",
+    "2602.08829",
+    "2605.26099",
+    "2606.03979"
+   ]
+  },
   "2611.23876": {
    "title": "SWE-growth: Teacher-Guided Adaptive Self-Play for Software Engineering Agents",
    "authors": [
@@ -10614,6 +11890,100 @@
     "2506.08500",
     "2508.20131",
     "2605.14115"
+   ]
+  },
+  "2612.00364": {
+   "title": "Separating Base-Model and RL Contributions to Math Reasoning Gains",
+   "authors": [
+    "Tomas Sikora"
+   ],
+   "published": "2026-11-30",
+   "updated": "2026-11-30",
+   "categories": [
+    "cs.AI"
+   ],
+   "abstract": "When reinforcement learning (RL) makes a language model better at math, does it teach the model where a solution needs a different choice, which choice to make there, or both? Earlier work observes that RL changes few tokens, mostly where the base model is unsure of the next token. To separate what comes from RL, we train small models (Qwen, Gemma and Llama) with GRPO on GSM8K and Countdown and compare GRPO with three non-RL baselines: random weight changes of GRPO's size, the base model's own best other tokens, and fine-tuning on the base model's correct answers (RFT). The base model largely sets where outputs change. Random weight changes of GRPO's size also change outputs mostly at uncertain positions, and taking GRPO's tokens only at the base model's 20% most uncertain positions recovers 67-85% of GRPO's GSM8K gain, against 25-38% at random positions, so most of the gain sits where the base model is already unsure. RL, in contrast, largely decides which token is chosen. Inserting GRPO's tokens at the first ten points where the base model and GRPO disagree fixes 85-88% of the base errors that GRPO corrects, against 34-52% for the base model's best other tokens, and RFT gains at most a third as much as GRPO on either task. The underlying skill often already exists in the base model. Most of GRPO's correct answers are answers the base model already gives, and in Gemma, changing only the first word switches the base model to a more accurate solution style it already uses.",
+   "topics": [
+    "harness-weight-loop"
+   ],
+   "references": [
+    "1905.00414",
+    "2005.06392",
+    "2103.03874",
+    "2110.14168",
+    "2203.14465",
+    "2308.01825",
+    "2308.10248",
+    "2309.06180",
+    "2312.01552",
+    "2312.06681",
+    "2402.03300",
+    "2403.04642",
+    "2404.03683",
+    "2407.21783",
+    "2410.09300",
+    "2411.15124",
+    "2411.19943",
+    "2412.01951",
+    "2412.06410",
+    "2412.07961",
+    "2412.15115",
+    "2502.03461",
+    "2503.19786",
+    "2504.02922",
+    "2504.07912",
+    "2504.11343",
+    "2504.13837",
+    "2504.14945",
+    "2505.09388",
+    "2505.11711",
+    "2505.13697",
+    "2505.20347",
+    "2505.22617",
+    "2505.22637",
+    "2506.01939",
+    "2506.10947",
+    "2507.10532",
+    "2507.14843",
+    "2509.04259",
+    "2509.06608",
+    "2510.00553",
+    "2510.07364",
+    "2510.13651",
+    "2510.14901",
+    "2510.15990",
+    "2511.08567",
+    "2512.15274",
+    "2601.04411",
+    "2601.04537",
+    "2601.22801",
+    "2602.04118",
+    "2603.22117",
+    "2603.22446",
+    "2604.25011",
+    "2605.08666",
+    "2605.16362",
+    "2605.16874",
+    "2605.21468",
+    "2605.28295",
+    "2606.23740",
+    "2606.26474",
+    "2608.00220",
+    "2608.29188",
+    "2609.34344",
+    "2609.35210",
+    "2609.37066",
+    "2610.04978",
+    "2610.06851",
+    "2610.07405",
+    "2610.13653",
+    "2610.14270",
+    "2610.17093",
+    "2610.22438",
+    "2610.24663",
+    "2610.25812",
+    "2610.37719",
+    "2611.14912"
    ]
   },
   "2612.02507": {
@@ -11380,6 +12750,49 @@
     "2612.03329"
    ]
   },
+  "2612.14010": {
+   "title": "Improving the Improver: Does Recursive Harness Improvement Emerge in Web Search Agents?",
+   "authors": [
+    "Yi Lu",
+    "Jinglan Yang",
+    "Yuyi Ao"
+   ],
+   "published": "2026-12-08",
+   "updated": "2026-12-11",
+   "categories": [
+    "cs.CL",
+    "cs.AI",
+    "cs.IR"
+   ],
+   "abstract": "Recent advances in automatic harness optimization have enabled agents to improve not only their task-solving harnesses but also the mechanisms that improve them. However, whether autonomous evolution can achieve Recursive Harness Improvement (RHI), where each generation becomes a better harness improver than its predecessor, remains unclear. We investigate this question in web search agents. We develop an autonomous creator-executor co-evolution framework in which both roles share a fixed base model, and introduce a generation-wise evaluation protocol that measures each creator's harness-improving capability under identical conditions. Experiments across three web search benchmarks and three base models show that evolved creators can surpass the initial creator, but their gains fluctuate across generations rather than accumulating, a difference that first-versus-last comparisons overlook. Co-evolution yields executors that retrieve evidence more precisely than fixed-creator optimization, yet whether continued creator evolution helps is task-dependent, and executor gains do not accelerate. Trajectory analysis further shows that effective creators build compact, measurement-centred harnesses but attribute edits only within individual rounds. These findings suggest that autonomous evolution of web search agents remains far from reliably achieving RHI.",
+   "topics": [
+    "harness-weight-loop"
+   ],
+   "references": [
+    "2601.09465",
+    "2601.20975",
+    "2603.03293",
+    "2603.19461",
+    "2603.28052",
+    "2604.25850",
+    "2604.27221",
+    "2605.09998",
+    "2605.11732",
+    "2605.13821",
+    "2605.18747",
+    "2606.01770",
+    "2606.05922",
+    "2606.08671",
+    "2606.09498",
+    "2607.07820",
+    "2607.15524",
+    "2607.21461",
+    "2608.08466",
+    "2609.01437",
+    "2609.37834",
+    "2609.38372"
+   ]
+  },
   "2612.14811": {
    "title": "The Shelf Life of LLM Findings",
    "authors": [
@@ -12101,6 +13514,104 @@
     "2611.14514",
     "2611.17323",
     "astro-ph/0311060"
+   ]
+  },
+  "2612.25716": {
+   "title": "PinPatch: Self-Evolving Agent Procedures that Learn from Failure without Self-Diagnosis",
+   "authors": [
+    "Jiaxing Zhao",
+    "Hanwen Wang",
+    "Qian Zha",
+    "Yuzhen Lei",
+    "Shuangxue Liu",
+    "Hongbin Xie",
+    "Shaoteng Liu",
+    "Xuan Song"
+   ],
+   "published": "2026-12-16",
+   "updated": "2026-12-16",
+   "categories": [
+    "cs.CL"
+   ],
+   "abstract": "Agents built on small open LLMs fail on long-horizon interactive tasks, and self-evolving agents try to learn from these failures by verbalized self-diagnosis, which small models do poorly. We present PinPatch, in which executable procedures induced from demonstrations do most of the acting and the LLM is consulted only to decide, repair or finish. PinPatch learns from failure without verbalization: probes on the frozen policy's hidden states, supervised only by episode outcomes, block actions that doom an episode, including ones hand-written guards miss, and assign credit for a failure to the procedure steps responsible, and credit-ordered edits are kept only if re-execution confirms them. With Qwen2.5-7B on four AgentGym environments, PinPatch outperforms all prompting baselines with far fewer LLM calls and, without training the policy, a model fine-tuned on 8.6k expert trajectories; the results hold across five model families. Our analysis also supports the premise of learning without self-diagnosis: ordering candidate repairs by the LLM's own diagnosis is no better than random, whereas outcome-supervised credit finds a repair in fewer tries. Code: https://github.com/BaiCubed/PinPatch.",
+   "topics": [
+    "harness-weight-loop"
+   ],
+   "references": [
+    "2308.01825",
+    "2409.07429",
+    "2410.02810",
+    "2412.15115",
+    "2503.18666",
+    "2510.04618",
+    "2602.08234",
+    "2603.17831",
+    "2611.20655"
+   ]
+  },
+  "2612.27703": {
+   "title": "Harness engineering as a capacity substitute for small language models on commodity hardware",
+   "authors": [
+    "Abdüssamet Sökel"
+   ],
+   "published": "2026-12-15",
+   "updated": "2026-12-15",
+   "categories": [
+    "cs.SE",
+    "cs.AI",
+    "math.OC"
+   ],
+   "abstract": "Agent performance increasingly depends on the harness that surrounds a language model, and a recent position holds that hand-designed harness presets are a crutch for weak models that strong models will outgrow. Many organisations, however, must run small language models locally, on commodity CPUs, against proprietary data whose schema and semantics no pretrained model has seen. We argue that in this regime the crutch is the point: harness engineering is a deliberate capacity substitute that moves every decision with a deterministic specification out of the model and into inspectable software. We formalise a harness as a context function, an action interface, a control policy and an acceptance function, and define the model's residual role as the decisions that remain stochastic under the harness. Building on this view we propose KEEL, a six-layer reference architecture for small-model data agents -- semantic context, typed intent compilation with text-anchored entity linking, deterministic temporal grounding, coverage contracts, budgeted control with graceful degradation, and model-free output verification -- each tied to a failure class observed in a deployed analytics assistant. An ablation on a synthetic warehouse evaluates cumulative harness conditions with five open-weight models from 0.8B to 4B parameters, 4-bit quantised on a four-core CPU without a GPU. Moving from raw text-to-SQL to the full harness raises accuracy from 17--37% to 75--85% for models of 0.8--2B parameters, whereas the gain shrinks to 16--17 points at 3--4B; a harnessed 1B model is more accurate than a raw 4B model at about a quarter of its latency. Deterministic temporal grounding alone lifts relative-date questions to 100%, richer context by itself increases hallucination, and once computation is deterministic the residual errors concentrate on intent selection, where a one-line interface repair removes them.",
+   "topics": [
+    "harness-weight-loop"
+   ],
+   "references": [
+    "2005.11401",
+    "2205.14334",
+    "2208.07339",
+    "2210.03629",
+    "2302.04761",
+    "2303.11366",
+    "2303.17651",
+    "2304.11015",
+    "2305.03111",
+    "2305.13971",
+    "2305.15334",
+    "2307.03172",
+    "2307.09702",
+    "2309.11495",
+    "2310.01798",
+    "2310.08560",
+    "2311.05232",
+    "2312.11242",
+    "2405.15793",
+    "2407.21783",
+    "2411.07763",
+    "2506.02153",
+    "2507.13334",
+    "2507.22478",
+    "2510.03847",
+    "2510.04618",
+    "2510.07248",
+    "2603.25723",
+    "2604.07236",
+    "2604.19299",
+    "2607.08938",
+    "2608.07169",
+    "2609.15779",
+    "2609.21341",
+    "2610.02142",
+    "2610.02858",
+    "2610.07816",
+    "2610.09021",
+    "2610.18813",
+    "2610.32483",
+    "2610.34577",
+    "2611.24578",
+    "2611.31201",
+    "2611.37957",
+    "2612.02442",
+    "2612.13801"
    ]
   },
   "2612.28759": {
