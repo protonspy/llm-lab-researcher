@@ -146,7 +146,8 @@ tools, and its own empty folder, and cannot connect to anything outside. If the 
 nothing runs. The jail is never chosen on its own, and all runs of a comparison should use the same judge.
 
 It needs Linux 5.13 or later on x86-64, root, and a Python that other users may read, which one in `/root` is not. Keep that Python off
-volumes that everybody may write to:
+volumes that everybody may write to. Leave 9 GB of memory free for the twelve programs that run at a time, at 768 MB each. With less, programs that
+fill the memory can hold up the time limit:
 
 ```
 export SANDBOX=jail UV_PYTHON_INSTALL_DIR=/opt/python HF_HOME=/workspace/hf
@@ -155,8 +156,8 @@ uv run pytest tests/test_jail.py    # attacks the jail on this very machine; do 
 ```
 
 On 2026-12-24 Docker and the jail judged 1,200 programs that other models wrote for the `acecode-hard` problems, twice, in 19 and
-15 seconds. They agreed on all of them once (686 passed) and on all but one the other time; which one, and why, we did not look up. That
-was in a container on our own computer, with a 6.18 kernel. It has not been tried on a rented machine. `platform` in the result holds the
+15 seconds. They agreed on all but two, of which 686 or 687 passed. Those two draw their answer at random, and Docker does not agree with
+itself on them either. That was in a container on our own computer, with a 6.18 kernel. It has not been tried on a rented machine. `platform` in the result holds the
 kernel, on which the strength of the locks depends.
 
 ## What to watch for

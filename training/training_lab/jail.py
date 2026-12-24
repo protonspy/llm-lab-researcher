@@ -11,9 +11,10 @@ nothing else uses, and before it starts its process gives up, for good:
 
 A lock that cannot be put in place ends the batch with an error. Nothing runs half locked.
 
-Weaker than the Docker sandbox in two ways: disk space is limited per file and memory per process,
-neither in total. When memory runs out the kernel is told to stop these programs first. In both, a
-program that exploits a fault in the kernel gets out. Programs that write to /tmp by name, or that
+Weaker than the Docker sandbox in two ways. Disk space is limited per file and not in total. The
+memory of a program with all its processes is only looked at every 50 ms, so for a moment it can use
+more than its share, and on a machine without room for that the time limit can come late. In both,
+a program that exploits a fault in the kernel gets out. Programs that write to /tmp by name, or that
 need shared memory as ``multiprocessing`` does, fail here and not there. Where permissions allow it,
 a program can see that a file outside its folder exists, with its size and dates, but not read it.
 
@@ -38,7 +39,8 @@ import tempfile
 import time
 
 WORKERS = 4
-MEMORY = 512 << 20
+MEMORY = 512 << 20  # of one process
+SHARE = 768 << 20  # of a program with all it starts, a quarter of the container in ``sandbox.py``
 FIRST_USER = 20_000  # with the killers, below 65536, the most that a container may have
 USERS = 20_000
 CLAIMS = "/tmp/judge-users"  # noqa: S108
@@ -194,6 +196,8 @@ def fork() -> int:
 
 def start(source: str, user: int, folder: str, seconds: int) -> int:
     """Start one locked program and return its process id."""
+    # The new process holds a copy of the killer's pipe until it runs the program. That is wanted: a
+    # killer set off earlier would find nothing that runs as the program's user yet.
     python = os.path.realpath(sys.base_prefix)
     told, tell = os.pipe2(os.O_CLOEXEC)
     pid = fork()
@@ -249,14 +253,30 @@ def make_killer(user: int) -> tuple[int, int]:
     return pid, tell
 
 
-def end_all(killer: int, tell: int) -> None:
+def memory_of(user: int) -> int:
+    """Bytes held by everything that runs as ``user``. What processes share counts for each."""
+    pages = 0
+    for name in filter(str.isdigit, os.listdir("/proc")):
+        try:
+            if os.stat(f"/proc/{name}").st_uid == user:
+                with open(f"/proc/{name}/statm") as sizes:
+                    pages += int(sizes.read().split()[1])
+        except OSError:  # it has ended meanwhile
+            continue
+    return pages * resource.getpagesize()
+
+
+def end_all(user: int, killer: int, tell: int) -> None:
     """Set off the killer and wait until everything the program started is gone.
 
     The worker adopts processes whose parents have died, so that none can hide by letting go.
     """
     os.close(tell)
-    if os.waitpid(killer, 0)[1] != 0:
-        raise LockError("a program could not be stopped")
+    if os.waitpid(killer, 0)[1] != 0:  # perhaps ended itself when memory ran out
+        killer, tell = make_killer(user)
+        os.close(tell)
+        if os.waitpid(killer, 0)[1] != 0:
+            raise LockError("a program could not be stopped")
     for _ in range(2000):
         try:
             while os.waitpid(-1, os.WNOHANG)[0]:
@@ -292,21 +312,26 @@ def run(program: str, user: int, seconds: int, reached_end: int) -> bool:
     source = f"{program}\nimport os\nos._exit({reached_end})\n"
     if not can_be_passed(source):
         return False
-    folder = tempfile.mkdtemp(prefix="judge-")
     killer, tell = make_killer(user)
+    folder = ""
     try:
+        folder = tempfile.mkdtemp(prefix="judge-")
         os.chown(folder, user, user)
         pid = start(source, user, folder, seconds)
         watch = os.pidfd_open(pid)
         waiting = select.poll()
         waiting.register(watch, select.POLLIN)
-        ended = bool(waiting.poll(seconds * 1000))
+        late = time.monotonic() + seconds
+        while not (ended := bool(waiting.poll(50))):
+            if time.monotonic() > late or memory_of(user) > SHARE:
+                break
         os.close(watch)
         status = os.waitpid(pid, 0)[1] if ended else None
         return status is not None and os.waitstatus_to_exitcode(status) == reached_end
     finally:
-        end_all(killer, tell)
-        remove(folder)
+        end_all(user, killer, tell)
+        if folder:
+            remove(folder)
 
 
 # A batch

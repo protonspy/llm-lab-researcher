@@ -5,6 +5,7 @@ import os
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 import pytest
@@ -161,6 +162,30 @@ def test_programs_that_use_up_all_processes_are_stopped():
     bombs = {f"bomb {n}": FAILING["fork bomb"] for n in range(4)}
     found = judge({**bombs, "after": "x = 1"}, "--pids-limit", "100")
     assert found == {**dict.fromkeys(bombs, False), "after": True}
+
+
+@only_docker
+def test_programs_that_fill_the_memory_together_are_stopped():
+    hog = """
+import os
+for _ in range(60):
+    if os.fork() == 0:
+        break
+kept = []
+while True:
+    try:
+        kept.append(bytearray(b"x" * (1 << 20)))
+    except MemoryError:
+        pass
+"""
+    hogs = {f"hog {n}": hog for n in range(4)}
+    began = time.monotonic()
+    limits = ("--memory", "3g", "--memory-swap", "3g", "--cpus", "2")
+    assert judge({**hogs, "after": "x = 1"}, *limits) == {
+        **dict.fromkeys(hogs, False),
+        "after": True,
+    }
+    assert time.monotonic() - began < 20
 
 
 @only_docker
