@@ -8,7 +8,7 @@ method:
   prompts: 16
   samples: 8
   learn: hint
-training: { learning_rate: 1e-4, lora_rank: 16 }
+training: { learning_rate: 3e-4, lora_rank: 16 }
 evaluation:
   dev: [acecode-dev]
   test: [acecode-test, humaneval]

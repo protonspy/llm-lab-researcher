@@ -112,6 +112,16 @@ becomes `harness.txt`, the words that every model is scored with. (3) The weight
 **Pilots.** 32 steps at 1e-4 and 3e-4 for `grpo`, `passing` and `self-distill`, one seed, scored on `dev` only. The better rate
 is used; `shuffled` and `grpo-mended` take that of `grpo`, and `self-harness` that of `passing`. All six are reported.
 
+| Pass rate on `dev` at the best temperature, one seed | 1e-4 | 3e-4 | Used |
+|---|---|---|---|
+| `grpo` | 59.9% | 58.0% | 1e-4 |
+| `passing` | 52.8% | 47.1% | 1e-4 |
+| `self-distill` | 38.1% | 50.8% | 3e-4 |
+
+The starting model has 34.1% there. The first pilot, `grpo` at 1e-4, ran before `mend` existed and was kept: `mend` changes how
+answers are scored and not how `grpo` trains. The two rates of `grpo` are 1.9 points apart, which one seed cannot tell from
+noise.
+
 ## Baselines
 
 The starting model at its own best temperature; the same model with eight answers; an uninformed proposer; an uninformed
