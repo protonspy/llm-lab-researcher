@@ -79,6 +79,29 @@ class Search:
 
 
 @dataclass(frozen=True)
+class Agent:
+    """A coding agent that works in a harness, and the rounds that improve one or both.
+
+    A round makes ``edits`` tries at a better harness and then ``method.steps`` training steps, so
+    either half can be left out. Testing one edit costs ``screen`` attempts for the current harness
+    and for each candidate, and ``confirm`` for the current one and the best candidate.
+    """
+
+    calls: int = 0  # calls that one attempt may use; 0 means that the run is not about an agent
+    rounds: int = 0
+    edits: int = 0
+    # informed: the editor sees the score and two failures. blind: only the settings.
+    editor: str = "informed"
+    candidates: int = 3
+    screen: int = 64
+    confirm: int = 128
+    # Also compare this many edits by the trained model with as many by the starting one.
+    swap: int = 0
+    # Also score the final model with this many calls an attempt and no other change.
+    more: int = 0
+
+
+@dataclass(frozen=True)
 class Training:
     epochs: float = 1.0
     learning_rate: float = 1e-4
@@ -120,6 +143,7 @@ class Config:
     harness: str = ""
     method: Method = field(default_factory=Method)
     search: Search = field(default_factory=Search)
+    agent: Agent = field(default_factory=Agent)
     training: Training = field(default_factory=Training)
     evaluation: Evaluation = field(default_factory=Evaluation)
 
@@ -159,7 +183,13 @@ def load(path: Path) -> Config:
     if not isinstance(values, dict):
         raise ConfigError(f"{path} must be a mapping")
     values = {"name": path.stem, "model": registry("models")["default"], **values}
-    sections = {"method": Method, "search": Search, "training": Training, "evaluation": Evaluation}
+    sections = {
+        "method": Method,
+        "search": Search,
+        "agent": Agent,
+        "training": Training,
+        "evaluation": Evaluation,
+    }
     for section, kind in sections.items():
         if section in values:
             values[section] = _build(kind, values[section], section)
@@ -202,6 +232,25 @@ def validate(config: Config) -> None:
         raise ConfigError("search.propose must be informed, blind or list")
     if search.propose and datasets.get(search.data, {}).get("use") != "dev":
         raise ConfigError(f"`{search.data}` cannot be used to choose an instruction")
+    agent = config.agent
+    if agent.editor not in ("informed", "blind"):
+        raise ConfigError("agent.editor must be informed or blind")
+    if agent.calls and (method.source, method.learn, method.verdict) != (
+        "online",
+        "group",
+        "tests",
+    ):
+        raise ConfigError("an agent needs method.source online, learn group and verdict tests")
+    if not agent.calls and agent != Agent():
+        raise ConfigError("agent.calls must be set for the other agent settings to apply")
+    if agent.calls and (search.propose or config.harness or method.stages):
+        raise ConfigError("search, harness and method.stages do not apply to an agent")
+    if min(agent.calls, agent.rounds, agent.edits, agent.swap, agent.more) < 0:
+        raise ConfigError("agent settings cannot be negative")
+    if agent.candidates < 1 or agent.screen < 2 or agent.confirm < 2:
+        raise ConfigError("agent.candidates must be positive, agent.screen and confirm at least 2")
+    if agent.rounds and not agent.edits and not method.steps:
+        raise ConfigError("agent.rounds needs agent.edits, method.steps or both")
     if method.keep not in ("all", "passing"):
         raise ConfigError("method.keep must be all or passing")
     if method.source == "reference" and (method.keep != "all" or method.rounds != 1):
@@ -241,6 +290,14 @@ def shrink(config: Config) -> Config:
         ),
         search=dataclasses.replace(
             config.search, rounds=1, candidates=2, samples=2, stages=(), proposer="", solver=""
+        ),
+        agent=dataclasses.replace(
+            config.agent,
+            rounds=min(config.agent.rounds, 2),
+            candidates=2,
+            screen=8,
+            confirm=8,
+            swap=min(config.agent.swap, 2),
         ),
         training=dataclasses.replace(config.training, max_steps=2, batch_size=2, accumulation=1),
         evaluation=dataclasses.replace(

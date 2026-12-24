@@ -1,0 +1,11 @@
+# A coding agent that edits its own harness and trains inside it, in turns. Needs the server in serve/.
+# editor: informed (sees its score and two failures) or blind. Attempts spent: rounds * (edits * 512 + steps * 128).
+model: 1.5b-instruct
+train_data: acecode-train
+method: { source: online, learn: group, steps: 8, prompts: 16, samples: 8 }
+agent: { calls: 4, rounds: 4, edits: 1, editor: informed }
+training: { learning_rate: 1e-4 }
+evaluation:
+  dev: [acecode-dev]
+  test: [acecode-test, humaneval]
+  temperatures: [0.2, 0.6, 1.0]

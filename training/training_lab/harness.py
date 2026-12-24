@@ -79,7 +79,7 @@ def judge(
     pairs += [(p, mended[code]) for p, code in pairs if mending]
     programs = {p.program(code) for p, code in pairs}
     programs |= {p.public_program(code) for p, code in pairs if p.public}
-    ended = _run(programs)
+    ended = run_all(programs)
 
     def ends(problem: Problem, code: str) -> tuple[bool, bool]:
         passed = ended[problem.program(code)]
@@ -92,7 +92,8 @@ def judge(
     return [[verdict(p, code) for code in group] for p, group in zip(problems, codes, strict=True)]
 
 
-def _run(programs: set[str]) -> dict[str, bool]:
+def run_all(programs: set[str]) -> dict[str, bool]:
+    """Whether each program ran to its end, tests included."""
     ordered = sorted(programs)
     return dict(zip(ordered, run_programs(ordered), strict=True))
 

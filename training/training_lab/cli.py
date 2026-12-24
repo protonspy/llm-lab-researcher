@@ -10,6 +10,7 @@ import sys
 from collections.abc import Iterator
 from pathlib import Path
 
+from .agent import execute_agent
 from .config import REPOSITORY, ConfigError, load, registry, shrink
 from .loop import execute, places
 from .online import execute_online, execute_search, find_band
@@ -90,7 +91,9 @@ def run(arguments: argparse.Namespace) -> int:
         config = shrink(config)
     where = places(arguments.config, config.name, arguments.seed, arguments.smoke)
     with awake():
-        if config.search.propose:
+        if config.agent.calls:
+            record = execute_agent(config, arguments.seed, where, arguments.smoke, folder)
+        elif config.search.propose:
             record = execute_search(config, arguments.seed, where, arguments.smoke, folder)
         elif config.method.source == "online":
             record = execute_online(config, arguments.seed, where, arguments.smoke, folder)

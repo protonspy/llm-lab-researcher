@@ -1,0 +1,10 @@
+# The starting model in the starting harness, and with 16 calls an attempt instead of 4.
+model: 1.5b-instruct
+train_data: acecode-hard-train
+method: { source: online, learn: group, steps: 0 }
+agent: { calls: 4, more: 16 }
+evaluation:
+  dev: [acecode-hard-dev]
+  test: [acecode-hard-test, mbpp-test, humaneval]
+  temperatures: [0.2, 0.6, 1.0]
+  samples: 4

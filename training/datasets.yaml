@@ -19,3 +19,12 @@ acecode-dev:
   { id: TIGER-Lab/AceCode-87K, revision: 13216309a9f6cb40b60cb1a9750071efeac414ad, files: [data/train-00000-of-00011.parquet, data/train-00001-of-00011.parquet], split: train, part: dev, format: acecode, use: dev, license: mit }
 acecode-test:
   { id: TIGER-Lab/AceCode-87K, revision: 13216309a9f6cb40b60cb1a9750071efeac414ad, files: [data/train-00000-of-00011.parquet, data/train-00001-of-00011.parquet], split: train, part: test, format: acecode, use: test, license: mit }
+# The part of AceCode that is neither easy nor out of reach. `others` keeps the problems of which 30% to 60% of
+# the 80 recorded answers, all by other models, pass every test. Not to be mixed with the sets above: they are
+# divided apart, so that a problem to train on here may be one to measure on there.
+acecode-hard-train:
+  { id: TIGER-Lab/AceCode-87K, revision: 13216309a9f6cb40b60cb1a9750071efeac414ad, files: &hard [data/train-00000-of-00011.parquet, data/train-00001-of-00011.parquet, data/train-00002-of-00011.parquet, data/train-00003-of-00011.parquet, data/train-00004-of-00011.parquet, data/train-00005-of-00011.parquet, data/train-00006-of-00011.parquet, data/train-00007-of-00011.parquet], split: train, part: train, others: [0.3, 0.6], format: acecode, use: train, license: mit }
+acecode-hard-dev:
+  { id: TIGER-Lab/AceCode-87K, revision: 13216309a9f6cb40b60cb1a9750071efeac414ad, files: *hard, split: train, part: dev, others: [0.3, 0.6], format: acecode, use: dev, license: mit }
+acecode-hard-test:
+  { id: TIGER-Lab/AceCode-87K, revision: 13216309a9f6cb40b60cb1a9750071efeac414ad, files: *hard, split: train, part: test, others: [0.3, 0.6], format: acecode, use: test, license: mit }

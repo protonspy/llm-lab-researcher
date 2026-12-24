@@ -1,0 +1,10 @@
+# As harness.yaml, but the editor sees neither the score nor the failures.
+model: 1.5b-instruct
+train_data: acecode-hard-train
+method: { source: online, learn: group, steps: 0 }
+agent: { calls: 4, rounds: 12, edits: 1, editor: blind }
+evaluation:
+  dev: [acecode-hard-dev]
+  test: [acecode-hard-test, mbpp-test, humaneval]
+  temperatures: [0.2, 0.6, 1.0]
+  samples: 4

@@ -58,6 +58,7 @@ the samples come from the model as it is at every step:
 |---|---|---|
 | [`online`](configs/online.yaml) | weights, one step per batch of fresh samples | set by `verdict`: all tests, all tests after `mend`, the one in the prompt, or a shuffled placebo |
 | [`search`](configs/search.yaml) | the instruction added to every problem; weights stay | the tests of `acecode-select` |
+| [`agent`](configs/agent.yaml) | the settings of a coding harness, the weights, or both in turns | all tests, on training problems |
 
 `online` learns in one of three ways. `passing` imitates accepted answers. `group` also moves away from the rejected
 answers to the same problem, as GRPO does. `hint` imitates the starting model after it was shown an accepted
@@ -68,7 +69,14 @@ Both score a model in three ways, each at the temperature that suits it on the d
 answer; `several`, where the harness hands in the first of eight answers that passes the test shown in the
 prompt; and `wide`, eight answers at the temperature that reaches most problems, to count those solved at least once. Results keep every problem's outcome, so that arms can be compared problem by problem.
 
-Every answer is also judged after `mend` has put the usual imports in front and dropped all but its definitions
+`agent` is about a model that makes several calls at one problem: it writes a program, the harness cleans it up and runs the shown
+test, and while that fails the model is called again. A round first makes `agent.edits` tries at a better harness, which the model
+itself proposes as changes to five settings, and then `method.steps` training steps inside the harness of the moment. An edit is kept
+only if it gains more than its standard error on problems that played no part in choosing it. `spent` in the result counts every
+attempt, those for testing edits included, so that arms can be given the same budget. Set `edits` or `steps` to 0 for one half alone.
+The final weights and the final harness are also scored apart, and `agent.swap` compares edits by the trained and the starting model.
+
+In `online` and `search` runs every answer is also judged after `mend` has put the usual imports in front and dropped all but its definitions
 (`mended`). Compare both before crediting a gain to better programming: the 0.5B model often copies type hints
 without importing their names, and in a pilot most of what training added was that one line. `verdict: mended` trains
 on the second verdict.
