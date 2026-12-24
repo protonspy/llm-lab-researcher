@@ -1,0 +1,14 @@
+# Choosing a learning rate on the development set. Never scored on a test set.
+model: 0.5b-instruct
+train_data: acecode-train
+method:
+  source: online
+  steps: 32
+  prompts: 16
+  samples: 8
+  learn: group
+training: { learning_rate: 3e-4, lora_rank: 16 }
+evaluation:
+  dev: [acecode-dev]
+  test: []
+  temperatures: [0.2, 0.6, 1.0]

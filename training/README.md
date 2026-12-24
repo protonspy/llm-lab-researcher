@@ -51,12 +51,48 @@ anything was uncommitted. Models go to the Hugging Face cache; set `HF_HOME` to 
 | [`self-distill`](configs/self-distill.yaml) | the model's own samples, unfiltered | none |
 | [`self-distill-anchored`](configs/self-distill-anchored.yaml) | its own samples that pass their tests, over five rounds | the tests |
 
+The next two sample from a server instead of in the training process, which is several times faster and lets
+the samples come from the model as it is at every step:
+
+| Template | What is learned or changed | Outside signal |
+|---|---|---|
+| [`online`](configs/online.yaml) | weights, one step per batch of fresh samples | set by `verdict`: all tests, all tests after `mend`, the one in the prompt, or a shuffled placebo |
+| [`search`](configs/search.yaml) | the instruction added to every problem; weights stay | the tests of `acecode-select` |
+
+`online` learns in one of three ways. `passing` imitates accepted answers. `group` also moves away from the rejected
+answers to the same problem, as GRPO does. `hint` imitates the starting model after it was shown an accepted
+answer. All three see the same problems in the same order for the same seed, so they differ in that alone.
+`instructed: true` draws the samples with the harness instruction and learns them without it.
+
+Both score a model in three ways, each at the temperature that suits it on the development set: `single`, one
+answer; `several`, where the harness hands in the first of eight answers that passes the test shown in the
+prompt; and `wide`, eight answers at the temperature that reaches most problems, to count those solved at least once. Results keep every problem's outcome, so that arms can be compared problem by problem.
+
+Every answer is also judged after `mend` has put the usual imports in front and dropped all but its definitions
+(`mended`). Compare both before crediting a gain to better programming: the 0.5B model often copies type hints
+without importing their names, and in a pilot most of what training added was that one line. `verdict: mended` trains
+on the second verdict.
+
 `method.restart: true` trains a fresh copy of the starting model in every round, on the previous
 round's samples. That separates a teacher that got better at teaching from a student that was simply
 trained for longer.
 
 The baseline "same model, more samples at inference" needs no run of its own: it is `solved_by_any`
 of the starting model.
+
+## The sampling server
+
+[`serve/`](serve/) runs vLLM, on Linux or in WSL, with its own locked environment:
+
+```
+bash serve/start.sh      # Qwen2.5-Coder-0.5B-Instruct on 127.0.0.1:8077; other models as arguments
+```
+
+In WSL the first start needs `gcc` and `libc6-dev`. The server listens on this machine only and accepts new adapters
+while it runs, so do not expose its port. Runs refuse to start if it holds another model than the one they train.
+
+Measured with `0.5b-instruct` on an RTX 3060 (12 GB): about 4,800 tokens/s with 256 answers at a time, against 2,250 in
+the training process; 512 at a time was slower. The server takes about 5 GB and training 2 to 4 GB beside it.
 
 ## Models
 
@@ -84,11 +120,12 @@ beside the other programs. From these, expect roughly an hour per seed for `sft`
 - Generated code runs only in a container without network or privileges, with a small scratch area.
 - An answer passes only if its program reaches the end of its tests. Exiting early does not count.
 - A run needs a plan, and never overwrites an earlier result.
+- On Windows a run keeps the computer awake until it ends. Programs judged while it falls asleep would time out.
 - Models load without the kernels that Transformers would otherwise download, unpinned, from the Hub.
 
 ## What to watch for
 
-- Answers cut off by the length limit are never trained on, so training on the model's own samples also
+- Answers cut off by the length limit count as wrong in training (except in the shuffled placebo, and where `mend` can read them), so training on the model's own samples also
   favours short answers. When `cut_off` falls and the pass rate rises together, the gain may be brevity.
   Raise `max_new_tokens` until `cut_off` is near zero before trusting a comparison.
 - Qwen2.5-Coder may have seen MBPP and HumanEval in pretraining. Compare a model with its own starting
@@ -104,11 +141,12 @@ beside the other programs. From these, expect roughly an hour per seed for `sft`
 
 - **A dataset:** an entry in `datasets.yaml` with its commit and use, and a function in
   `training_lab/problems.py` that turns a row into a prompt, a reference and tests.
-  Run its reference solutions through the sandbox first: all 1,128 of the current ones pass, so a
-  failure is the answer's and not the judge's.
+  Run its reference solutions through the sandbox first, so that a failure is the answer's and not the
+  judge's. All 1,128 of MBPP and HumanEval pass. Of AceCode, whose tests a model wrote, 3 of the 696 used
+  for selection, development and testing fail.
 - **A method:** a setting in `Method` and its branch in `training_pairs` (`training_lab/loop.py`), with a
-  test and a template in `configs/`. A method with its own loss belongs beside `fine_tune` in
-  `training_lab/modeling.py`; TRL has trainers for GRPO, SDFT and SDPO.
+  test and a template in `configs/`. A method that takes a step per batch belongs in `lessons`
+  (`training_lab/online.py`), and one with its own loss beside `Learner` in `training_lab/modeling.py`.
 
 Checks: `uv run ruff format --check && uv run ruff check && uv run pytest`. The tests need no GPU, and
 the sandbox test is skipped without Docker.

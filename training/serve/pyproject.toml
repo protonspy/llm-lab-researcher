@@ -1,0 +1,12 @@
+[project]
+name = "llm-lab-serve"
+version = "0.1.0"
+description = "The vLLM server that training runs sample from. Linux only, so it has its own environment."
+requires-python = ">=3.12,<3.13"
+dependencies = ["vllm==0.35.0"]
+
+[tool.uv]
+package = false
+# The system Python lacks the headers that Triton compiles against.
+python-preference = "only-managed"
+environments = ["sys_platform == 'linux' and platform_machine == 'x86_64'"]

@@ -1,0 +1,8 @@
+# The weights stay as they are and the instruction added to every problem is searched for.
+# propose: informed (sees its failures), blind (does not) or list (from a file). Needs the server in serve/.
+model: 0.5b-instruct
+search: { propose: informed, rounds: 4, candidates: 3, samples: 4 }
+evaluation:
+  dev: [acecode-dev]
+  test: [acecode-test, humaneval]
+  temperatures: [0.2, 0.6, 1.0]

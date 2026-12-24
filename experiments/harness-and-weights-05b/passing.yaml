@@ -1,0 +1,17 @@
+# Imitate the right answers only, sampled from the model as it is now.
+model: 0.5b-instruct
+train_data: acecode-train
+harness: harness.txt
+method:
+  source: online
+  steps: 48
+  prompts: 16
+  samples: 8
+  learn: passing
+training: { learning_rate: 1e-4, lora_rank: 16 }
+evaluation:
+  dev: [acecode-dev]
+  test: [acecode-test, humaneval]
+  temperatures: [0.2, 0.6, 1.0]
+  samples: 4
+  picks: 8

@@ -7,14 +7,14 @@ hypotheses:
     says: Each round makes the system better at producing the next improvement, so gains compound.
     rivals: [H2, H3]
     predicts: An evolved improver, swapped in with everything else fixed, beats the original one by a margin that grows over generations.
-    for: ["2603.19461#C1", "2603.19461#C2", "2610.13025#C1", "2610.12176#C3"]
-    against: ["2612.06167#C1", "2612.06167#C4", "2603.19461#C3", "2609.26457#C1", "2612.35479#C4", "2612.04773#C1", "2612.04773#C3"]
+    for: ["2603.19461#C1", "2603.19461#C2", "2610.13025#C1", "2610.12176#C3", "2609.35738#C1"]
+    against: ["2612.06167#C1", "2612.06167#C4", "2603.19461#C3", "2609.26457#C1", "2612.35479#C4", "2612.04773#C1", "2612.04773#C3", "2612.14010#C1"]
     verdict: disputed
   - id: H2
     says: With the tasks, the check and the update rule fixed, the loop climbs to a ceiling. Later rounds help because the improved model writes better data, not because the procedure improves, and each helps less.
     rivals: [H1, H3]
     predicts: Gains per round shrink, also in log odds. At equal samples and steps, resampling all the time does as well as separate rounds, and training only on data from the first model does worse than both.
-    for: ["2606.07412#C2", "2609.07925#C1", "2612.14924#C1", "2610.22791#C2", "2412.02674#C1", "2506.10943#C2", "2610.32770#C3", "2612.14864#C2", "2312.06585#C1", "2401.01335#C2"]
+    for: ["2606.07412#C2", "2609.07925#C1", "2612.14924#C1", "2610.22791#C2", "2412.02674#C1", "2506.10943#C2", "2610.32770#C3", "2612.14864#C2", "2312.06585#C1", "2401.01335#C2", "2612.06756#C5"]
     against: ["2610.12176#C1"]
     challenged: 2026-12-23
     verdict: open
@@ -45,7 +45,8 @@ a better improver than the last, the evidence stops at one bounded step. No pape
 compounding under matched compute. Agents that only rewrite their own code show an effect close to zero in the best
 controlled tests; training the improver's weights on the results of its edits helped clearly on one of two benchmarks, for one step.
 
-Work on coding agents, including reinforcement learning, has [its own topic](../coding-agent-self-improvement/README.md).
+Work on coding agents, including reinforcement learning, has [its own topic](../coding-agent-self-improvement/README.md). So has
+the question of [improving the harness and the weights together](../harness-weight-loop/README.md).
 
 ## Hypotheses
 
@@ -53,6 +54,9 @@ Work on coding agents, including reinforcement learning, has [its own topic](../
 clearly on SWE-bench Verified (P = .086, [2610.13025#C1](../../papers/2610.13025.md)). Growth over generations has not been seen. The closest test gave a self-applying improver and a fixed one the same call limits, and after five
 generations they differ by +0.003 (90% CI -0.027 to +0.032, [2612.04773#C1](../../papers/2612.04773.md)). That test is coarse, though: its margin is wider than the
 whole gain over the starting improver, and its positive control failed ([2612.04773#C2](../../papers/2612.04773.md)). The details are [below](#does-the-improver-improve).
+Two later readings point the same way. A small model trained to write edits becomes a better writer in one step ([2609.35738#C1](../../papers/2609.35738.md)), while of 40 later
+improvers 18 beat the first one and 18 did worse ([2612.14010#C1](../../papers/2612.14010.md)). And the large lead of the best known evolved improver shrinks to 5.6 points once the
+starting agent's broken output format is repaired ([2612.16674#C1](../../papers/2612.16674.md)).
 
 **H2, the loop climbs to a ceiling: open, and reworded.** Shrinking gains are the most repeated result in this topic. Our first
 version also said that one long round with as many samples would do as well, and the attempt to refute it weakened that half,

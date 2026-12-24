@@ -18,7 +18,9 @@ from .problems import Problem, check_overlap, extract_code, load_problems, shape
 from .sandbox import IMAGE, check_ready, run_programs
 
 PACKAGES = ("torch", "transformers", "trl", "peft", "datasets", "bitsandbytes")
-RESULTS = ":(exclude)experiments/*/results/*"
+# What a run depends on. Results of earlier seeds change nothing about how the next one is run, and
+# neither do notes and dossiers.
+INPUTS = ("training", "experiments", ":(exclude)experiments/*/results/*")
 
 
 @dataclasses.dataclass(frozen=True)
@@ -177,8 +179,7 @@ def provenance(config: Config, gpu: str) -> dict[str, Any]:
     return {
         "started": datetime.now(UTC).isoformat(timespec="seconds"),
         "commit": git("rev-parse", "HEAD"),
-        # Results of earlier seeds do not count: they change nothing about how this one is run.
-        "uncommitted_changes": bool(git("status", "--porcelain", "-uall", "--", ".", RESULTS)),
+        "uncommitted_changes": bool(git("status", "--porcelain", "-uall", "--", *INPUTS)),
         "model": registry("models")["models"][config.model],
         "datasets": {n: {k: datasets[n][k] for k in ("id", "revision", "split")} for n in names},
         "packages": {package: version(package) for package in PACKAGES},
