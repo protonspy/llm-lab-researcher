@@ -82,12 +82,26 @@ def tested_function(row: Mapping[str, Any]) -> str | None:
     return calls.pop() if usable else None
 
 
+def solved_by_others(row: Mapping[str, Any]) -> float:
+    """Share of the answers recorded in AceCode, all by other models, that pass every test."""
+    return sum(answer["pass_rate"] == 1 for answer in row["inferences"]) / len(row["inferences"])
+
+
 ACECODE_PARTS = {"test": 400, "dev": 200, "select": 96}
 
 
-def split_acecode(rows: Iterable[Mapping[str, Any]], part: str) -> list[Mapping[str, Any]]:
-    """Divide AceCode by a hash of the id. A function held out for measuring is never trained on."""
-    named = {row["id"]: (tested_function(row), row) for row in rows}
+def split_acecode(
+    rows: Iterable[Mapping[str, Any]], part: str, others: tuple[float, float] | None = None
+) -> list[Mapping[str, Any]]:
+    """Divide AceCode by a hash of the id. A function held out for measuring is never trained on.
+
+    ``others`` keeps the problems of which other models solved a share in this range.
+    """
+    named = {
+        row["id"]: (tested_function(row), row)
+        for row in rows
+        if others is None or others[0] <= solved_by_others(row) <= others[1]
+    }
     usable = sorted(
         (item for item in named.values() if item[0]),
         key=lambda item: hashlib.sha256(item[1]["id"].encode()).hexdigest(),
@@ -124,7 +138,7 @@ def load_problems(name: str, limit: int | None = None) -> list[Problem]:
         revision=entry["revision"],
     )
     if "part" in entry:
-        rows = split_acecode(rows, entry["part"])
+        rows = split_acecode(rows, entry["part"], entry.get("others"))
     problems = [FORMATS[entry["format"]](row) for row in rows]
     return problems[:limit]
 

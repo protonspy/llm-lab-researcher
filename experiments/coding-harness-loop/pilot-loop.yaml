@@ -1,11 +1,11 @@
 # A pilot of minutes on the local GPU with the smallest model, read on development problems only.
 model: 0.5b-instruct
-train_data: acecode-train
+train_data: acecode-hard-train
 method: { source: online, learn: group, steps: 4, prompts: 16, samples: 8 }
 agent: { calls: 4, rounds: 2, edits: 1, editor: informed, swap: 4 }
 training: { learning_rate: 1e-4 }
 evaluation:
-  dev: [acecode-dev]
+  dev: [acecode-hard-dev]
   test: []
   temperatures: [1.0]
   samples: 4

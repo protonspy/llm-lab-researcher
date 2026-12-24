@@ -87,6 +87,17 @@ def test_acecode_parts_share_no_function(monkeypatch):
     assert len(parts["train"]) == 40 - 5 * 5
 
 
+def test_acecode_can_be_cut_to_problems_that_other_models_solve_sometimes():
+    def row(number, solved):
+        rates = [1.0] * solved + [0.5] * (10 - solved)
+        return acecode(number, f"f{number}", inferences=[{"pass_rate": r} for r in rates])
+
+    rows = [row(number, solved) for number, solved in enumerate((1, 3, 5, 6, 9))]
+    kept = problems.split_acecode(rows, "test", (0.3, 0.6))
+    assert {r["id"] for r in kept} == {"oss_1", "oss_2", "oss_3"}
+    assert len(problems.split_acecode(rows, "test")) == 5
+
+
 # The harness
 
 

@@ -19,7 +19,7 @@ WIDTH = 1 - 0.05 / QUESTIONS
 FRAGILE = 3.0  # points of spread between seeds, see README.md
 ABSENT = 5.0  # points; a gain counts as absent when the whole interval is below this
 SAME_BUDGET = 0.02  # largest difference between arms in attempts spent
-TEST = "acecode-test"
+TEST = "acecode-hard-test"
 ARMS = ("base", "weights", "harness", "harness-blind", "loop")
 
 Interval = tuple[float, float, float]
