@@ -1,8 +1,12 @@
-"""Count arXiv papers per direction and quarter, to see where research is moving.
+"""Count arXiv papers per direction, to see where research is moving.
 
-The words were chosen on 2026-12-24 before anything was counted. They are matched in abstracts, so a
-direction with a fashionable name is counted better than one without. Read the growth of a direction
-against that of `all language models`, not alone.
+The words were chosen on 2026-12-24 before anything was counted. arXiv itself refused the queries,
+so the same words are looked up in OpenAlex, in the titles and abstracts of works that it knows from
+arXiv. A direction with a fashionable name is counted better than one without. OpenAlex covers some
+periods better than others, so read shares of `all language models` and not the bare counts.
+
+The windows are the same weeks of three years, so that conference seasons do not matter, and one
+window half a year ago. 77 requests; the free budget without a key is about 100 a day.
 
 Usage: uv run python research/topics/frontier-trends/count.py
 """
@@ -10,105 +14,112 @@ Usage: uv run python research/topics/frontier-trends/count.py
 from __future__ import annotations
 
 import json
-import re
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-LLM = 'abs:"language model" OR abs:"language models" OR abs:LLM OR abs:LLMs'
-FIELDS = "cat:cs.CL OR cat:cs.LG OR cat:cs.AI OR cat:cs.CV OR cat:cs.RO OR cat:cs.MA OR cat:cs.SE"
-# direction: (hypothesis it speaks to, query)
+LLM = '("language model" OR "language models" OR LLM OR LLMs)'
+AGENT = "(agent OR agents OR agentic)"
+# direction: (hypothesis it speaks to, words)
 DIRECTIONS = {
-    "all AI papers": ("base", FIELDS),
+    "all computer science": ("base", ""),
     "all language models": ("base", LLM),
-    "language agents": ("H1", f"({LLM}) AND (abs:agent OR abs:agents OR abs:agentic)"),
-    "agents trained by RL": (
-        "H1",
-        f'({LLM}) AND (abs:agent OR abs:agents OR abs:agentic) AND abs:"reinforcement learning"',
-    ),
-    "RL for reasoning": ("H1", 'abs:GRPO OR abs:RLVR OR abs:"verifiable rewards"'),
+    "language agents": ("H1", f"{LLM} AND {AGENT}"),
+    "agents trained by RL": ("H1", f'{LLM} AND {AGENT} AND "reinforcement learning"'),
+    "RL for reasoning": ("H1", 'GRPO OR RLVR OR "verifiable rewards"'),
     "self-improvement": (
         "H2",
-        f'({LLM}) AND (abs:"self-improving" OR abs:"self-improvement" OR abs:"self-evolving" OR '
-        'abs:"self-evolution")',
+        f'{LLM} AND ("self-improving" OR "self-improvement" OR "self-evolving" OR '
+        '"self-evolution")',
     ),
-    "agent harness": ("H2", f"({LLM}) AND (abs:harness OR abs:harnesses)"),
+    "agent harness": ("H2", f"{LLM} AND (harness OR harnesses)"),
     "automated research": (
         "H2",
-        'abs:"AI scientist" OR abs:"AI scientists" OR abs:"automated research" OR '
-        'abs:"autonomous research" OR abs:"autoresearch" OR abs:"research agents"',
+        '"AI scientist" OR "AI scientists" OR "automated research" OR "autonomous research" OR '
+        '"autoresearch" OR "research agents"',
     ),
     "agent memory": (
         "H3",
-        f'({LLM}) AND (abs:"agent memory" OR abs:"long-term memory" OR abs:"memory system" OR '
-        'abs:"memory systems")',
+        f'{LLM} AND ("agent memory" OR "long-term memory" OR "memory system" OR "memory systems")',
     ),
-    "continual learning of language models": ("H3", f'({LLM}) AND abs:"continual learning"'),
-    "test-time training": ("H3", 'abs:"test-time training"'),
-    "world models": ("H4", 'abs:"world model" OR abs:"world models"'),
-    "vision-language-action": ("H4", 'abs:"vision-language-action" OR abs:VLA'),
-    "video generation": ("H4", 'abs:"video generation"'),
+    "continual learning of language models": ("H3", f'{LLM} AND "continual learning"'),
+    "test-time training": ("H3", '"test-time training"'),
+    "world models": ("H4", '"world model" OR "world models"'),
+    "vision-language-action": ("H4", '"vision-language-action" OR VLA'),
+    "video generation": ("H4", '"video generation"'),
     "test-time compute": (
         "H5",
-        f'({LLM}) AND (abs:"test-time scaling" OR abs:"inference-time scaling" OR '
-        'abs:"test-time compute" OR abs:"best-of-N")',
+        f'{LLM} AND ("test-time scaling" OR "inference-time scaling" OR "test-time compute" OR '
+        '"best-of-N")',
     ),
     "self- and on-policy distillation": (
         "other",
-        f'({LLM}) AND (abs:"self-distillation" OR abs:"on-policy distillation")',
+        f'{LLM} AND ("self-distillation" OR "on-policy distillation")',
     ),
     "diffusion language models": (
         "other",
-        'abs:"diffusion language model" OR abs:"diffusion language models" OR '
-        'abs:"diffusion LLM" OR abs:"diffusion LLMs"',
+        '"diffusion language model" OR "diffusion language models" OR "diffusion LLM" OR '
+        '"diffusion LLMs"',
     ),
     "interpretability": (
         "other",
-        f'({LLM}) AND (abs:"mechanistic interpretability" OR abs:"sparse autoencoder" OR '
-        'abs:"sparse autoencoders")',
+        f'{LLM} AND ("mechanistic interpretability" OR "sparse autoencoder" OR '
+        '"sparse autoencoders")',
     ),
-    "reward hacking": ("other", 'abs:"reward hacking"'),
+    "reward hacking": ("other", '"reward hacking"'),
 }
-QUARTERS = [(y, q) for y in (2024, 2025, 2026) for q in (1, 2, 3, 4)][3:]
-LAST_DAY = "20261220"  # the newest papers are still being announced
+WINDOWS = {
+    "2024 Oct-Dec": ("2024-10-01", "2024-12-20"),
+    "2025 Oct-Dec": ("2025-10-01", "2025-12-20"),
+    "2026 Apr-Jun": ("2026-04-01", "2026-06-20"),
+    "2026 Oct-Dec": ("2026-10-01", "2026-12-20"),
+}
+ARXIV, COMPUTER_SCIENCE = "S4306400194", "17"
 
 
-def window(year: int, quarter: int) -> str:
-    first = 3 * quarter - 2
-    end = f"{year}{first + 2:02d}{(31, 30, 30, 31)[quarter - 1]}"
-    return f"submittedDate:[{year}{first:02d}010000 TO {min(end, LAST_DAY)}2359]"
-
-
-def count(query: str) -> int:
-    asked = urllib.parse.urlencode({"search_query": query, "max_results": 0})
-    request = urllib.request.Request(
-        f"https://export.arxiv.org/api/query?{asked}", headers={"User-Agent": "paper-counts/1.0"}
+def count(words: str, first: str, last: str) -> int:
+    subject = (
+        f"title_and_abstract.search:{words}"
+        if words
+        else f"primary_topic.field.id:{COMPUTER_SCIENCE}"
     )
-    for attempt in range(5):
+    asked = urllib.parse.urlencode(
+        {
+            "filter": f"locations.source.id:{ARXIV},{subject},"
+            f"from_publication_date:{first},to_publication_date:{last}",
+            "per-page": 1,
+            "select": "id",
+        }
+    )
+    request = urllib.request.Request(
+        f"https://api.openalex.org/works?{asked}", headers={"User-Agent": "paper-counts/1.0"}
+    )
+    for attempt in range(4):
         try:
             with urllib.request.urlopen(request, timeout=60) as reply:  # noqa: S310
-                found = re.search(r"totalResults[^>]*>(\d+)<", reply.read().decode())
-                if found:
-                    return int(found[1])
-        except OSError:
-            pass
-        time.sleep(5 * (attempt + 1))
-    raise RuntimeError(f"no answer for {query[:80]}")
+                return json.load(reply)["meta"]["count"]
+        except (OSError, urllib.error.HTTPError):
+            time.sleep(2 * (attempt + 1))
+    raise RuntimeError(f"no answer for {words[:80]}")
 
 
 def main() -> None:
     out = Path(__file__).with_name("counts.json")
-    done = json.loads(out.read_text("utf-8")) if out.exists() else {}
-    for name, (_, query) in DIRECTIONS.items():
-        row = done.setdefault(name, {})
-        for year, quarter in QUARTERS:
-            key = f"{year}Q{quarter}"
-            if key not in row:
-                row[key] = count(f"({query}) AND {window(year, quarter)}")
-                out.write_text(json.dumps(done, indent=1) + "\n", encoding="utf-8", newline="\n")
-                time.sleep(3)  # what arXiv asks of automated clients
-        print(f"{name:<38}", *row.values(), flush=True)
+    jobs = [(name, window) for name in DIRECTIONS for window in WINDOWS]
+    with ThreadPoolExecutor(4) as pool:
+        found = list(pool.map(lambda j: count(DIRECTIONS[j[0]][1], *WINDOWS[j[1]]), jobs))
+    table: dict[str, dict[str, int]] = {name: {} for name in DIRECTIONS}
+    for (name, window), number in zip(jobs, found, strict=True):
+        table[name][window] = number
+    out.write_text(json.dumps(table, indent=1) + "\n", encoding="utf-8", newline="\n")
+    base, (_, before, _, now) = table["all language models"], WINDOWS
+    print(f"{'':<38}", *(f"{w:>13}" for w in WINDOWS), "  share x in a year")
+    for name, row in table.items():
+        growth = (row[now] / base[now]) / (row[before] / base[before])
+        print(f"{name:<38}", *(f"{n:>13}" for n in row.values()), f"{growth:>10.2f}")
 
 
 if __name__ == "__main__":
