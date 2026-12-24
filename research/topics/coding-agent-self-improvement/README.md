@@ -24,6 +24,8 @@ One controlled test shows that an agent can be trained to become a better improv
 advantage growing over generations. Two cautions apply to almost every number here: the tests are often wrong or
 exploitable, and most results come from a single training run.
 
+Whether improving the harness and the weights together beats improving one of them has [its own topic](../harness-weight-loop/README.md).
+
 ## Map
 
 **Reinforcement learning.** [SWE-RL](../../papers/2502.18449.md) rewarded similarity to the human patch and never ran the code. Later work gives the
