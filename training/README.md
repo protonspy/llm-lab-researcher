@@ -75,6 +75,12 @@ itself proposes as changes to five settings, and then `method.steps` training st
 only if it gains more than its standard error on problems that played no part in choosing it. `spent` in the result counts every
 attempt, those for testing edits included, so that arms can be given the same budget. Set `edits` or `steps` to 0 for one half alone.
 The final weights and the final harness are also scored apart, and `agent.swap` compares edits by the trained and the starting model.
+A run that is cut short leaves what it had in `partial.json` in its work folder, but cannot be resumed.
+
+With `learn: repair` and `agent.teacher` an agent learns from a larger model instead of from its reward. The teacher, one of `teachers` in
+[`models.yaml`](models.yaml), is asked over OpenRouter to repair every program that failed, and a repair that passes all tests is
+imitated. It needs a key in `OPENROUTER_API_KEY`, and **every run costs money**, smoke runs too. `teacher` in the result holds what was asked and paid.
+Requests refuse models whose author does not allow training on their answers.
 
 In `online` and `search` runs every answer is also judged after `mend` has put the usual imports in front and dropped all but its definitions
 (`mended`). Compare both before crediting a gain to better programming: the 0.5B model often copies type hints

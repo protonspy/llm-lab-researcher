@@ -316,6 +316,12 @@ def test_compare_reports_the_paired_change_and_its_spread():
     assert "\n- " not in text
 
 
+def test_compare_leaves_out_results_of_another_form():
+    agent = {"name": "b", "seed": 0, "cells": {}}
+    text = report.compare({"a": [result(0, 0.5, 0.6)], "b": [agent]})
+    assert "b: not in the tables" in text
+
+
 def test_compare_warns_about_weak_evidence():
     runs = [result(0, 0.5, 0.6), result(1, 0.5, 0.6, config={"x": 1}, uncommitted_changes=True)]
     text = report.compare({"a": runs})

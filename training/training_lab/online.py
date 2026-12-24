@@ -219,6 +219,13 @@ def lessons(
 # Runs
 
 
+def room(config: Config) -> int:
+    """Tokens that a problem needs beside itself: an answer, and what a harness adds to it."""
+    answer = config.evaluation.max_new_tokens
+    # An agent may be shown its failed program, with 80 words of advice and as many on repairing.
+    return 2 * answer + 512 if config.agent.calls else answer + 256
+
+
 def prepare(config: Config, smoke: bool) -> tuple[Any, ...]:
     from . import modeling
 
@@ -230,6 +237,8 @@ def prepare(config: Config, smoke: bool) -> tuple[Any, ...]:
     version = server.check(registry("models")["models"][config.model]["id"])
     dev = {name: load_problems(name, config.limit) for name in config.evaluation.dev}
     test = {name: load_problems(name, config.limit) for name in config.evaluation.test}
+    scored = [p.prompt for group in (*dev.values(), *test.values()) for p in group]
+    server.check_room(scored, room(config))
     return modeling, server, dev, test, {**provenance(config, gpu), "server": version}
 
 

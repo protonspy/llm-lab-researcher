@@ -4,12 +4,22 @@ import json
 import random
 import sys
 import types
+from collections import Counter
 
 import pytest
 
 from training_lab import agent, harness
 from training_lab.agent import Call, Harness
-from training_lab.config import Agent, Config, ConfigError, Evaluation, Method, load, shrink
+from training_lab.config import (
+    Agent,
+    Config,
+    ConfigError,
+    Evaluation,
+    Method,
+    load,
+    shrink,
+    validate,
+)
 from training_lab.problems import Answer, Problem
 
 PROBLEM = Problem("p", "Do it.", "right", ("", "ALL"), "SHOWN")
@@ -196,8 +206,15 @@ class Model:
         good = "Be careful." in prompt or (adapter and i % 4) or i % 4 == 1
         return answer("right" if good else "wrong")
 
+    def tokens(self, text):
+        return tuple(text.split())
+
+    def check_room(self, prompts, room):
+        self.rooms = [*getattr(self, "rooms", []), room]
+
     def load(self, name, folder):
-        pass
+        assert folder.is_dir()
+        self.loaded = [*getattr(self, "loaded", []), folder.name]
 
     def unload(self, name):
         pass
@@ -205,9 +222,13 @@ class Model:
 
 @pytest.fixture
 def run(monkeypatch, tmp_path, modeling):
-    learner = types.SimpleNamespace(
-        step=lambda lessons: {"used": len(lessons)}, save=lambda folder: None
-    )
+    modeling.taught = []
+
+    def step(lessons):
+        modeling.taught.append(lessons)
+        return {"used": len(lessons)}
+
+    learner = types.SimpleNamespace(step=step, save=lambda folder: folder.mkdir())
     modeling.Learner = lambda *a: learner
     modeling.loaded = lambda *a: contextlib.nullcontext()
     cuda = types.SimpleNamespace(max_memory_allocated=lambda: 0)
@@ -216,13 +237,13 @@ def run(monkeypatch, tmp_path, modeling):
     def sets(kind, count):
         return [Problem(f"{kind}{i}", f"{kind} {i}", "", ("", "ALL"), "S") for i in range(count)]
 
-    def start(reply='{"advice": "Be careful."}', steps=2, **settings):
+    def start(reply='{"advice": "Be careful."}', steps=2, learn="group", **settings):
         model = Model(reply)
         settings = {"calls": 1, "rounds": 2, "screen": 8, "confirm": 8, **settings}
         config = Config(
             "a",
             "0.5b",
-            method=Method(source="online", learn="group", steps=steps, prompts=4, samples=2),
+            method=Method(source="online", learn=learn, steps=steps, prompts=4, samples=2),
             agent=Agent(**settings),
             evaluation=Evaluation(samples=2),
         )
@@ -353,3 +374,130 @@ def test_smoke_keeps_both_halves_and_shortens_them():
         2,
     )
     assert (small.method.steps, small.agent.screen, small.agent.confirm) == (2, 8, 8)
+
+
+def test_the_model_and_its_editor_see_the_program_that_was_run(monkeypatch):
+    monkeypatch.setattr(agent, "mend", lambda code: f"MENDED {code}")
+    made = [Call("", answer("broken"), False, False)]
+    for mend in (True, False):
+        assert ("MENDED" in agent.request(PROBLEM, Harness(fresh=1, mend=mend), made)) is mend
+
+
+def test_an_editor_sees_the_test_at_the_end_of_a_long_problem():
+    long = Problem("p", "Start. " + "word " * 1000 + "assert f(1) == 2", "", ("", ""))
+    text = agent.ask(Harness(), 4, 0.5, [(long, "def f(): pass")], informed=True)
+    assert "Start." in text
+    assert "assert f(1) == 2" in text
+    assert len(text) < 4000
+
+
+def test_every_step_is_served_from_a_folder_of_its_own(run, tmp_path):
+    _, model = run()
+    assert [name.split("-")[-1] for name in model.loaded] == ["1", "2", "3", "4"]
+    assert [p.name for p in (tmp_path / "w").glob("adapter-*")] == [model.loaded[-1]]
+
+
+def test_a_repeated_run_does_not_reuse_folders_that_the_server_has_seen(run):
+    (_, one), (_, two) = run(), run()
+    assert not set(one.loaded) & set(two.loaded)
+
+
+def test_a_run_that_is_cut_short_leaves_what_it_found(run, monkeypatch, tmp_path):
+    def broken(self, *arguments):
+        raise ConfigError("the server is gone")
+
+    monkeypatch.setattr(agent.Loop, "cell", broken)
+    with pytest.raises(ConfigError, match="gone"):
+        run(edits=1)
+    left = json.loads((tmp_path / "w" / "partial.json").read_text(encoding="utf-8"))
+    assert (len(left["steps"]), len(left["edits"]), len(left["curve"])) == (4, 2, 2)
+    assert not (tmp_path / "r.json").exists()
+
+
+# Learning from repairs
+
+
+class Teacher:
+    """Gives the same reply to every failed program."""
+
+    reply = None
+
+    def __init__(self, name):
+        self.name, self.asked, self.spent = name, [], Counter()
+        Teacher.last = self
+
+    def repair(self, failures):
+        self.asked.append(failures)
+        return [self.reply] * len(failures)
+
+    def record(self):
+        return {"id": self.name, **self.spent}
+
+
+@pytest.fixture
+def taught(run, monkeypatch, modeling):
+    monkeypatch.setattr(agent, "Teacher", Teacher)
+
+    def start(reply):
+        monkeypatch.setattr(Teacher, "reply", reply)
+        result, _ = run(learn="repair", teacher="big")
+        return result, modeling.taught
+
+    return start
+
+
+def test_only_failed_programs_are_repaired_and_learned(taught, tmp_path):
+    result, steps = taught("Here:\n```python\ndef right(): pass\n```\nI changed the name.")
+    failures = [failure for asked in Teacher.last.asked for failure in asked]
+    assert all("def wrong" in code and prompt.startswith("train") for prompt, code in failures)
+    attempts = result["spent"]["training"]
+    solved = sum(step["solved"] * 8 for step in result["steps"])
+    assert len(failures) == attempts - solved == sum(map(len, steps))
+    for lesson in (lesson for step in steps for lesson in step):
+        assert " ".join(lesson.answer) == "```python def right(): pass ```"
+        assert lesson.weight == 1.0
+    assert result["teacher"]["passed"] == result["teacher"]["used"] == len(failures)
+    (path,) = (tmp_path / "w").glob("repairs-*.jsonl")
+    kept = path.read_text(encoding="utf-8").splitlines()
+    assert len(kept) == len(failures)
+
+
+@pytest.mark.parametrize("reply", [None, "", "```python\ndef wrong(): pass\n```", "I cannot."])
+def test_a_repair_that_fails_teaches_nothing(taught, reply):
+    result, steps = taught(reply)
+    assert not any(steps)
+    assert result["teacher"]["used"] == 0
+
+
+def test_a_repair_longer_than_the_model_may_write_teaches_nothing(taught):
+    result, steps = taught("def right(): " + "pass " * 600)
+    assert result["teacher"]["passed"] > 0
+    assert not any(steps)
+
+
+def test_repairs_do_not_change_the_budget_or_the_problems(run, taught):
+    plain, _ = run()
+    result, _ = taught(None)
+    assert result["spent"]["training"] == plain["spent"]["training"]
+    assert plain["teacher"] == {}
+
+
+@pytest.mark.parametrize(
+    ("learn", "teacher", "message"),
+    [
+        ("repair", "", "need each other"),
+        ("group", "deepseek-v4.1-flash-1214", "need each other"),
+        ("repair", "nobody", "unknown teacher"),
+        ("passing", "", "learn group or repair"),
+    ],
+)
+def test_a_teacher_and_its_method_go_together(learn, teacher, message):
+    config = Config(
+        "a",
+        "0.5b",
+        method=Method(source="online", learn=learn, steps=1),
+        agent=Agent(calls=4, rounds=1, teacher=teacher),
+        train_data="acecode-train",
+    )
+    with pytest.raises(ConfigError, match=message):
+        validate(config)

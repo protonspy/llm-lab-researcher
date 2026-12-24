@@ -15,6 +15,7 @@ import contextlib
 import dataclasses
 import json
 import random
+import shutil
 import time
 from collections import Counter
 from collections.abc import Callable
@@ -26,12 +27,14 @@ from typing import Any
 from .config import Config, ConfigError
 from .harness import mend, run_all, with_instruction
 from .loop import Places, write_rows
-from .online import EVERY_STEPS, Bench, band_problems, finish, prepare, weigh
+from .online import EVERY_STEPS, Bench, band_problems, finish, prepare, room, weigh
 from .problems import Answer, Problem, check_overlap, extract_code
 from .serving import Server
+from .teacher import Teacher
 
 SHOW = ("program", "notice")
 WORDS = 80  # the longest text an edit may add
+EXCERPT = 900  # characters of a problem or program that the editor is shown
 TRIES = 6  # times the editor is asked before a round goes on with fewer edits
 
 MEANING = {
@@ -67,6 +70,12 @@ Attempt = list[Call]
 Draw = Callable[[list[str]], list[Answer]]
 
 
+def ran(answer: Answer, harness: Harness) -> str:
+    """The program of an answer as the harness ran it."""
+    code = extract_code(answer.text)
+    return mend(code) if harness.mend else code
+
+
 def request(problem: Problem, harness: Harness, made: Attempt) -> str:
     """What the model is asked next, given its earlier calls in the same attempt."""
     text = with_instruction(problem, harness.advice)
@@ -74,7 +83,7 @@ def request(problem: Problem, harness: Harness, made: Attempt) -> str:
         return text
     text += "\n\nYour earlier program fails the test above."
     if harness.show == "program":
-        text += f"\n```python\n{extract_code(made[-1].answer.text)}\n```"
+        text += f"\n```python\n{ran(made[-1].answer, harness)}\n```"
     if harness.repair:
         text += f"\n\n{harness.repair}"
     return text + "\n\nWrite a corrected function."
@@ -97,9 +106,7 @@ def attempt(problems: list[Problem], harness: Harness, calls: int, draw: Draw) -
             break
         prompts = [request(problems[i], harness, made[i]) for i in open_]
         answers = draw(prompts)
-        codes = [extract_code(answer.text) for answer in answers]
-        if harness.mend:
-            codes = [mend(code) for code in codes]
+        codes = [ran(answer, harness) for answer in answers]
         pairs = [(problems[i], code) for i, code in zip(open_, codes, strict=True)]
         ended = run_all(
             {p.program(code) for p, code in pairs}
@@ -146,6 +153,13 @@ def settle(harness: Harness, calls: int) -> Harness:
     return dataclasses.replace(harness, repair="", show=SHOW[0])
 
 
+def excerpt(text: str) -> str:
+    """A long text without its middle. A problem ends with the test that its program failed."""
+    if len(text) <= EXCERPT:
+        return text
+    return f"{text[: EXCERPT // 2]}\n[...]\n{text[-EXCERPT // 2 :]}"
+
+
 def ask(
     harness: Harness, calls: int, rate: float, failures: list[tuple[Problem, str]], informed: bool
 ) -> str:
@@ -161,8 +175,8 @@ def ask(
     if informed:
         text += f"With them the agent solves {100 * rate:.0f}% of the problems. It failed these:\n"
         for problem, code in failures:
-            text += f"\nProblem: {problem.prompt[:900]}\n\nWrong program:\n```python\n"
-            text += f"{code[:900]}\n```\n"
+            text += f"\nProblem: {excerpt(problem.prompt)}\n\nWrong program:\n```python\n"
+            text += f"{excerpt(code)}\n```\n"
         text += "\nThink about what such mistakes have in common.\n"
     return text + (
         "\nChange the settings so that the agent solves more problems of every kind. Do not "
@@ -255,10 +269,13 @@ class Loop:
         self.start = settle(Harness(fresh=self.agent.calls), self.agent.calls)
         self.harness = self.start
         self.name = f"{config.name}-s{seed}"
+        # Tells the files of this run from those of one that was cut short.
+        self.stamp = f"{time.time_ns() // 10**6:x}"
         self.adapter: str | None = None
         self.spent: Counter[str] = Counter()
         self.steps: list[dict[str, Any]] = []
         self.edits: list[dict[str, Any]] = []
+        self.teacher = Teacher(self.agent.teacher) if self.agent.teacher else None
 
     def draw(self, adapter: str | None, heat: float) -> Draw:
         return lambda prompts: [a for (a,) in self.bench.draw(prompts, 1, heat, adapter)]
@@ -272,12 +289,12 @@ class Loop:
         return [self.trials.pop() for _ in range(count)]
 
     def evidence(
-        self, problems: list[Problem], attempts: list[Attempt]
+        self, harness: Harness, problems: list[Problem], attempts: list[Attempt]
     ) -> tuple[float, list[tuple[Problem, str]]]:
         """The score of a harness and the programs with which it failed."""
         marks = solved(attempts)
         failures = [
-            (problem, extract_code(made[-1].answer.text))
+            (problem, ran(made[-1].answer, harness))
             for problem, made, mark in zip(problems, attempts, marks, strict=True)
             if not mark
         ]
@@ -295,7 +312,7 @@ class Loop:
 
         screen = self.trial(agent.screen)
         now = run(self.harness, screen)
-        evidence = self.evidence(screen, now)
+        evidence = self.evidence(self.harness, screen, now)
         edits, tally = propose(
             self.bench.server, self.harness, agent.calls, self.adapter, evidence,
             agent.editor == "informed", agent.candidates, self.dice,
@@ -326,9 +343,10 @@ class Loop:
         method = self.config.method
         for _ in range(method.steps):
             batch = [self.practice.pop(0) for _ in range(method.prompts)]
+            repeated = [problem for problem in batch for _ in range(method.samples)]
             began = time.monotonic()
             attempts = attempt(
-                [problem for problem in batch for _ in range(method.samples)],
+                repeated,
                 self.harness,
                 self.agent.calls,
                 self.draw(self.adapter, method.temperature),
@@ -337,9 +355,17 @@ class Loop:
             sampled = time.monotonic()
             size = method.samples
             groups = [attempts[i : i + size] for i in range(0, len(attempts), size)]
-            report = learner.step(lessons(self.bench.server, groups))
-            learner.save(self.work / "adapter")
-            self.bench.server.load(self.name, self.work / "adapter")
+            if self.teacher:
+                report = learner.step(self.repaired(self.teacher, repeated, attempts))
+            else:
+                report = learner.step(lessons(self.bench.server, groups))
+            # A new folder every time: the server keeps what it computed for a prompt under the name
+            # and the folder of an adapter, and would go on using it with the new weights.
+            count = len(self.steps)
+            old, new = (self.work / f"adapter-{self.stamp}-{n}" for n in (count, count + 1))
+            learner.save(new)
+            self.bench.server.load(self.name, new)
+            shutil.rmtree(old, ignore_errors=True)
             self.adapter = self.name
             self.steps.append(
                 {
@@ -351,6 +377,49 @@ class Loop:
             )
             if (len(self.steps) - 1) % EVERY_STEPS == 0:
                 print(self.name, "step", len(self.steps), self.steps[-1], flush=True)
+
+    def repaired(
+        self, teacher: Teacher, problems: list[Problem], attempts: list[Attempt]
+    ) -> list[Any]:
+        """A target for every failed attempt whose program the teacher could repair.
+
+        The repair answers the prompt of the call that failed. It has to pass all tests in the same
+        harness, and to be short enough for the model to have written it.
+        """
+        from .modeling import Lesson
+
+        failed = [
+            (problem, made[-1], ran(made[-1].answer, self.harness))
+            for problem, made in zip(problems, attempts, strict=True)
+            if not made[-1].passed
+        ]
+        replies = teacher.repair([(problem.prompt, code) for problem, _, code in failed])
+        repairs = [extract_code(reply or "") for reply in replies]
+        programs = [
+            problem.program(mend(code) if self.harness.mend else code)
+            for (problem, _, _), code in zip(failed, repairs, strict=True)
+        ]
+        ended = run_all(set(programs))
+        result, kept = [], []
+        for (problem, call, code), reply, repair, program in zip(
+            failed, replies, repairs, programs, strict=True
+        ):
+            passed = bool(reply) and ended[program]
+            # Written as the model writes, up to where its own answers stop.
+            answer = self.bench.server.tokens(f"```python\n{repair}\n```\n") if passed else ()
+            used = 0 < len(answer) <= self.config.evaluation.max_new_tokens
+            if used:
+                result.append(Lesson(self.bench.server.encode(call.prompt), answer, 1.0))
+            kept.append(
+                {"step": len(self.steps) + 1, "id": problem.id, "failed": code, "reply": reply,
+                 "passed": passed, "used": used}
+            )  # fmt: skip
+        path = self.work / f"repairs-{self.stamp}.jsonl"
+        with path.open("a", encoding="utf-8", newline="\n") as file:
+            file.writelines(json.dumps(row, ensure_ascii=False) + "\n" for row in kept)
+        teacher.spent["passed"] += sum(row["passed"] for row in kept)
+        teacher.spent["used"] += len(result)
+        return result
 
     # Scoring, which is outside the budget
 
@@ -394,10 +463,9 @@ class Loop:
         harness: Harness,
         adapter: str | None,
         label: str,
-        calls: int | None = None,
+        calls: int,
     ) -> dict[str, Any]:
         """Score one pair of weights and harness, at the temperature that suits it on ``dev``."""
-        calls = calls or self.agent.calls
         curve = [self.score(dev, harness, calls, adapter, h, 2) for h in self.bench.heats()]
         heat = max(curve, key=lambda scores: scores["solved"])["temperature"]
         samples = self.config.evaluation.samples
@@ -424,7 +492,8 @@ class Loop:
         agent, heat = self.agent, self.config.method.temperature
         draw = self.draw(None, heat)
         screen, confirm = self.trial(agent.screen), self.trial(agent.confirm)
-        evidence = self.evidence(screen, attempt(screen, self.start, agent.calls, draw))
+        failing = attempt(screen, self.start, agent.calls, draw)
+        evidence = self.evidence(self.start, screen, failing)
         unedited = fmean(solved(attempt(confirm, self.start, agent.calls, draw)))
         result: dict[str, Any] = {"unedited": round(unedited, 4)}
         for label, adapter in {"starting": None, "trained": self.adapter}.items():
@@ -478,10 +547,35 @@ def execute_agent(
     needed = problems_needed(config)
     if len(train) < needed:
         raise ConfigError(f"{needed} training problems are needed and {len(train)} are there")
+    server.check_room([problem.prompt for problem in train], room(config))
     bench = Bench(server, config, where.work)
     loop = Loop(config, seed, bench, train, where.work)
     first = next(iter(dev.values()))
-    curve = []
+    curve: list[dict[str, Any]] = []
+    cells: dict[str, Any] = {}
+
+    def record() -> dict[str, Any]:
+        """All that is known so far, also left in the work folder in case the run is cut short."""
+        found = {
+            "name": config.name,
+            "seed": seed,
+            "smoke": smoke,
+            "config": dataclasses.asdict(config),
+            **origin,
+            "spent": dict(loop.spent),
+            "edits": loop.edits,
+            "steps": loop.steps,
+            "curve": curve,
+            "cells": cells,
+            "teacher": loop.teacher.record() if loop.teacher else {},
+        }
+        (where.work / "partial.json").write_text(json.dumps(found, indent=1), encoding="utf-8")
+        return found
+
+    def score(label: str, tests: Any, harness: Harness, adapter: str | None, calls: int) -> None:
+        cells[label] = loop.cell(first, tests, harness, adapter, label, calls)
+        record()
+
     training = agent.rounds * method.steps
     with modeling.loaded(config, None) if training else contextlib.nullcontext() as model:
         learner = modeling.Learner(config, model, seed) if training else None
@@ -493,36 +587,26 @@ def execute_agent(
                 first, loop.harness, agent.calls, loop.adapter, method.temperature, 1
             )
             curve.append({k: v for k, v in scores.items() if k != "passes"})
+            record()
         peak = modeling.torch.cuda.max_memory_allocated() / 2**30 if training else 0.0
     rounds_took = round((time.monotonic() - began) / 60, 1)
 
     trained, edited = loop.adapter is not None, loop.harness != loop.start
     main = dict(list(test.items())[:1])  # none in a pilot, which is read on ``dev`` alone
-    cells = {"final": loop.cell(first, test, loop.harness, loop.adapter, "final")}
+    score("final", test, loop.harness, loop.adapter, agent.calls)
     if trained and edited:
-        cells["weights"] = loop.cell(first, main, loop.start, loop.adapter, "weights")
-        cells["harness"] = loop.cell(first, main, loop.harness, None, "harness")
+        score("weights", main, loop.start, loop.adapter, agent.calls)
+        score("harness", main, loop.harness, None, agent.calls)
     if trained or not agent.rounds:
-        bare = Harness(mend=False)
-        cells["bare"] = loop.cell(first, main, bare, loop.adapter, "bare", calls=1)
+        score("bare", main, Harness(mend=False), loop.adapter, 1)
     if agent.more:
-        more = Harness(fresh=agent.more)
-        cells["more"] = loop.cell(first, main, more, loop.adapter, "more", calls=agent.more)
-    record = {
-        "name": config.name,
-        "seed": seed,
-        "smoke": smoke,
-        "config": dataclasses.asdict(config),
-        **origin,
-        "spent": dict(loop.spent),
-        "edits": loop.edits,
-        "steps": loop.steps,
-        "curve": curve,
-        "cells": cells,
+        score("more", main, Harness(fresh=agent.more), loop.adapter, agent.more)
+    result = {
+        **record(),
         "editors": loop.compare_editors() if agent.swap and trained else {},
         "peak_gigabytes": round(peak, 2),
         "minutes_of_rounds": rounds_took,
     }
     if trained:
         server.unload(loop.name)
-    return finish(record, began, where)
+    return finish(result, began, where)

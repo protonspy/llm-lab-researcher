@@ -16,3 +16,8 @@ models:
   14b-instruct:  { id: Qwen/Qwen2.5-Coder-14B-Instruct, revision: aedcc2d42b622764e023cf882b6652e646b95671, license: apache-2.0 }
   32b:           { id: Qwen/Qwen2.5-Coder-32B, revision: 2e12b5f7bc878d424d222e224ed40aee564ec45f, license: apache-2.0 }
   32b-instruct:  { id: Qwen/Qwen2.5-Coder-32B-Instruct, revision: 381fc969f78efac66bc87ff7ddeadb7e73c218a7, license: apache-2.0 }
+
+# Larger models behind an API, which repair programs for a model in training (`agent.teacher`). They cannot be pinned
+# to a commit: the id names a dated release, and the provider may still change how it serves it.
+teachers:
+  deepseek-v4.1-flash-1214: { id: deepseek/deepseek-v4.1-flash-1214, provider: deepseek, effort: low, max_tokens: 8192 }

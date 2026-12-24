@@ -10,5 +10,5 @@ uv sync --frozen --quiet
 # --generation-config vllm: otherwise the model's own top_k and repetition penalty are applied.
 exec "$UV_PROJECT_ENVIRONMENT/bin/vllm" serve "$model" --revision "$revision" --tokenizer-revision "$revision" \
   --served-model-name base --host 127.0.0.1 --port "${PORT:-8077}" --generation-config vllm \
-  --max-model-len 3072 --gpu-memory-utilization "${GPU_SHARE:-0.42}" --max-num-seqs 256 \
+  --max-model-len 5120 --gpu-memory-utilization "${GPU_SHARE:-0.42}" --max-num-seqs 256 \
   --enable-lora --max-lora-rank 16 --max-loras 2 --max-cpu-loras 8 --seed "${SEED:-0}"
