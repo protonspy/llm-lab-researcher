@@ -5574,6 +5574,52 @@
     "2604.06132"
    ]
   },
+  "2605.06702": {
+   "title": "CASCADE: Case-Based Continual Adaptation for Large Language Models During Deployment",
+   "authors": [
+    "Siyuan Guo",
+    "Yali Du",
+    "Hechang Chen",
+    "Yi Chang",
+    "Jun Wang"
+   ],
+   "published": "2026-05-05",
+   "updated": "2026-05-05",
+   "categories": [
+    "cs.AI",
+    "cs.CL",
+    "cs.LG"
+   ],
+   "abstract": "Large language models (LLMs) have become a central foundation of modern artificial intelligence, yet their lifecycle remains constrained by a rigid separation between training and deployment, after which learning effectively ceases. This limitation contrasts with natural intelligence, which continually adapts through interaction with its environment. In this paper, we formalise deployment-time learning (DTL) as the third stage in the LLM lifecycle that enables LLM agents to improve from experience during deployment without modifying model parameters. We present CASCADE (CASe-based Continual Adaptation during DEployment), a general and principled framework that equips LLM agents with an explicit, evolving episodic memory. CASCADE formulates experience reuse as a contextual bandit problem, enabling principled exploration-exploitation trade-offs and establishing no-regret guarantees over long-term interactions. This design allows agents to accumulate, select, and refine task-relevant cases, transforming past experience into actionable knowledge. Across 16 diverse tasks spanning medical diagnosis, legal analysis, code generation, web search, tool use, and embodied interaction, CASCADE improves macro-averaged success rate by 20.9% over zero-shot prompting while consistently outperforming gradient-based and memory-based baselines. By reframing deployment as an adaptive learning process, this work establishes a foundation for continually improving AI systems.",
+   "topics": [
+    "frontier-trends"
+   ],
+   "references": [
+    "1707.06347",
+    "1901.08612",
+    "2212.03533",
+    "2308.03281",
+    "2312.10997",
+    "2402.02803",
+    "2402.03300",
+    "2505.02069",
+    "2505.09388",
+    "2505.23034",
+    "2506.13131",
+    "2506.17670",
+    "2507.06229",
+    "2507.06261",
+    "2508.16153",
+    "2509.20798",
+    "2510.01051",
+    "2510.08558",
+    "2510.25628",
+    "2511.06449",
+    "2511.07919",
+    "2512.22716",
+    "2603.18743"
+   ]
+  },
   "2605.08741": {
    "title": "Training with Harnesses: On-Policy Harness Self-Distillation for Complex Reasoning",
    "authors": [
@@ -6839,6 +6885,58 @@
     "2603.20450",
     "2605.18890",
     "2606.15497"
+   ]
+  },
+  "2606.30406": {
+   "title": "MOPD: Multi-Teacher On-Policy Distillation for Capability Integration in LLM Post-Training",
+   "authors": [
+    "Wenhan Ma",
+    "Jianyu Wei",
+    "Liang Zhao",
+    "Hailin Zhang",
+    "Bangjun Xiao",
+    "Lei Li",
+    "Qibin Yang",
+    "Bofei Gao",
+    "Yudong Wang",
+    "Rang Li",
+    "Jinhao Dong",
+    "Zhifang Sui",
+    "Fuli Luo"
+   ],
+   "published": "2026-06-29",
+   "updated": "2026-06-29",
+   "categories": [
+    "cs.CL",
+    "cs.LG"
+   ],
+   "abstract": "Modern large language models (LLMs) rely on reinforcement learning during post-training to push specific capabilities, yet integrating multiple capabilities into one model remains hard. Existing methods, such as Off-Policy Finetune and Mix-RL, are either inefficient or lose performance. In this work, we propose Multi-teacher On-Policy Distillation (MOPD), a post-training paradigm for combining the capabilities of multiple domain RL teachers: we first run per-domain specialised RL to obtain a set of domain teachers, then distill these teachers into the student on its own rollouts. This eliminates exposure bias and provides a dense optimization signal. On Qwen3-30B-A3B, MOPD outperforms Mix-RL, Cascade RL, Off-Policy Finetune, and Param-Merge baselines, inheriting nearly all of each teacher's capability. MOPD also enables parallel, independent development of domain teachers, removing the cross-domain coupling typical of multi-domain post-training. MOPD has been deployed in the post-training of MiMo-V2-Flash, an industrial-scale frontier model, demonstrating its practical value for capability integration in frontier-scale LLMs.",
+   "topics": [
+    "frontier-trends"
+   ],
+   "references": [
+    "1503.02531",
+    "1511.06732",
+    "1606.07947",
+    "1707.06347",
+    "1905.07553",
+    "2112.09332",
+    "2203.02155",
+    "2203.05482",
+    "2306.01708",
+    "2306.13649",
+    "2310.06770",
+    "2311.03099",
+    "2402.03300",
+    "2405.14734",
+    "2410.16215",
+    "2502.17387",
+    "2502.18449",
+    "2503.09516",
+    "2503.24290",
+    "2504.07164",
+    "2508.10925",
+    "2603.11137"
    ]
   },
   "2606.31511": {
@@ -10788,6 +10886,52 @@
     "2605.15464",
     "2606.11709"
    ]
+  },
+  "2609.31900": {
+   "title": "Understanding the Synergy between SFT, RLVR, and OPD in LLM Post-Training",
+   "authors": [
+    "Emre Can Acikgoz",
+    "Yang Li",
+    "Zeyu Leo Liu",
+    "Srijan Bansal",
+    "Dilek Hakkani-Tür",
+    "Shafiq Joty",
+    "Semih Yavuz"
+   ],
+   "published": "2026-09-25",
+   "updated": "2026-09-25",
+   "categories": [
+    "cs.LG",
+    "cs.AI"
+   ],
+   "abstract": "Modern LLM post-training composes supervised fine-tuning (SFT), reinforcement learning with verifiable rewards (RLVR), and on-policy distillation (OPD) into multi-stage pipelines, yet these stages are typically designed and evaluated in isolation. We show that this composition is consequential: a stage that improves the current model can make the next stage less effective. Through controlled experiments with Qwen3 models on math and science reasoning, we first characterize OPD across nine student-teacher pairs spanning 2x to 53x parameter ratios and show that OPD effectiveness depends on student-teacher compatibility rather than teacher scale alone. The surrounding stages of OPD reshape this compatibility in three ways: (1) A brief SFT warm-up improves subsequent OPD, while an RLVR-strengthened student regresses under distillation from the same teacher. (2) Adapting the teacher with RLVR raises downstream OPD accuracy in proportion to the capability it adds. Following these two interventions, we find that combining teacher adaptation and student warm-up alone raise average OPD accuracy from 29.2\\% to 43.8\\% (50\\% relative improvement) after the same number of distillation steps, with additional preparatory training. (3) At comparable accuracy, OPD leaves a stronger initialization for downstream RLVR than SFT, with a gap that widens as RL compute scales. Our results suggest that each post-training stage should be chosen not only for the capability it adds, but for the learning interface it creates for the next stage.",
+   "topics": [
+    "frontier-trends"
+   ],
+   "references": []
+  },
+  "2609.33409": {
+   "title": "Dense Is Not Enough: Hierarchical Supervision Allocation for Long-Horizon On-Policy Distillation",
+   "authors": [
+    "Yuhao Sun",
+    "Binrui Wu",
+    "Zhuoer Xu",
+    "Ming Wen",
+    "Haoxiang Xu",
+    "Bin Chen",
+    "Yan Lin",
+    "Qianzijing Zhang"
+   ],
+   "published": "2026-09-27",
+   "updated": "2026-09-27",
+   "categories": [
+    "cs.CL"
+   ],
+   "abstract": "On-policy distillation (OPD) transfers the capabilities of a large language model to a smaller student by providing teacher supervision on the student's own rollouts. In long-horizon agentic tasks, however, uniform token-level matching can allocate supervision poorly: a large local discrepancy need not improve future behavior, while consequential guidance may be beyond the current student's reach or fail to persist without privileged input. We formulate long-horizon OPD as hierarchical supervision allocation and argue that productive guidance lies at the intersection of future utility and current learnability. Crucially, this intersection evolves as the student learns. Based on this principle, we propose LENS-OPD, a coarse-to-fine framework that organizes supervision through Locate, Validate, and Refine. Locate adapts trajectory exposure to the student's evolving competence and proposes a candidate decision for intervention. Validate tests whether teacher guidance at that decision improves the same student's subsequent behavior. Refine internalizes the beneficial guided behavior into the deployable policy and concentrates token-level supervision on decisive teacher-student conflicts within the validated turn. These stages are nested: each finer allocation is conditioned on the coarser decision, rather than being optimized as an independent importance score. Experiments across multiple long-horizon agent benchmarks and student-teacher configurations show that LENS-OPD consistently improves task performance over vanilla OPD and strong curriculum- and selection-based baselines. Our results suggest that effective long-horizon distillation requires teaching at the right depth, the right decision, and the right token.",
+   "topics": [
+    "frontier-trends"
+   ],
+   "references": []
   },
   "2609.34262": {
    "title": "Maintaining Benchmarks Against Increasingly Capable Agents: Detection and Remediation of Unearned Passes",
@@ -14745,6 +14889,69 @@
     "2610.14224"
    ]
   },
+  "2611.02839": {
+   "title": "CARE: Grounded Recursive Self-Improvement for Production Customer-Service Agents",
+   "authors": [
+    "Yanbei Jiang",
+    "Chao Lei",
+    "Rena Gao",
+    "Xiaochen Zhao",
+    "Yuchen Ge",
+    "Haohang Liu",
+    "Runze Nie",
+    "Qitian Chen",
+    "Qi An",
+    "Haolin Song",
+    "Yufei Sun",
+    "Yihao Ding",
+    "Jey Han Lau",
+    "Krista A. Ehinger",
+    "Xingjun Ma",
+    "Weijia Chen",
+    "Ruiyuan Wu",
+    "Zhen Luo",
+    "Ke Xing",
+    "Yongjun Yin"
+   ],
+   "published": "2026-11-02",
+   "updated": "2026-11-02",
+   "categories": [
+    "cs.AI"
+   ],
+   "abstract": "Recursive self-improvement (RSI) in production agents involves transforming accumulated experience into reliable model updates while adapting to evolving business policies. We present CARE (Customer-service Agent Retrospective and Evolve), a grounded RSI framework that operationalizes this process in customer service. Its goal is to replace a frontier proprietary incumbent with an in-house mid-sized model that continues learning after deployment. After a one-time cold start on governed production traces, the current model serves production traffic alongside the incumbent, and its own failures drive the next update. A 24/7 inspection process establishes failures through evidence-blinded, independently reviewed judgments. Attribution separates model errors from defects in Skills, tools, or the harness, routing component failures to repair. Model-attributable trajectories are truncated at the first erroneous decision and paired with verified repairs. On-policy self-distillation (OPSD) then updates the model using the same model as teacher, with the diagnosis and repair supplied as privileged information unavailable to the student. To support continued evolution as business requirements change, training mixes failures from different Skill/SOP versions, each judged against the policy in force when it occurred. Candidates run an executable simulation test compiled from the latest SOP and then frozen, followed by offline inspection of the resulting traces. Promotion requires a combined simulation-and-inspection score at least at parity with the deployed version, confirmation through an online comparison with the incumbent, and human approval.",
+   "topics": [
+    "frontier-trends"
+   ],
+   "references": [
+    "1011.0686",
+    "1707.01495",
+    "2203.14465",
+    "2303.11366",
+    "2305.16291",
+    "2305.18290",
+    "2306.13649",
+    "2401.01335",
+    "2401.10020",
+    "2402.01364",
+    "2402.03300",
+    "2406.12045",
+    "2410.06215",
+    "2502.14507",
+    "2505.22954",
+    "2506.07982",
+    "2507.17746",
+    "2507.21046",
+    "2508.03680",
+    "2601.18734",
+    "2602.04942",
+    "2604.13016",
+    "2606.26294",
+    "2607.07663",
+    "2607.13104",
+    "2608.18066",
+    "2609.02246"
+   ]
+  },
   "2611.03424": {
    "title": "IdeaTaste: Do LLMs Share the Research Taste of Human Researchers?",
    "authors": [
@@ -15812,6 +16019,55 @@
     "ai-assisted-research"
    ],
    "references": []
+  },
+  "2611.14912": {
+   "title": "Rethinking \"RL Generalizes, SFT Memorizes\": The Role of SFT Data",
+   "authors": [
+    "Yunlong Hou",
+    "Fengzhuo Zhang",
+    "Yuan Cheng",
+    "Jiachun Pan",
+    "Xingyao Li",
+    "Zhuoran Yang"
+   ],
+   "published": "2026-11-11",
+   "updated": "2026-11-17",
+   "categories": [
+    "cs.LG",
+    "cs.AI"
+   ],
+   "abstract": "Large language models trained with Reinforcement Learning (RL) with verifiable rewards exhibit strong reasoning ability and broad generalization, whereas models trained with Supervised Fine-Tuning (SFT) are often viewed as more prone to memorization and limited transfer. This paper rethinks this distinction through the lens of SFT training data on widely used Qwen2.5 and Qwen3 series models. First, we study the role of data source and show that it is critical: a carefully mixed SFT dataset substantially outperforms data generated solely by a larger model. Second, we study the role of data scale and show that matching the number of correct rollouts between SFT and RL greatly improves SFT generalization, while matching the total rollout budget enables SFT to generalize as well as RL. Combining these two factors further enables SFT to generalize even better than RL. Third, by using LLM annotations to characterize the solution methods in training rollouts, we show that larger datasets cover more tail methods and that these tail methods provide generalizable reasoning signals. Finally, we support these empirical findings theoretically by analyzing the training dynamics of shallow transformers under both RL and SFT.",
+   "topics": [
+    "frontier-trends"
+   ],
+   "references": [
+    "2210.07229",
+    "2306.02707",
+    "2309.05653",
+    "2309.17452",
+    "2310.05249",
+    "2311.11045",
+    "2402.14735",
+    "2410.02355",
+    "2501.12570",
+    "2502.03387",
+    "2502.07374",
+    "2502.17419",
+    "2504.11468",
+    "2505.03469",
+    "2506.19767",
+    "2507.10616",
+    "2509.21128",
+    "2509.26030",
+    "2510.01624",
+    "2510.18874",
+    "2510.25542",
+    "2512.20760",
+    "2601.08297",
+    "2602.10815",
+    "2602.14872",
+    "2603.13985"
+   ]
   },
   "2611.17052": {
    "title": "Auditing AI peer reviewers: a benchmark on real scientific papers",
@@ -17930,6 +18186,70 @@
     "2601.20802",
     "2610.24628",
     "2610.27467"
+   ]
+  },
+  "2611.35765": {
+   "title": "Agent Learning from Single-Feedback Deployment Experience",
+   "authors": [
+    "Rong-Xi Tan",
+    "Yizhuo Li",
+    "Wenjie Wang",
+    "Xiaoye Qu",
+    "Qiwei Chen",
+    "Tong Zhu",
+    "Yun Luo",
+    "Zhi Wang",
+    "Chao Qian",
+    "Yu Cheng",
+    "Yang Yang",
+    "Yafu Li"
+   ],
+   "published": "2026-11-26",
+   "updated": "2026-11-26",
+   "categories": [
+    "cs.CL",
+    "cs.AI",
+    "cs.LG"
+   ],
+   "abstract": "The success of LLM agents has attracted growing interest in deploying small-size, self-hosted models to serve as user assistants for everyday work. After deployment, users would like these assistants to improve as they work. In practice, however, tasks arrive sequentially, and users cannot be expected to repeatedly evaluate different attempts at the same task. A common approach is to adapt memories or skills in the agent harness while keeping model parameters fixed. Parameter-based learning provides another promising direction, yet how to effectively train models from such single-feedback deployment experience remains under-explored. In this paper, we study this problem and introduce DEAL, an executable testbed with related task streams in general workspace assistance and AI research. Using DEAL, we find that single-rollout reinforcement learning suffers from an exploration bottleneck, where one evaluated trajectory may leave better behaviors unexplored. Based on this observation, we propose Self-Rewarded Exploration (SRE), which expands additional trajectories from isolated task snapshots and uses the live feedback as an anchor to assign self-rewards. We further provide a theoretical analysis of when the benefit of rollout expansion can outweigh self-reward errors. Experiments on Gemma4-E4B-IT and Qwen3.5-9B demonstrate the effectiveness of SRE in improving deployment-time performance, generalizing to unseen tasks, and preserving general capabilities.",
+   "topics": [
+    "frontier-trends"
+   ],
+   "references": [
+    "1909.08053",
+    "2402.03300",
+    "2501.03262",
+    "2505.09388",
+    "2506.02153",
+    "2506.07900",
+    "2602.15763",
+    "2603.10165",
+    "2603.17187",
+    "2604.04202",
+    "2604.08377",
+    "2604.26904",
+    "2605.06702",
+    "2605.09998",
+    "2605.10912",
+    "2605.12484",
+    "2605.13301",
+    "2605.24220",
+    "2605.27276",
+    "2606.02461",
+    "2606.07462",
+    "2606.19348",
+    "2606.22883",
+    "2607.02770",
+    "2607.07508",
+    "2607.07847",
+    "2607.13104",
+    "2607.24653",
+    "2608.23566",
+    "2610.07792",
+    "2610.11959",
+    "2610.19789",
+    "2610.20399",
+    "2611.18627"
    ]
   },
   "2611.36377": {
@@ -21302,6 +21622,72 @@
     "2609.22248"
    ]
   },
+  "2612.21547": {
+   "title": "BubbleTune: Moving Agent Experience into Weights with Spare Serving Capacity",
+   "authors": [
+    "Jianshu She",
+    "Jiaxuan Chen",
+    "Anton Egorov",
+    "Lan Wei",
+    "Zonghang Li",
+    "Wenjiao Feng",
+    "Xiaolong Wu",
+    "Hong Huang",
+    "Xue Liu",
+    "Oana Balmau",
+    "Qirong Ho"
+   ],
+   "published": "2026-12-14",
+   "updated": "2026-12-14",
+   "categories": [
+    "cs.AI"
+   ],
+   "abstract": "LLM agents typically store learned experience as text, such as playbooks, skill libraries, or memories, and inject it into subsequent prompts for in-context learning. However, these methods increase prompt lengths by 17K-60K tokens after a few hundred tasks, raising p99 time to first token (TTFT) by up to 10x. Test-time training can internalize this knowledge, but existing approaches rely on manual offline pipelines and dedicated GPUs, limiting continuous learning and requiring resources beyond those serving the agent. We introduce in-serving distillation, which internalizes agent experience within the serving deployment. Our key observation is that agent workloads leave substantial GPU capacity idle (serving bubbles), which can be used to generate, verify, and train on agent trajectories using the same GPUs that serve the agent. We present BubbleTune, a serving system that schedules trajectory generation and reflection alongside serving traffic, retains verified trajectories, and fine-tunes a LoRA adapter using otherwise idle GPU capacity. The trained adapter is published directly to the serving slot without restarting the server. On Qwen3-32B with four H200 GPUs, BubbleTune trains on production-replayed agent traffic while meeting latency SLOs. Compared with co-located training, it reduces p99 latency by 2.5-7.1x; compared with sequential training, it reduces p99 TTFT by 48-88x and updates adapters 1.3-1.7x faster. Without additional prompt context, the learned adapter achieves 75.2% FiNER accuracy (vs. 72.6% for ACE) and 81.5% on Formula, matching ICL with a 52K-token prompt. On multi-step agent tasks, it improves AppWorld from 27.2% to 33.4% and WebArena-Shopping from 16.3% to 21.8%, recovering 78% and 81% of the gains of ACE and ReasoningBank, respectively.",
+   "topics": [
+    "frontier-trends"
+   ],
+   "references": [
+    "2209.15189",
+    "2302.00093",
+    "2303.11366",
+    "2305.16291",
+    "2305.18466",
+    "2307.03172",
+    "2307.13854",
+    "2308.10144",
+    "2309.00071",
+    "2309.06180",
+    "2312.07104",
+    "2402.01869",
+    "2402.14848",
+    "2402.18789",
+    "2405.20309",
+    "2409.07429",
+    "2409.19256",
+    "2411.07279",
+    "2502.12110",
+    "2502.13965",
+    "2504.07952",
+    "2504.16084",
+    "2504.19413",
+    "2505.09388",
+    "2505.20633",
+    "2505.24298",
+    "2507.06229",
+    "2509.25140",
+    "2510.04618",
+    "2602.15902",
+    "2603.18897",
+    "2605.12741",
+    "2606.04703",
+    "2606.06087",
+    "2606.30560",
+    "2607.21051",
+    "2607.28848",
+    "2608.15127",
+    "2609.34432"
+   ]
+  },
   "2612.21970": {
    "title": "ArtRL: Adaptively Rewriting Tasks Online for Agentic RL",
    "authors": [
@@ -21427,7 +21813,38 @@
    "topics": [
     "frontier-trends"
    ],
-   "references": []
+   "references": [
+    "2504.12516",
+    "2504.19314",
+    "2506.07900",
+    "2509.16941",
+    "2510.04374",
+    "2510.25726",
+    "2511.07685",
+    "2512.12730",
+    "2601.02780",
+    "2601.08536",
+    "2601.11868",
+    "2601.14242",
+    "2601.18137",
+    "2602.11685",
+    "2602.12670",
+    "2603.08655",
+    "2603.13594",
+    "2604.01212",
+    "2604.06132",
+    "2604.11304",
+    "2605.00674",
+    "2605.03596",
+    "2605.26329",
+    "2606.05405",
+    "2606.29955",
+    "2606.30406",
+    "2608.11683",
+    "2609.08183",
+    "2609.25192",
+    "2612.00514"
+   ]
   },
   "2612.23740": {
    "title": "Controlling False Discoveries via Auditing Scientific Agents",
