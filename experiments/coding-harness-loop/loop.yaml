@@ -1,0 +1,11 @@
+# Both in turns: the model of the moment edits the harness, then trains inside it.
+model: 1.5b-instruct
+train_data: acecode-train
+method: { source: online, learn: group, steps: 8, prompts: 16, samples: 8 }
+agent: { calls: 4, rounds: 4, edits: 1, editor: informed, swap: 8 }
+training: { learning_rate: 1e-4 }
+evaluation:
+  dev: [acecode-dev]
+  test: [acecode-test, mbpp-test, humaneval]
+  temperatures: [0.2, 0.6, 1.0]
+  samples: 4
