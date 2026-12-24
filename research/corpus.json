@@ -848,6 +848,46 @@
     "2406.09136"
    ]
   },
+  "2407.10930": {
+   "title": "Fine-Tuning and Prompt Optimization: Two Great Steps that Work Better Together",
+   "authors": [
+    "Dilara Soylu",
+    "Christopher Potts",
+    "Omar Khattab"
+   ],
+   "published": "2024-07-15",
+   "updated": "2024-10-07",
+   "categories": [
+    "cs.CL",
+    "cs.AI",
+    "cs.LG"
+   ],
+   "abstract": "Natural Language Processing (NLP) systems are increasingly taking the form of sophisticated modular pipelines, e.g., Retrieval Augmented Generation (RAG), where each module may involve a distinct Language Model (LM) and an associated prompt template. These compound systems often lack intermediate labels or gradient flow to optimize each module, making their end-to-end optimization challenging. Here we seek strategies to optimize both the module-level LM weights and the associated prompt templates of such systems to maximize a downstream task metric. We propose for the first time combining the weight and prompt optimization strategies to optimize a modular LM pipeline by alternating between the two to get the same LM to teach itself. In experiments with multi-hop QA, mathematical reasoning, and feature-based classification using mistral-7b, llama-2-7b, and llama-3-8b, these BetterTogether strategies optimizing the weights and prompts of a pipeline together outperform directly optimizing weights alone and prompts alone by up to 60% and 6%, respectively, on average across LMs and tasks. BetterTogether optimizer is released in DSPy at http://dspy.ai",
+   "topics": [
+    "harness-weight-loop"
+   ],
+   "references": [
+    "1809.09600",
+    "2002.08909",
+    "2005.11401",
+    "2010.12527",
+    "2101.00436",
+    "2106.09685",
+    "2110.14168",
+    "2112.01488",
+    "2207.10342",
+    "2210.03350",
+    "2212.14024",
+    "2304.11015",
+    "2305.05364",
+    "2307.09288",
+    "2308.12261",
+    "2310.03714",
+    "2310.06825",
+    "2401.12178",
+    "2406.11695"
+   ]
+  },
   "2409.13740": {
    "title": "Language agents achieve superhuman synthesis of scientific knowledge",
    "authors": [
@@ -2324,6 +2364,61 @@
     "2504.15257",
     "2506.05213",
     "2506.13131"
+   ]
+  },
+  "2505.24864": {
+   "title": "ProRL: Prolonged Reinforcement Learning Expands Reasoning Boundaries in Large Language Models",
+   "authors": [
+    "Mingjie Liu",
+    "Shizhe Diao",
+    "Ximing Lu",
+    "Jian Hu",
+    "Xin Dong",
+    "Yejin Choi",
+    "Jan Kautz",
+    "Yi Dong"
+   ],
+   "published": "2025-05-30",
+   "updated": "2025-05-30",
+   "categories": [
+    "cs.CL",
+    "cs.AI"
+   ],
+   "abstract": "Recent advances in reasoning-centric language models have highlighted reinforcement learning (RL) as a promising method for aligning models with verifiable rewards. However, it remains contentious whether RL truly expands a model's reasoning capabilities or merely amplifies high-reward outputs already latent in the base model's distribution, and whether continually scaling up RL compute reliably leads to improved reasoning performance. In this work, we challenge prevailing assumptions by demonstrating that prolonged RL (ProRL) training can uncover novel reasoning strategies that are inaccessible to base models, even under extensive sampling. We introduce ProRL, a novel training methodology that incorporates KL divergence control, reference policy resetting, and a diverse suite of tasks. Our empirical analysis reveals that RL-trained models consistently outperform base models across a wide range of pass@k evaluations, including scenarios where base models fail entirely regardless of the number of attempts. We further show that reasoning boundary improvements correlates strongly with task competence of base model and training duration, suggesting that RL can explore and populate new regions of solution space over time. These findings offer new insights into the conditions under which RL meaningfully expands reasoning boundaries in language models and establish a foundation for future work on long-horizon RL for reasoning. We release model weights to support further research: https://huggingface.co/nvidia/Nemotron-Research-Reasoning-Qwen-1.5B",
+   "topics": [
+    "harness-weight-loop"
+   ],
+   "references": [
+    "1312.5602",
+    "1606.06565",
+    "1707.06347",
+    "1904.09751",
+    "2005.09814",
+    "2103.03874",
+    "2105.09938",
+    "2203.07814",
+    "2203.14465",
+    "2305.01210",
+    "2309.06180",
+    "2311.07911",
+    "2402.00159",
+    "2402.03300",
+    "2403.09629",
+    "2408.03314",
+    "2409.12822",
+    "2409.19256",
+    "2410.04265",
+    "2412.16720",
+    "2501.12948",
+    "2501.15587",
+    "2501.17161",
+    "2502.01456",
+    "2503.01307",
+    "2503.18892",
+    "2504.07912",
+    "2504.13837",
+    "2504.16078",
+    "2505.24760"
    ]
   },
   "2506.00794": {
@@ -5795,6 +5890,67 @@
     "2609.15802"
    ]
   },
+  "2608.02276": {
+   "title": "Harness-R1: Learning to Edit Executable Runtime Harnesses from Agent Failure Trajectories",
+   "authors": [
+    "Shuai Shao",
+    "Kangning Zhang",
+    "Qingyao Li",
+    "Shijian Wang",
+    "Hao Wang",
+    "Wenxiang Jiao",
+    "Yuan Lu",
+    "Yi Guo",
+    "Weiwen Liu",
+    "Weinan Zhang"
+   ],
+   "published": "2026-08-03",
+   "updated": "2026-08-03",
+   "categories": [
+    "cs.AI"
+   ],
+   "abstract": "Agents built around large language models continually accumulate interaction trajectories during deployment, yet their behavior typically remains fixed. Beyond updating model weights, these trajectories can improve the agent harness that constructs context, mediates tools, validates actions, and recovers execution. We introduce Harness-R1, the first method, to our knowledge, that makes failure-conditioned, lifecycle-wide editing of an existing executable runtime a learned capability. It post-trains a dedicated harness engineer with online reinforcement learning so that its edits are optimized for the realized task success they produce, rather than proposed by a fixed editor. A separate 9B engineer converts batches of target-agent failures into validated executable patches; fresh same-batch reruns of the frozen target provide outcome rewards, so training updates only the engineer. Cold-start supervised fine-tuning initializes this editing policy, which is then trained online with group-relative policy optimization. Across WebShop, ALFWorld, and DBBench, Harness-R1 raises vanilla Qwen3.5-9B success from 44.3% to 53.6% (+9.3 percentage points). After direct target-agent fine-tuning, a target-specific engineer raises the average further from 59.2% to 64.2% (+5.0 points); because these gains hold both before and after fine-tuning the target, Harness-R1 points toward co-evolving the harness engineer and the target agent.",
+   "topics": [
+    "harness-weight-loop"
+   ],
+   "references": [
+    "2010.03768",
+    "2207.01206",
+    "2303.11366",
+    "2303.17651",
+    "2305.03495",
+    "2305.19118",
+    "2307.05782",
+    "2309.08532",
+    "2309.16797",
+    "2310.03714",
+    "2402.03300",
+    "2406.11695",
+    "2407.12821",
+    "2504.04785",
+    "2507.21046",
+    "2510.16079",
+    "2510.21618",
+    "2511.09148",
+    "2602.01664",
+    "2602.01966",
+    "2602.08234",
+    "2603.03329",
+    "2603.28052",
+    "2604.25850",
+    "2605.06130",
+    "2605.09998",
+    "2605.22166",
+    "2605.25430",
+    "2606.06324",
+    "2606.09498",
+    "2606.12882",
+    "2606.14249",
+    "2606.19348",
+    "2607.03935",
+    "2607.05458"
+   ]
+  },
   "2608.03392": {
    "title": "Self-Evolving Coding Agents",
    "authors": [
@@ -7902,6 +8058,75 @@
     "2606.11709"
    ]
   },
+  "2609.35738": {
+   "title": "Harness Learning Enables Generalizable Test-Time Adaptation",
+   "authors": [
+    "Alvin Zhang",
+    "Xuecheng Liu",
+    "Zixuan Wang",
+    "Fahim Tajwar",
+    "Daman Arora",
+    "Ruslan Salakhutdinov",
+    "Daniel Khashabi",
+    "Yuda Song",
+    "Andrea Zanette"
+   ],
+   "published": "2026-09-28",
+   "updated": "2026-09-28",
+   "categories": [
+    "cs.CL",
+    "cs.LG"
+   ],
+   "abstract": "A language-model agent is jointly defined by its model and its harness, the executable program that organizes model calls, tool use, and information flow. Because different tasks call for different ways of organizing these operations, the harness needs to be adapted using feedback from the task at hand. We introduce harness learning, which trains a proposer model to revise a solver's harness using execution feedback. We formulate this process as meta-learning over executable programs, with harness revisions playing the role of weight updates in gradient-based adaptation. We train the proposer with reinforcement learning, using the task performance of revised harnesses as the reward. At test time, the proposer uses feedback from successive executions on a new task to refine the harness, without performing any parameter-space update. Experiments on reasoning and multi-hop question answering show that harness learning improves revision quality and that the ability to adapt at test time transfers to unseen tasks. Policies trained on individual revisions can continue improving harnesses over multiple rounds, while the benefits of training on revision sequences vary across settings. These findings suggest a path towards continually learning agents that turn accumulated experience into generalizable improvements.",
+   "topics": [
+    "harness-weight-loop"
+   ],
+   "references": [
+    "1106.0245",
+    "1606.04474",
+    "1611.02779",
+    "1703.03400",
+    "1809.09600",
+    "2004.05439",
+    "2011.01060",
+    "2108.00573",
+    "2203.14465",
+    "2303.11366",
+    "2303.17651",
+    "2305.16291",
+    "2310.02304",
+    "2401.10020",
+    "2402.03300",
+    "2402.12275",
+    "2405.15793",
+    "2410.10762",
+    "2505.22954",
+    "2505.24760",
+    "2506.10943",
+    "2506.11930",
+    "2508.08053",
+    "2602.23413",
+    "2603.03329",
+    "2603.03680",
+    "2603.28052",
+    "2604.21003",
+    "2605.10899",
+    "2605.27276",
+    "2605.30621",
+    "2606.24893",
+    "2607.08124",
+    "2607.12227",
+    "2607.14004",
+    "2608.01918",
+    "2608.02276",
+    "2608.05446",
+    "2608.09096",
+    "2608.25593",
+    "2609.00196",
+    "2609.06986",
+    "2609.11677"
+   ]
+  },
   "2609.39306": {
    "title": "ReSAIL: Mitigating Collapse in Iterative Agent Self-Distillation",
    "authors": [
@@ -8437,6 +8662,36 @@
     "2608.03573"
    ]
   },
+  "2610.05533": {
+   "title": "Written Instructions Versus Searched Prompts: Comparisons Around a Longevity-Tuned Language Model",
+   "authors": [
+    "Bowen Xu",
+    "Boyu Chen",
+    "Jiaying Li"
+   ],
+   "published": "2026-10-04",
+   "updated": "2026-12-13",
+   "categories": [
+    "cs.LG",
+    "cs.AI",
+    "cs.CL"
+   ],
+   "abstract": "In three registered comparisons, a short task instruction met a five-point non-inferiority rule against the realised prompt-search harnesses under the primary scorer. Results changed with the output rule, and cheap baselines reduced several measured search gains. On Financial PhraseBank (FPB), one instruction was non-inferior to each of four searched harnesses for base Qwen3-1.7B and SmolLM3-3B, at 16% to 23% of their input tokens; a three-example recipe was not shown non-inferior. With Qwen3-14B, an instruction selected on selection rows, among ones written by models of three vendors, was non-inferior to both of two clean-start harnesses on two LongevityBench letter tasks pooled (+3.1 and +0.5 points) and on 1,200 MedMCQA questions with which our scan found no earlier contact by this project (+0.8 and +1.8 points). On MedMCQA the harnesses beat a constant letter by +36.2 and +35.2 points but thinking off by only +2.2 and +1.2. A strict scorer that reads only literal answer formats reverses the letter-task result and, on MedMCQA, favours one harness by more than five points. On 600 sampled answers per panel, two model readers whose vendors also wrote instructions agreed with the primary scorer's extracted option on 591 of the 599 answers with a consensus (98.7%; letter tasks, post hoc) and on 589 of 600 (98.2%; MedMCQA, registered). Descriptively, a search-chosen constant answer lies within +-5 points of the 14B letter-task harnesses pooled, and six searches started from the FPB instruction found no gain above zero over it. A rerun of the FPB tables passed for SmolLM3-3B and failed numerically for base Qwen3-1.7B; a registered retest of its three search contrasts on rows evaluated before kept their classes under five serving conditions on one card. All results condition on the realised harnesses, one optimiser and one proposer, and five points is a judgment, not a measured tolerance.",
+   "topics": [
+    "harness-weight-loop"
+   ],
+   "references": [
+    "2310.03714",
+    "2407.01502",
+    "2507.19457",
+    "2602.16805",
+    "2605.07686",
+    "2607.12227",
+    "2608.04355",
+    "2608.19626",
+    "2610.09239"
+   ]
+  },
   "2610.06824": {
    "title": "TasteVal: Measuring the Experimental Research Taste of AI Systems Against Human Experts",
    "authors": [
@@ -8461,6 +8716,38 @@
     "2603.14473",
     "2603.15164",
     "2609.15802"
+   ]
+  },
+  "2610.07405": {
+   "title": "What pass@k Cannot Measure: Evaluating Diversity and Capability Retention after Post-Training",
+   "authors": [
+    "Subham Rath",
+    "Raj Dandekar",
+    "Rajat Dandekar",
+    "Sreedath Panat"
+   ],
+   "published": "2026-10-05",
+   "updated": "2026-12-22",
+   "categories": [
+    "cs.LG"
+   ],
+   "abstract": "Pass@k measures correctness but cannot identify how probability mass is distributed among mathematical reasoning mechanisms. We examine this limitation by post-training Qwen2.5-1.5B-Instruct with Group Relative Policy Optimization (GRPO) and rejection-sampling fine-tuning (RFT). On GSM8K, token entropy, answer entropy and unique-answer counts move in opposite directions under GRPO and RFT across three seeds. GRPO's correct-solution lexical diversity is 11-15% lower than RFT's, including after matching completion count and length, while pass@8 and pass@32 show no consistent winner. On MATH-500 Levels 4-5, the methods differ at pass@1 and pass@2, but no difference is detected from pass@4 onward; GRPO exhibits a smaller estimated loss relative to the starting checkpoint. These historical estimates are qualified by a correctness audit. We further analyze attempted mechanisms in 6,400 existing responses to the same 100 hard-MATH problems, including unsuccessful attempts, using one training seed. Lexical separation persists, but systematic reasoning-entropy separation is not established. We introduce Reasoning-Diverse pass@k (RD-pass@k), the probability of observing at least two successful mechanisms, and Reasoning-Entropy-Adjusted pass@k (RE-pass@k), the expected effective number of successful modes within sampled subsets. At k=16, RE distinguishes 21 of 245 eligible equal-correctness comparisons, versus 14 for approach coverage. Seventeen comparisons have identical successful scalar scores across all reported budgets despite different named mechanisms. These finite-bank results motivate three complementary levels of evaluation: correctness, reasoning diversity and outcome-conditioned reasoning-mode distributions. Aggregate reasoning-aware differences remain descriptive, and practical superiority over coverage is not established.",
+   "topics": [
+    "harness-weight-loop"
+   ],
+   "references": [
+    "1510.03055",
+    "2107.03374",
+    "2110.14168",
+    "2305.20050",
+    "2402.03300",
+    "2502.07154",
+    "2504.13837",
+    "2510.08325",
+    "2602.04620",
+    "2603.24472",
+    "2606.26091",
+    "2606.29985"
    ]
   },
   "2610.08514": {
@@ -9700,6 +9987,91 @@
     "2608.18167"
    ]
   },
+  "2610.34894": {
+   "title": "What Outcome RL Buys: Finishing, Reliability, Rarely Reach",
+   "authors": [
+    "Shan Yang"
+   ],
+   "published": "2026-10-26",
+   "updated": "2026-10-26",
+   "categories": [
+    "cs.CL"
+   ],
+   "abstract": "Outcome RL raises pass@1 but not pass@k at large k (Yue et al., 2025). But every pass@1 is scored under a token budget. Every recipe also trains under one. On physics and math problems at fixed token budgets, we compare the pass@1 of 20 released RL models (1.5B to 32B) with that of the thinking models they started from. We ask whether each pass@1 gain is changed behaviour or new knowledge. We divide each change in pass@1 into three parts. Finishing measures answering before the budget runs out. Reliability measures being right once finished. Reach measures problems RL solves that its base answered wrongly in all eight tries, minus problems the base solves that RL answered wrongly in all eight. We find four things. (1) Where the base often hits the token budget before answering, most of the change, gain or loss, is finishing (82% at 4k and 8k). Given more tokens, the base closes most of the finishing gap itself. (2) Where the base has enough tokens, the gain is reliability: the RL model is graded right more often, even on problems both finish. (3) By our definition, RL rarely solves what its base cannot. Reach adds at most 2.1 percentage points on any of our four physics and math sets. We checked 144 physics problems that only the RL model solved. Of these, 3.5% hold up when resampled or read. In a random sample, nine of ten new RL steps a human confirmed also appear in the base's samples. (4) In a small-scale RL run on an 8B model, the gain on new problems is finishing, with reliability flat. Supplying each problem's physical setup was not shown to improve on plain RL.",
+   "topics": [
+    "harness-weight-loop"
+   ],
+   "references": [
+    "2203.14465",
+    "2302.05206",
+    "2312.02179",
+    "2312.08935",
+    "2402.03300",
+    "2402.05808",
+    "2402.14008",
+    "2409.19256",
+    "2410.01679",
+    "2412.01951",
+    "2501.12948",
+    "2501.19393",
+    "2502.00334",
+    "2502.12054",
+    "2503.01307",
+    "2503.04548",
+    "2503.04697",
+    "2503.12937",
+    "2503.14476",
+    "2503.16219",
+    "2503.20783",
+    "2503.24290",
+    "2504.01296",
+    "2504.05185",
+    "2504.11456",
+    "2504.13837",
+    "2504.14945",
+    "2504.16891",
+    "2504.20571",
+    "2505.09388",
+    "2505.15134",
+    "2505.15201",
+    "2505.22312",
+    "2505.22756",
+    "2505.24298",
+    "2505.24864",
+    "2506.01939",
+    "2506.02126",
+    "2506.09026",
+    "2506.10947",
+    "2506.17667",
+    "2506.18110",
+    "2507.02834",
+    "2507.07451",
+    "2507.13266",
+    "2507.14843",
+    "2507.18071",
+    "2508.10751",
+    "2509.15965",
+    "2509.21128",
+    "2509.21882",
+    "2509.25666",
+    "2510.02230",
+    "2510.09388",
+    "2510.14901",
+    "2510.19807",
+    "2511.21631",
+    "2512.16649",
+    "2601.05073",
+    "2602.03143",
+    "2604.00698",
+    "2604.12627",
+    "2605.03862",
+    "2605.14040",
+    "2605.17291",
+    "2607.19313",
+    "2607.20543",
+    "2609.22547"
+   ]
+  },
   "2610.35193": {
    "title": "Trustworthy Recursive Self-Improvement in the Era of Large Models: Foundation, Risks, Evaluation and Open Challenges",
    "authors": [
@@ -9859,6 +10231,61 @@
     "2605.24218",
     "2606.26437",
     "2607.20891"
+   ]
+  },
+  "2610.37255": {
+   "title": "Your Policy Is Secretly a Harness: The Decision Geometry of Agent Interfaces",
+   "authors": [
+    "Jian Mu",
+    "Ruibo Shen",
+    "Yao Shu"
+   ],
+   "published": "2026-10-27",
+   "updated": "2026-10-28",
+   "categories": [
+    "cs.LG",
+    "cs.CL"
+   ],
+   "abstract": "Language model agents are post-trained and deployed through a harness, the prompts, tools, and control logic that present a task to the model and execute its outputs. Harnesses are often revised and judged by how an already trained model performs under them, which assumes that what the model learned under one harness carries over to the next. We ask what a policy learns from its harness and what survives when the harness changes. Under KL-regularized control, we show that the log odds of an optimal policy recover how strongly its harness favors each action over the others, so a trained policy carries the preferences of its harness. Deployed return then equals the ceiling of the harness, the best return it offers, minus the mismatch of the policy, the return lost to its own suboptimal decisions. Training changes only the mismatch, while changing the harness moves both terms. Comparing harnesses with a fixed model therefore mixes what each harness offers with how well that model uses it. In MiniWoB++, post-training makes a model's preferences specific to its training harness. Reversing the order of the observation fields leaves every optimal decision unchanged yet lowers a trained model's success from 85.0% to 19.2%. Conversely, every new harness that a fixed-model comparison rejects but that raises the ceiling outperforms the original agent after further training under it, and ceiling and mismatch measured beforehand predict these gains. For coding-agent harnesses on Terminal-Bench Lite, ceiling minus mismatch estimated with a stronger model as a stand-in for the optimum reproduces the accuracy ranking, while either term alone does not. Code is available at https://github.com/2020-qqtcg/HRP.",
+   "topics": [
+    "harness-weight-loop"
+   ],
+   "references": [
+    "1702.08165",
+    "1704.06440",
+    "1801.01290",
+    "1802.08802",
+    "1805.00909",
+    "1901.11275",
+    "2006.13900",
+    "2106.03498",
+    "2106.09685",
+    "2203.07475",
+    "2209.15189",
+    "2210.12160",
+    "2305.18290",
+    "2309.16797",
+    "2310.11324",
+    "2404.12358",
+    "2405.15793",
+    "2406.01793",
+    "2408.08435",
+    "2410.10762",
+    "2502.11705",
+    "2503.01067",
+    "2504.14603",
+    "2504.15228",
+    "2505.14996",
+    "2505.22954",
+    "2507.21046",
+    "2508.07407",
+    "2511.04307",
+    "2605.27276",
+    "2607.22688",
+    "2609.00196",
+    "2609.09134",
+    "2609.13739",
+    "2609.24974"
    ]
   },
   "2610.40488": {
@@ -10614,6 +11041,47 @@
     "2609.19754",
     "2609.24972",
     "2610.33624"
+   ]
+  },
+  "2611.11342": {
+   "title": "Agent Self-Improvement with Frozen Weights: The Added Value and Limits of Failure Traces",
+   "authors": [
+    "Arkid Mitra",
+    "Snehil Saluja"
+   ],
+   "published": "2026-11-08",
+   "updated": "2026-11-11",
+   "categories": [
+    "cs.LG",
+    "cs.AI",
+    "cs.CL"
+   ],
+   "abstract": "We evaluate whether an AI agent's harness, the notes around its model, can learn from the agent's failure traces beyond a matched search that never sees them. It can, but less than it looks. We tested an open 9-billion-parameter model with fixed weights; a larger teacher model wrote its notes. On generated customer-service decisions, where both note writers were told the target rules, notes based on the agent's mistakes improved accuracy by 4.0 percentage points over notes from the same process with the mistakes withheld. That process alone, trying and keeping better-scoring notes, reached about 60% of the total improvement. In full customer-service conversations the same notes showed no demonstrated improvement. Separately, a strict screen of single lessons admitted two customer-service lessons, still awaiting tests on new data, and one tool-use lesson, written without seeing the agent's mistakes, which showed no demonstrated gain on new tool-use tasks. A neutral note with no procedure scored higher than the learned lessons (exploratory). A blind audit judged 146 of 240 tool-use test items defective.",
+   "topics": [
+    "harness-weight-loop"
+   ],
+   "references": [
+    "2506.07982",
+    "2507.19457",
+    "2510.04618",
+    "2605.22166",
+    "2605.23904",
+    "2607.12227",
+    "2608.24876",
+    "2609.19969",
+    "2609.23570",
+    "2609.24663",
+    "2610.08902",
+    "2610.14224",
+    "2610.22192",
+    "2610.22984",
+    "2610.35434",
+    "2611.02797",
+    "2611.03219",
+    "2611.03868",
+    "2611.07554",
+    "2611.07624",
+    "2611.08318"
    ]
   },
   "2611.11499": {
@@ -11768,6 +12236,66 @@
     "2611.05139"
    ]
   },
+  "2611.35651": {
+   "title": "Failed Rollouts Still Teach: Teacher-Free Supervision for Code Repair",
+   "authors": [
+    "Chenyu Zhou",
+    "Qiliang Jiang",
+    "Shuning Wu",
+    "Xu Zhou"
+   ],
+   "published": "2026-11-26",
+   "updated": "2026-11-26",
+   "categories": [
+    "cs.LG"
+   ],
+   "abstract": "Reinforcement learning for code repair pays one verifier call per proposal, yet a failed call reveals only that the program is wrong, not what it should have been. On HumanEval+ repair, over three quarters of GRPO updates have uniform rewards and no reward gradient. We introduce repair witnesses, which supervise each failed proposal with the nearest program in a bank of verified implementations under canonical token edit distance. Bootstrapping the bank from the model's own passing proposals needs no teacher or reference. One retrieval rule yields three operating points: offline (no online calls), online, and success-projected witnesses. Under equal online budgets, online witnesses learn faster and finish above GRPO in all 19 settings (five benchmarks, ten models, 1.7B to 32B), repairing 73% to 82% of held-out HumanEval+ bugs at low temperature, 37 to 58 points above GRPO. With a self-bootstrapped bank, construction included, Qwen3-14B reaches 94% on a hard repair task in 230 calls and matches GRPO's 1,600-call accuracy of 68% with 6.5 times less training GPU time. From a cold start on MBPP+ and LiveCodeBench, witnesses repair 52% and 47% of held-out bugs on functions that begin with a self-generated program, versus GRPO's 1% and 4% (78% against 7% on MBPP+ at 1,200 calls). On every HumanEval+ model, online witnesses write correct programs outside the bank more often than GRPO succeeds at all and beat GRPO even when it mixes a reference into every group. The nearest witness teaches faster than farther ones in every comparison, and the trained policies transfer to unseen functions.",
+   "topics": [
+    "harness-weight-loop"
+   ],
+   "references": [
+    "1011.0686",
+    "1603.03165",
+    "1707.01495",
+    "1707.06347",
+    "1806.05635",
+    "1810.01398",
+    "2107.03374",
+    "2108.07732",
+    "2203.14465",
+    "2207.01780",
+    "2303.11366",
+    "2303.17651",
+    "2304.00385",
+    "2304.05128",
+    "2304.06767",
+    "2305.01210",
+    "2305.18290",
+    "2307.04349",
+    "2308.07124",
+    "2308.08998",
+    "2309.00608",
+    "2310.06770",
+    "2312.06585",
+    "2312.15698",
+    "2402.03300",
+    "2403.07974",
+    "2409.12917",
+    "2410.02089",
+    "2502.18449",
+    "2503.14476",
+    "2503.20783",
+    "2504.14945",
+    "2505.09388",
+    "2506.07527",
+    "2506.17211",
+    "2508.11408",
+    "2509.04419",
+    "2601.20802",
+    "2610.24628",
+    "2610.27467"
+   ]
+  },
   "2611.37125": {
    "title": "EvidenceAgentBench: rubric-scored evaluation of LLM agents on clinical evidence synthesis",
    "authors": [
@@ -11801,6 +12329,78 @@
     "2606.17041",
     "2609.05505",
     "2610.07003"
+   ]
+  },
+  "2611.37158": {
+   "title": "Beyond Sharpening: Proper Scoring Policy Optimization for Online LLM Reasoning",
+   "authors": [
+    "Zhengyuan Fan"
+   ],
+   "published": "2026-11-27",
+   "updated": "2026-11-27",
+   "categories": [
+    "cs.AI"
+   ],
+   "abstract": "Online reinforcement learning methods such as GRPO have become the main way to improve the reasoning of large language models, yet it is still debated whether their gains come mainly from sharpening, that is, from making the model's existing answer distribution more concentrated. The answer decides how these methods can be improved. We argue that GRPO does sharpen the output distribution, and that the sharpening comes from its training objective, pass@1 (the probability that a single sample is correct), itself. To show this, we study sharpening in reverse, through the single-sample error rate, which we decompose exactly into four layers: errors removed by lowering the sampling temperature, errors removed by majority voting, errors where the correct answer is sampled but is not the most frequent answer, and errors where the correct answer is never sampled. Measurements show that GRPO reduces errors almost only in the first two layers, while the third layer grows and the fourth is unchanged: GRPO sharpens the most frequent answer even when it is wrong, and lowers the chance of sampling correct answers that are in the minority. To counter this effect, we view the distribution of sampled answers as a probabilistic prediction of the correct answer. From this viewpoint the objective splits exactly as $\\pass{1}=\\tfrac12\\brier+\\tfrac12\\sum_a q(a)^2$. ....",
+   "topics": [
+    "harness-weight-loop"
+   ],
+   "references": [
+    "2402.03300",
+    "2501.12948",
+    "2503.20783",
+    "2504.07912",
+    "2504.13837",
+    "2504.16084",
+    "2505.22617",
+    "2507.14843",
+    "2507.16806",
+    "2509.06941",
+    "2510.13651",
+    "2601.18734",
+    "2602.02710"
+   ]
+  },
+  "2611.38446": {
+   "title": "Ratio-Free Policy Optimization: A Bias-Variance View of On-Policy Fine-Tuning",
+   "authors": [
+    "Xiaohu Xie",
+    "Shahin Boluki",
+    "Ketan Ramaneti",
+    "Apoorva Kumar",
+    "Benjamin Z. Yao"
+   ],
+   "published": "2026-11-28",
+   "updated": "2026-11-28",
+   "categories": [
+    "cs.LG"
+   ],
+   "abstract": "Practical LLM reinforcement learning is never strictly on-policy: each batch of rollouts is reused for many optimizer steps, and rollouts come from a separate inference engine. We show that GRPO degrades under both drifts, and collapses on coding, and explain why. We formalize on-policy fine-tuning (OPFT), updating a model on its own rollouts, as a loop of which GRPO and iterative rejection-sampling SFT are realizations, and propose Ratio-Free Policy Optimization (RFPO), which optimizes the surrogate $J_{\\text{RF}}(π_θ) = E_{π_{\\text{old}}}[A \\log π_θ]$, a reward-weighted maximum-likelihood objective with no importance ratio. Three mechanisms make this surrogate stable: z-score advantages, negative samples, and a per-token trust region; the analysis also explains the collapse of iterative rejection-sampling SFT. A bias-variance analysis, checked by measuring both gradient estimators against a fresh on-policy gradient, shows that the importance-weighted estimator's error grows with drift while the ratio-free one pays a small surrogate bias, so RFPO has the lower MSE once drift is large. On Qwen3-4B trained on POLARIS (math) and DeepCoder (coding), as optimizer steps per batch grow from 1 to 8 to 32, GRPO degrades from 0.879 to 0.861 to 0.824 on MATH-500 and collapses on LiveCodeBench-v6 (0.67 to 0.38 to 0.24), while RFPO stays at 0.873-0.875 and 0.67, matching strict on-policy GRPO. Under rollout-engine drift (8 steps per batch), GRPO collapses (MATH-500 0.861 to 0.718, coding 0.38 to 0.04) while RFPO is nearly unaffected (0.866 / 0.67). Needing no reference model, KL term or importance ratio, RFPO is also 1.4x faster per step than KL-free GRPO at the same mini-batch size on math.",
+   "topics": [
+    "harness-weight-loop"
+   ],
+   "references": [
+    "1707.06347",
+    "1910.00177",
+    "2103.03874",
+    "2203.02155",
+    "2203.14465",
+    "2305.18290",
+    "2308.01825",
+    "2308.08998",
+    "2309.06180",
+    "2312.06585",
+    "2402.03300",
+    "2402.14740",
+    "2503.14476",
+    "2504.21233",
+    "2505.09388",
+    "2507.18071",
+    "2509.04259",
+    "2512.23075",
+    "2601.22718",
+    "2602.02710",
+    "2611.15404"
    ]
   },
   "2611.40408": {
@@ -13614,6 +14214,69 @@
     "2612.13801"
    ]
   },
+  "2612.28037": {
+   "title": "How Much Can Small Language Models Learn on the Job? Measuring the Learning Potential of Notes, Retrieval and LoRA for Tool Use",
+   "authors": [
+    "Sirisilp Kongsilp"
+   ],
+   "published": "2026-12-17",
+   "updated": "2026-12-17",
+   "categories": [
+    "cs.LG",
+    "cs.AI",
+    "cs.CL"
+   ],
+   "abstract": "Small on-device language models meet unfamiliar tools and often cannot send data away for retraining, so they would have to learn on the job. Such learning has mostly been studied in large models, one method at a time. We build an evaluation protocol and measure the learning potential of six small models (0.8B-1.7B nominal parameters): the most each gains when feedback is perfect. Each practises 1,200 multi-turn tool-use tasks built on the Berkeley Function Calling Leaderboard's (BFCL) tools but not its questions, learning by self-written notes, retrieved examples or fine-tuning (LoRA), while a perfect judge shows the answer or says only whether it succeeded. We test on unseen tasks and BFCL with paired tests, and release tasks, code and results. First, learning depends on whether a model can already solve a multi-turn task: three that could not learned almost nothing from notes or examples, but fine-tuning taught them; of the rest, LFM2.5-1.2B learned most reliably and Qwen3.5-0.8B the most. Second, only fine-tuning taught much, and its gains, up to 56 points on unseen practice-like tasks, shrank sharply on the benchmark. Fine-tuning on expert answers also taught every model to call tools when none fits and cost a reasoning model other skills. Third, models that cannot yet succeed must be shown the answer; those that can gained no less on BFCL's multi-turn questions from their own successes, which also spared the reasoning model. Learning on the job is real but mostly local, and should be judged per category on held-out tasks.",
+   "topics": [
+    "harness-weight-loop"
+   ],
+   "references": [
+    "1612.00796",
+    "1806.05635",
+    "1811.11682",
+    "1908.10084",
+    "2002.10957",
+    "2005.11401",
+    "2005.14165",
+    "2101.06804",
+    "2201.11903",
+    "2203.14465",
+    "2302.04761",
+    "2303.11366",
+    "2304.08244",
+    "2305.15334",
+    "2305.16938",
+    "2306.07863",
+    "2307.16789",
+    "2308.08493",
+    "2308.08747",
+    "2308.10144",
+    "2309.06180",
+    "2312.05934",
+    "2312.06585",
+    "2403.01432",
+    "2404.16789",
+    "2405.09673",
+    "2405.17935",
+    "2406.08747",
+    "2406.12045",
+    "2407.21783",
+    "2409.00608",
+    "2409.00920",
+    "2409.03215",
+    "2409.07429",
+    "2411.03350",
+    "2503.19786",
+    "2504.07952",
+    "2504.13958",
+    "2505.09388",
+    "2505.11942",
+    "2510.01398",
+    "2510.04618",
+    "2511.20857",
+    "2511.23404"
+   ]
+  },
   "2612.28759": {
    "title": "What Do Additional Agents Buy? A Controlled Comparison of Single- & Multi-Agent Systems",
    "authors": [
@@ -13678,6 +14341,52 @@
     "2608.23041",
     "2609.01870",
     "2609.04217"
+   ]
+  },
+  "2612.30014": {
+   "title": "DuetHarness: Bidirectional Policy-Harness Co-Optimization for LLM Agents",
+   "authors": [
+    "Wenxin Xu",
+    "Chen Jason Zhang",
+    "Xiao-Yong Wei",
+    "Yuanfeng Song"
+   ],
+   "published": "2026-12-18",
+   "updated": "2026-12-18",
+   "categories": [
+    "cs.AI"
+   ],
+   "abstract": "The capability of a large language model (LLM) agent depends jointly on its policy and its harness, the executable runtime that mediates interaction with the environment. Existing work either optimizes one side or updates both, but learning still remains essentially one-sided. Co-optimization is difficult because the policy and harness control separate strategies, yet each update changes the problem faced by the other. In this paper, we cast their interaction as a common-payoff game in which each side is improved against the other's current configuration. The idealized fixed point of this coupling is a mutual best response, a Nash equilibrium of this game. We therefore introduce DuetHarness, which implements this coupling by alternating learned updates analogous to approximate best-response steps. With the policy frozen, the editor learns to revise the harness from rollout feedback; with the harness fixed, the policy adapts to it by training against both the current and historical harnesses. Across three agent benchmarks with Qwen3.5-9B, DuetHarness consistently outperforms the corresponding vanilla agent and strong baselines. Ablations show that these gains rely on the alternating co-optimization rather than simply optimizing both sides. Our code is available at https://github.com/wxxv/DuetHarness.",
+   "topics": [
+    "harness-weight-loop"
+   ],
+   "references": [
+    "2010.03768",
+    "2207.01206",
+    "2303.11366",
+    "2303.17651",
+    "2308.03688",
+    "2402.03300",
+    "2402.19446",
+    "2403.02502",
+    "2405.15793",
+    "2411.02337",
+    "2503.09516",
+    "2504.20073",
+    "2603.03329",
+    "2603.28052",
+    "2604.08224",
+    "2604.25850",
+    "2605.13821",
+    "2605.27922",
+    "2606.01779",
+    "2606.02373",
+    "2606.14249",
+    "2606.19348",
+    "2607.03935",
+    "2607.22688",
+    "2608.02276",
+    "2610.35316"
    ]
   },
   "2612.32678": {
