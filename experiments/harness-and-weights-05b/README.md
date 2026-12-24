@@ -27,9 +27,9 @@ problems had been seen, except those of two-step smoke runs on eight of them.
 - *one answer*: share of answers that pass every test, at the temperature that suited that model best on `acecode-dev`;
 - *chosen*: eight answers are drawn and the first that passes the one test shown in the prompt is handed in;
 - *words*: an instruction is added to the prompt. **The harness is the words and the choice together.**
-- *solved*: problems solved at least once in eight answers;
+- *solved*: problems solved at least once in eight answers, at the temperature that reached most problems on `dev` after *code*;
 - *code*: the same answers are judged again after `mend` has gone over them. It puts the usual imports in front and keeps only what
-  the answer defines. It sees no test and changes no function, so it is the part of a harness that is written in code.
+  the answer defines. It sees no test and changes no complete function, so it is the part of a harness that is written in code.
 
 **Intervals.** Differences are paired by problem and by seed. Problems and seeds are resampled 10,000 times. Eight questions
 are asked, so the intervals are 99.4% wide (5% divided by eight). *Above zero* and *below zero* refer to the whole
@@ -66,6 +66,14 @@ difference, and a verdict that rests on a difference with a spread above 3 point
    breaks none of the 857 reference solutions that pass without it.
 3. H3 and H5 predict that something is absent. On made-up data the first version of their rules called it support whenever
    nothing was detected. Now a gain of 5 points or more has to be excluded as well.
+4. An independent review of the code on 2026-12-24, before any training that the rules apply to, found four faults, and
+   all were mended first. `grpo` is twice as long as the other arms and met the training problems in another order. The
+   placebo marked every answer as wrong that hit the length limit, and so taught brevity. `grpo-mended` did the same to answers
+   that `mend` had rescued. And *solved* was measured at a temperature chosen for *chosen*; it has its own now. To see how
+   often the second and third happen, the reviewer counted cut-off answers in one file of answers to `test` problems, and
+   looked at no pass rate.
+5. The searches were started twice. In the first attempt the computer went to sleep for two hours while the first search was being
+   scored, so it was stopped and nothing of it was kept. Runs now keep the computer awake.
 
 **Placebo.** If `shuffled` is above `base`, or `grpo` is not above `shuffled`, no gain of `grpo` is credited to the verdicts.
 
@@ -107,7 +115,9 @@ again in every round, so that one lucky measurement does not decide.
 | `search-loop` | the trained model writes for itself |
 
 **Order.** (1) Pilots. (2) The first three searches. Of the nine instructions they end with, the one with the best score on `dev`
-becomes `harness.txt`, the words that every model is scored with. (3) The weights. (4) `search-swap` and `search-loop`.
+becomes `harness.txt`, the words that every model is scored with. *Best* is the highest pass rate of one answer as written, at the
+best of the three temperatures, among the final instructions that are not empty. If all nine are empty, it is the tried
+instruction with the best mean on `select`. (3) The weights. (4) `search-swap` and `search-loop`.
 
 **Pilots.** 32 steps at 1e-4 and 3e-4 for `grpo`, `passing` and `self-distill`, one seed, scored on `dev` only. The better rate
 is used; `shuffled` and `grpo-mended` take that of `grpo`, and `self-harness` that of `passing`. All six are reported.

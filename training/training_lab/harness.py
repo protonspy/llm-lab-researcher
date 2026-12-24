@@ -35,7 +35,7 @@ def mend(code: str) -> str:
 
     A small model often copies type hints from the question without importing their names, and adds
     tests of its own that are wrong. Either makes a correct function fail. This is the part of a
-    harness that is written in code: it looks at no test and changes no function.
+    harness that is written in code: it looks at no test and changes no complete function.
     """
     lines = code.split("\n")
     for end in range(len(lines), 0, -1):
@@ -119,6 +119,7 @@ def summarise(
         "solved_by_any": fmean(any(v.passed for v in group) for group in verdicts),
         "shown_rate": fmean(fmean(v.shown for v in group) for group in verdicts),
         "mended_rate": fmean(fmean(v.mended for v in group) for group in verdicts),
+        "mended_solved": fmean(any(v.mended for v in group) for group in verdicts),
         "distinct": fmean(
             len({shape(extract_code(answer.text)) for answer in group}) / len(group)
             for group in answers

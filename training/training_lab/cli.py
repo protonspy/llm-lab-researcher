@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import argparse
+import contextlib
 import dataclasses
 import json
 import sys
+from collections.abc import Iterator
 from pathlib import Path
 
 from .config import REPOSITORY, ConfigError, load, registry, shrink
@@ -44,6 +46,25 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
 
+@contextlib.contextmanager
+def awake() -> Iterator[None]:
+    """Keep Windows from suspending the computer for as long as a run lasts.
+
+    A run looks idle to it, and programs that are being judged when it falls asleep run out of time.
+    """
+    if sys.platform != "win32":
+        yield
+        return
+    import ctypes
+
+    continuous, system_required = 0x80000000, 0x00000001
+    ctypes.windll.kernel32.SetThreadExecutionState(continuous | system_required)
+    try:
+        yield
+    finally:
+        ctypes.windll.kernel32.SetThreadExecutionState(continuous)
+
+
 def run(arguments: argparse.Namespace) -> int:
     if arguments.command == "models":
         models = registry("models")
@@ -68,12 +89,13 @@ def run(arguments: argparse.Namespace) -> int:
     if arguments.smoke:
         config = shrink(config)
     where = places(arguments.config, config.name, arguments.seed, arguments.smoke)
-    if config.search.propose:
-        record = execute_search(config, arguments.seed, where, arguments.smoke, folder)
-    elif config.method.source == "online":
-        record = execute_online(config, arguments.seed, where, arguments.smoke, folder)
-    else:
-        record = execute(config, arguments.seed, where, arguments.smoke)
+    with awake():
+        if config.search.propose:
+            record = execute_search(config, arguments.seed, where, arguments.smoke, folder)
+        elif config.method.source == "online":
+            record = execute_online(config, arguments.seed, where, arguments.smoke, folder)
+        else:
+            record = execute(config, arguments.seed, where, arguments.smoke)
     print(f"{record['minutes']} minutes, written to {where.result}")
     return 0
 

@@ -42,12 +42,12 @@ class Results:
             run = self.runs[f"{name}-s{seed}"]
             run = run["stages"][stage] if stage else run
             scores = run["test"][WORDS if words else TEST]
-            one, eight = scores["single"], scores["several"]
+            one, eight, wide = scores["single"], scores["several"], scores["wide"]
             rows.append(
                 {
                     "one": lambda one=one: np.array(one[passes]) / one["samples"],
                     "chosen": lambda eight=eight: np.array(eight[chosen], float),
-                    "solved": lambda eight=eight: np.array(eight[passes]) > 0,
+                    "solved": lambda wide=wide: np.array(wide[passes]) > 0,
                 }[measure]()
             )
         return np.stack(rows).astype(float)
@@ -67,6 +67,15 @@ def show(label: str, found: tuple[float, float, float], scores: np.ndarray) -> N
     spread = 100 * scores.mean(axis=1).std(ddof=1)
     warning = "  fragile" if spread > FRAGILE else ""
     print(f"  {label:<58} {mean:+5.1f}  [{low:+.1f}, {high:+.1f}]  seeds {spread:.1f}{warning}")
+
+
+def heats(r: Results) -> None:
+    """The temperatures that every arm chose on the development set, one triple per seed."""
+    print("\nTemperatures for one answer, eight to choose from, eight to reach most problems")
+    for name in sorted({stem.rsplit("-s", 1)[0] for stem in r.runs if "pilot" not in stem}):
+        cells = (r.runs[f"{name}-s{seed}"]["test"][TEST] for seed in SEEDS)
+        print(f"  {name:<18}", *("/".join(str(c[k]["temperature"]) for k in ("single", "several",
+              "wide")) for c in cells))  # fmt: skip
 
 
 def decide(r: Results) -> dict[str, str]:
@@ -107,6 +116,7 @@ def decide(r: Results) -> dict[str, str]:
         ]  # fmt: skip
         print(f"  {name + ' ' + stage:<18}" + " ".join(f"{cell:6.1f}" for cell in cells))
 
+    heats(r)
     print("\nPlacebo")
     placebo = difference("shuffled - base", r.get("shuffled", "one"), base)
     real = difference("grpo - shuffled", grpo, r.get("shuffled", "one"))

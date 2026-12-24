@@ -14,6 +14,11 @@ case ${1:?pilots, searches, weights or after} in
   pilots) for arm in grpo passing self-distill; do for rate in 1e-4 3e-4; do one pilot-$arm-$rate 0; done; done ;;
   searches) for seed in 0 1 2; do for arm in informed blind list; do one search-$arm $seed; done; done ;;
   weights) for seed in 0 1 2; do for arm in base grpo grpo-mended passing shuffled self-harness self-distill; do one $arm $seed; done; done ;;
-  after) for seed in 0 1 2; do for arm in swap loop; do one search-$arm $seed; done; done ;;
+  after)
+    for seed in 0 1 2; do
+      # The adapter of step 48 is there even when its run failed later, and a repeated run replaces it.
+      [ -f "$here/results/grpo-s$seed.json" ] || { echo "FAILED after, grpo seed $seed has no result"; continue; }
+      for arm in swap loop; do one search-$arm $seed; done
+    done ;;
 esac
 echo "$(date +%H:%M) done: $1"

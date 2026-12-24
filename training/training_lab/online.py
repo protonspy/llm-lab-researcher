@@ -86,14 +86,16 @@ class Bench:
     ) -> dict[str, Any]:
         """Choose the temperature on the first development set, then score the test sets once.
 
-        One answer and the best of several want different temperatures, so each gets its own. The
-        first test set is scored with the shared harness instruction too, at the same temperatures.
+        One answer, the best of several and the number of problems within reach want different
+        temperatures, so each gets its own. The first test set is scored with the shared harness
+        instruction too, at the same temperatures.
         """
         settings = self.config.evaluation
         name, problems = next(iter(dev.items()))
         curve = [self.score(problems, 4, heat, adapter, instruction) for heat in self.heats()]
         single = max(curve, key=lambda s: s["pass_rate"])["temperature"]
         several = max(curve, key=lambda s: s["picked"])["temperature"]
+        wide = max(curve, key=lambda s: s["mended_solved"])["temperature"]
         lists = ("passes", "chosen", "mended", "mended_chosen")
         result: dict[str, Any] = {
             "dev": {name: [{k: v for k, v in s.items() if k not in lists} for s in curve]},
@@ -109,6 +111,11 @@ class Bench:
                 result["several"] = self.score(
                     problems, settings.picks, several, adapter, instruction, mark
                 )
+                result["wide"] = result["several"]
+                if wide != several:
+                    result["wide"] = self.score(
+                        problems, settings.picks, wide, adapter, instruction, f"{mark}-wide"
+                    )
             return result
 
         for name in test:
@@ -148,13 +155,21 @@ def rows(
 # What to learn from one batch
 
 
-def accepted(verdicts: list[Verdict], kind: str, dice: random.Random) -> list[bool]:
-    """Which answers of one problem count as good."""
-    if kind == "shown":
-        return [verdict.shown for verdict in verdicts]
+def accepted(
+    verdicts: list[Verdict], answers: list[Answer], kind: str, dice: random.Random
+) -> list[bool]:
+    """Which answers of one problem count as good.
+
+    An answer cut off by the length limit does not, with two exceptions. ``mend`` can read one, so
+    ``mended`` follows its verdict. And ``shuffled`` deals the marks out blindly: held against the
+    answers that were cut off, they would teach the placebo to be brief.
+    """
     if kind == "mended":
         return [verdict.mended for verdict in verdicts]
-    good = [verdict.passed for verdict in verdicts]
+    good = [
+        (verdict.shown if kind == "shown" else verdict.passed) and answer.finished
+        for verdict, answer in zip(verdicts, answers, strict=True)
+    ]
     if kind == "shuffled":
         dice.shuffle(good)
     return good
@@ -189,7 +204,7 @@ def lessons(
     for problem, group, marks in zip(problems, answers, good, strict=True):
         prompt = server.encode(problem.prompt)
         if learn != "hint":
-            weights = weigh([m and a.finished for m, a in zip(marks, group, strict=True)], learn)
+            weights = weigh(marks, learn)
             result += [Lesson(prompt, a.ids, w) for a, w in zip(group, weights, strict=True)]
             continue
         for i, answer in enumerate(group):
@@ -234,6 +249,7 @@ def execute_online(
         "steps": [],
     }
     instruction = shared_instruction(config, folder)
+    record["harness_words"] = instruction
     bench = Bench(server, config, where.work, instruction)
     if method.steps:
         train = band_problems(config, folder)
@@ -254,7 +270,12 @@ def execute_online(
 
 
 def shared_instruction(config: Config, folder: Path) -> str:
-    return (folder / config.harness).read_text(encoding="utf-8").strip() if config.harness else ""
+    if not config.harness:
+        return ""
+    words = (folder / config.harness).read_text(encoding="utf-8").strip()
+    if not words:
+        raise ConfigError(f"{config.harness} is empty, so there is no harness to score with")
+    return words
 
 
 def train_online(
@@ -274,7 +295,9 @@ def train_online(
     needed = method.steps * method.prompts
     if len(train) < needed:
         raise ConfigError(f"{needed} training problems are needed and {len(train)} are there")
-    order = dice.sample(train, needed)
+    # The whole list is shuffled and then cut. A sample of the size needed would give a longer run
+    # another order than a shorter one.
+    order = dice.sample(train, len(train))[:needed]
     with modeling.loaded(config, None) as model:
         learner = modeling.Learner(config, model, seed)
         for step in range(method.steps):
@@ -293,7 +316,10 @@ def train_online(
             clock.append(time.monotonic())
             verdicts = judge(batch, answers, mending=method.verdict == "mended")
             clock.append(time.monotonic())
-            good = [accepted(group, method.verdict, dice) for group in verdicts]
+            good = [
+                accepted(judged, group, method.verdict, dice)
+                for judged, group in zip(verdicts, answers, strict=True)
+            ]
             report = learner.step(lessons(server, batch, answers, good, method.learn))
             clock.append(time.monotonic())
             if method.refresh or staged:

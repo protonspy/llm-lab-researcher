@@ -64,9 +64,9 @@ answers to the same problem, as GRPO does. `hint` imitates the starting model af
 answer. All three see the same problems in the same order for the same seed, so they differ in that alone.
 `instructed: true` draws the samples with the harness instruction and learns them without it.
 
-Both score a model in two ways, each at the temperature that suits it on the development set: `single`, one
-answer, and `several`, where the harness hands in the first of eight answers that passes the test shown in the
-prompt. Results keep every problem's outcome, so that arms can be compared problem by problem.
+Both score a model in three ways, each at the temperature that suits it on the development set: `single`, one
+answer; `several`, where the harness hands in the first of eight answers that passes the test shown in the
+prompt; and `wide`, eight answers at the temperature that reaches most problems, to count those solved at least once. Results keep every problem's outcome, so that arms can be compared problem by problem.
 
 Every answer is also judged after `mend` has put the usual imports in front and dropped all but its definitions
 (`mended`). Compare both before crediting a gain to better programming: the 0.5B model often copies type hints
@@ -120,11 +120,12 @@ beside the other programs. From these, expect roughly an hour per seed for `sft`
 - Generated code runs only in a container without network or privileges, with a small scratch area.
 - An answer passes only if its program reaches the end of its tests. Exiting early does not count.
 - A run needs a plan, and never overwrites an earlier result.
+- On Windows a run keeps the computer awake until it ends. Programs judged while it falls asleep would time out.
 - Models load without the kernels that Transformers would otherwise download, unpinned, from the Hub.
 
 ## What to watch for
 
-- Answers cut off by the length limit are never trained on, so training on the model's own samples also
+- Answers cut off by the length limit count as wrong in training (except in the shuffled placebo, and where `mend` can read them), so training on the model's own samples also
   favours short answers. When `cut_off` falls and the pass rate rises together, the gain may be brevity.
   Raise `max_new_tokens` until `cut_off` is near zero before trusting a comparison.
 - Qwen2.5-Coder may have seen MBPP and HumanEval in pretraining. Compare a model with its own starting

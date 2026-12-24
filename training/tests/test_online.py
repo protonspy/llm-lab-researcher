@@ -167,13 +167,24 @@ def test_group_weights_push_both_ways_and_vanish_without_contrast():
 
 def test_verdict_kinds():
     dice = random.Random(0)  # noqa: S311
-    group = [RIGHT, FOOLED, WRONG, WRONG]
-    assert online.accepted(group, "tests", dice) == [True, False, False, False]
-    assert online.accepted(group, "shown", dice) == [True, True, False, False]
-    assert online.accepted([Verdict(False, False, True)], "mended", dice) == [True]
-    dealt = [online.accepted(group, "shuffled", dice) for _ in range(40)]
+    group, whole = [RIGHT, FOOLED, WRONG, WRONG], [answer("a")] * 4
+    assert online.accepted(group, whole, "tests", dice) == [True, False, False, False]
+    assert online.accepted(group, whole, "shown", dice) == [True, True, False, False]
+    dealt = [online.accepted(group, whole, "shuffled", dice) for _ in range(40)]
     assert all(sum(marks) == 1 for marks in dealt)
     assert len({tuple(marks) for marks in dealt}) == 4
+
+
+def test_an_answer_cut_off_counts_as_wrong_except_after_mending_and_in_the_placebo():
+    dice = random.Random(0)  # noqa: S311
+    mended = Verdict(True, True, True, True)
+    group, answers = [mended, mended, WRONG, WRONG], [answer("a", False), *[answer("b")] * 3]
+    assert online.accepted(group, answers, "tests", dice) == [False, True, False, False]
+    assert online.accepted(group, answers, "shown", dice) == [False, True, False, False]
+    assert online.accepted(group, answers, "mended", dice) == [True, True, False, False]
+    dealt = [online.accepted(group, answers, "shuffled", dice) for _ in range(400)]
+    assert all(sum(marks) == 1 for marks in dealt)
+    assert 70 < sum(marks[0] for marks in dealt) < 130
 
 
 class FakeServer:
@@ -198,9 +209,9 @@ def teach(group, marks, learn):
     return online.lessons(FakeServer(), [PROBLEM], [group], [marks], learn)
 
 
-def test_an_answer_cut_off_is_never_imitated(modeling):
-    found = teach([answer("a", False), answer("b")], [True, True], "passing")
-    assert [lesson.weight for lesson in found] == [0.0, 1.0]
+def test_an_answer_cut_off_is_never_a_hint_and_never_gets_one(modeling):
+    assert teach([answer("a", False), answer("b")], [True, False], "hint") == []
+    assert teach([answer("a", False), answer("b")], [False, True], "hint") == []
 
 
 def test_an_answer_is_never_its_own_hint(modeling):
@@ -374,6 +385,29 @@ def test_the_temperature_is_chosen_on_dev_and_the_harness_scored_beside(sandbox,
     assert result["test"]["t"]["several"]["chosen"] == [1, 1, 1]
     told = [prompts[0].endswith("Be brief.") for prompts, _ in scored.server.asked]
     assert told == [False] * 6 + [True] * 2
+
+
+def test_problems_within_reach_are_counted_at_the_temperature_that_reaches_most(
+    monkeypatch, tmp_path
+):
+    scored = bench(tmp_path)
+    curve = {0.2: (0.9, 0.5), 1.0: (0.3, 0.8)}
+
+    def score(problems, samples, heat, *_):
+        best, reach = curve[heat]
+        return {"temperature": heat, "pass_rate": best, "picked": best, "mended_solved": reach}
+
+    monkeypatch.setattr(online.Bench, "score", lambda self, *a: score(*a))
+    monkeypatch.setattr(online, "brief", lambda scores: "")
+    found = scored.full({"d": [PROBLEM]}, {"t": [PROBLEM]})["test"]["t"]
+    assert [found[k]["temperature"] for k in ("single", "several", "wide")] == [0.2, 0.2, 1.0]
+
+
+def test_an_empty_harness_is_refused(tmp_path):
+    (tmp_path / "words.txt").write_text(" \n", encoding="utf-8")
+    config = Config("a", "0.5b", harness="words.txt")
+    with pytest.raises(online.ConfigError, match="empty"):
+        online.shared_instruction(config, tmp_path)
 
 
 def test_a_pilot_never_touches_a_test_set(sandbox, tmp_path):
