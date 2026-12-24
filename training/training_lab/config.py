@@ -41,6 +41,7 @@ class Method:
     prompts: int = 16
     # passing: imitate the accepted answers. group: also move away from the rejected ones (GRPO).
     # hint: imitate the starting model that was shown an accepted answer (self-distillation).
+    # repair: imitate what ``agent.teacher`` made of the failed programs, where that passes.
     learn: str = "passing"
     # Who accepts an answer. tests: all of its tests. shown: only the tests in the prompt, which the
     # model can run by itself. shuffled: verdicts dealt out at random within each problem.
@@ -95,6 +96,9 @@ class Agent:
     candidates: int = 3
     screen: int = 64
     confirm: int = 128
+    # A larger model, from ``teachers`` in models.yaml, that repairs the programs that failed. What
+    # it is asked is not counted as attempts, but kept apart in the result.
+    teacher: str = ""
     # Also compare this many edits by the trained model with as many by the starting one.
     swap: int = 0
     # Also score the final model with this many calls an attempt and no other change.
@@ -217,8 +221,8 @@ def validate(config: Config) -> None:
     method, training, evaluation = config.method, config.training, config.evaluation
     if method.source not in ("reference", "self", "online"):
         raise ConfigError("method.source must be online, reference or self")
-    if method.learn not in ("passing", "group", "hint"):
-        raise ConfigError("method.learn must be passing, group or hint")
+    if method.learn not in ("passing", "group", "hint", "repair"):
+        raise ConfigError("method.learn must be passing, group, hint or repair")
     if method.verdict not in ("tests", "shown", "shuffled", "mended"):
         raise ConfigError("method.verdict must be tests, shown, shuffled or mended")
     if method.steps and method.source != "online":
@@ -235,12 +239,18 @@ def validate(config: Config) -> None:
     agent = config.agent
     if agent.editor not in ("informed", "blind"):
         raise ConfigError("agent.editor must be informed or blind")
-    if agent.calls and (method.source, method.learn, method.verdict) != (
-        "online",
-        "group",
-        "tests",
+    if agent.calls and (
+        (method.source, method.verdict) != ("online", "tests")
+        or method.learn not in ("group", "repair")
     ):
-        raise ConfigError("an agent needs method.source online, learn group and verdict tests")
+        raise ConfigError(
+            "an agent needs method.source online, learn group or repair and verdict tests"
+        )
+    if (method.learn == "repair") != bool(agent.teacher):
+        raise ConfigError("method.learn repair and agent.teacher need each other")
+    teachers = registry("models")["teachers"]
+    if agent.teacher and agent.teacher not in teachers:
+        raise ConfigError(f"unknown teacher `{agent.teacher}`; have: {', '.join(teachers)}")
     if not agent.calls and agent != Agent():
         raise ConfigError("agent.calls must be set for the other agent settings to apply")
     if agent.calls and (search.propose or config.harness or method.stages):

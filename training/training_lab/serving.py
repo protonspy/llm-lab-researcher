@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import time
 import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -17,6 +18,10 @@ STOP = ["\n```\n"]
 CHUNK = 32
 
 
+class Unreachable(ConfigError):
+    """The server gave no answer at all, which may pass."""
+
+
 class Server:
     """A client for one vLLM server that holds the starting model and a few adapters."""
 
@@ -24,7 +29,15 @@ class Server:
         self.tokenizer = tokenizer
         self.url = url
 
-    def _call(self, path: str, body: dict[str, Any] | None = None) -> Any:
+    def _call(self, path: str, body: dict[str, Any] | None = None, tries: int = 1) -> Any:
+        for number in range(1, tries):
+            try:
+                return self._send(path, body)
+            except Unreachable:
+                time.sleep(5 * number)
+        return self._send(path, body)
+
+    def _send(self, path: str, body: dict[str, Any] | None) -> Any:
         data = None if body is None else json.dumps(body).encode()
         headers = {"Content-Type": "application/json"}
         request = urllib.request.Request(self.url + path, data, headers)  # noqa: S310
@@ -34,7 +47,7 @@ class Server:
         except urllib.error.HTTPError as error:
             raise ConfigError(f"server refused {path}: {error.read().decode()[:500]}") from error
         except OSError as error:
-            raise ConfigError(f"no server at {self.url}; start serve/start.sh ({error})") from error
+            raise Unreachable(f"no server at {self.url}; start serve/start.sh ({error})") from error
         return json.loads(text) if text.startswith(("{", "[")) else text
 
     def check(self, model: str) -> str:
@@ -44,10 +57,20 @@ class Server:
             raise ConfigError(f"the server holds {served.get('base')}, but this run needs {model}")
         return f"vllm {self._call('/version')['version']}"
 
+    def check_room(self, prompts: list[str], room: int) -> None:
+        """Refuse prompts that leave less than ``room`` tokens, before anything is spent on them."""
+        limit = self._call("/v1/models")["data"][0]["max_model_len"]
+        longest = max((len(self.encode(prompt)) for prompt in prompts), default=0)
+        if longest + room > limit:
+            raise ConfigError(
+                f"the longest prompt has {longest} tokens and needs {room} more, but the server "
+                f"takes {limit}; raise --max-model-len in serve/start.sh"
+            )
+
     def load(self, name: str, folder: Path) -> None:
         """Serve the adapter in ``folder`` as ``name``, replacing an earlier one of that name."""
         body = {"lora_name": name, "lora_path": server_path(folder), "load_inplace": True}
-        self._call("/v1/load_lora_adapter", body)
+        self._call("/v1/load_lora_adapter", body, tries=3)
 
     def unload(self, name: str) -> None:
         self._call("/v1/unload_lora_adapter", {"lora_name": name})
@@ -58,6 +81,10 @@ class Server:
             message, tokenize=False, add_generation_prompt=True
         )
         return self.tokenizer(text, add_special_tokens=False)["input_ids"]
+
+    def tokens(self, text: str) -> tuple[int, ...]:
+        """An answer that was written elsewhere, in the tokens of this model."""
+        return tuple(self.tokenizer(text, add_special_tokens=False)["input_ids"])
 
     def sample(
         self,
@@ -84,7 +111,7 @@ class Server:
 
         def ask(start: int) -> list[list[Answer]]:
             ids = [self.encode(prompt) for prompt in prompts[start : start + CHUNK]]
-            reply = self._call("/v1/completions", {**settings, "prompt": ids})
+            reply = self._call("/v1/completions", {**settings, "prompt": ids}, tries=3)
             answers = [
                 Answer(
                     choice["text"],

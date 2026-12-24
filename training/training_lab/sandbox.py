@@ -2,13 +2,21 @@
 
 Generated programs are untrusted: each batch runs in a throwaway container with no network, no
 writable disk beyond a small scratch area, no privileges, and limits on memory, processes and time.
+
+Docker cannot be started inside a rented container. There, and only when ``SANDBOX=jail`` asks for
+it, ``jail.py`` locks the programs in with the means of the kernel. It is never chosen on its own.
 """
 
 from __future__ import annotations
 
 import json
+import os
+import platform
 import subprocess
+import sys
+import time
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 from .config import ConfigError
 
@@ -18,6 +26,8 @@ TIMEOUT = 4
 BATCH = 48
 # Containers at a time, with four processors each.
 CONTAINERS = 3
+# Starting a container fails now and then. A batch without verdicts is judged again.
+TRIES = 3
 
 # A program passes only by exiting with this status, which it reaches after its tests. Exiting early
 # with status 0 is therefore a failure, as it should be.
@@ -60,6 +70,22 @@ COMMAND = [
     *("--init", IMAGE, "python", "-I", "-c", RUNNER),
 ]
 
+JAIL = [sys.executable, "-I", str(Path(__file__).with_name("jail.py"))]
+
+
+def jailed() -> bool:
+    kind = os.environ.get("SANDBOX", "docker")
+    if kind not in ("docker", "jail"):
+        raise ConfigError(f"SANDBOX is {kind!r}; it can be docker or jail")
+    return kind == "jail"
+
+
+def describe() -> str:
+    """What judged the programs, for the record of a run."""
+    if jailed():
+        return f"jail, Python {platform.python_version()}"
+    return IMAGE
+
 
 def check_ready() -> None:
     """Fail before any training starts when programs could not be judged afterwards."""
@@ -72,7 +98,8 @@ def check_ready() -> None:
             raise ConfigError("the sandbox does not judge programs correctly")
     except (OSError, subprocess.SubprocessError) as error:
         detail = (getattr(error, "stderr", None) or str(error)).strip()
-        raise ConfigError(f"cannot run the Docker sandbox; is Docker started? {detail}") from error
+        kind = "jail" if jailed() else "Docker sandbox; is Docker started?"
+        raise ConfigError(f"cannot run the {kind} {detail}") from error
 
 
 def run_programs(programs: list[str]) -> list[bool]:
@@ -85,14 +112,23 @@ def run_programs(programs: list[str]) -> list[bool]:
     def run(start: int) -> list[bool]:
         batch = programs[start::count]
         job = {"programs": batch, "timeout": TIMEOUT, "reached_end": REACHED_END}
-        done = subprocess.run(  # noqa: S603
-            COMMAND,
-            input=json.dumps(job),
-            capture_output=True,
-            check=True,
-            encoding="utf-8",
-            timeout=120 + TIMEOUT * len(batch),
-        )
+        for number in range(1, TRIES + 1):
+            try:
+                done = subprocess.run(  # noqa: S603
+                    JAIL if jailed() else COMMAND,
+                    # The jail does not get to see the keys that a run may hold.
+                    env={"PATH": "/usr/bin:/bin", "LANG": "C.UTF-8"} if jailed() else None,
+                    input=json.dumps(job),
+                    capture_output=True,
+                    check=True,
+                    encoding="utf-8",
+                    timeout=120 + TIMEOUT * len(batch),
+                )
+                break
+            except subprocess.SubprocessError:
+                if number == TRIES:
+                    raise
+                time.sleep(2 * number)
         verdicts = json.loads(done.stdout)
         if len(verdicts) != len(batch):
             raise ConfigError("the sandbox returned the wrong number of results")

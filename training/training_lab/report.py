@@ -31,6 +31,11 @@ def compare(groups: dict[str, list[dict[str, Any]]]) -> str:
     lines = ["| Run | Seeds | Test set | Before | After | Change | Distinct before, after |"]
     lines.append("|---|---|---|---|---|---|---|")
     warnings = []
+    others = [name for name, runs in groups.items() if "rounds" not in runs[0]]
+    warnings += [
+        f"{name}: not in the tables; the script of its experiment reads it" for name in others
+    ]
+    groups = {name: runs for name, runs in groups.items() if name not in others}
     for name, runs in groups.items():
         if len(runs) < SEEDS_NEEDED:
             warnings.append(f"{name}: {len(runs)} of {SEEDS_NEEDED} seeds, too few to conclude")

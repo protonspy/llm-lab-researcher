@@ -1,0 +1,12 @@
+# As weights.yaml, but instead of RL the model imitates repairs of its failed programs that a larger model wrote and
+# that pass all tests. Needs OPENROUTER_API_KEY and costs money for every request.
+model: 1.5b-instruct
+train_data: acecode-hard-train
+method: { source: online, learn: repair, steps: 12, prompts: 16, samples: 8 }
+agent: { calls: 4, rounds: 4, teacher: deepseek-v4.1-flash-1214 }
+training: { learning_rate: 1e-4 }
+evaluation:
+  dev: [acecode-hard-dev]
+  test: [acecode-hard-test, mbpp-test, humaneval]
+  temperatures: [0.2, 0.6, 1.0]
+  samples: 4

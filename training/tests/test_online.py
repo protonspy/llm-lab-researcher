@@ -271,7 +271,7 @@ def test_answers_come_back_in_order_and_whole(monkeypatch):
     monkeypatch.setattr(serving, "CHUNK", 2)
     monkeypatch.setattr(server, "encode", lambda prompt: [int(prompt)])
 
-    def call(path, body):
+    def call(path, body, tries):
         choices = [
             {"index": i, "text": f"{ids[0]}", "token_ids": [i], "finish_reason": "stop"}
             for i, ids in enumerate([ids for ids in body["prompt"] for _ in range(body["n"])])
@@ -282,7 +282,7 @@ def test_answers_come_back_in_order_and_whole(monkeypatch):
     options = {"samples": 2, "temperature": 1, "top_p": 1, "max_new_tokens": 9}
     groups = server.sample([str(i) for i in range(5)], **options)
     assert [[a.text for a in group] for group in groups] == [[str(i)] * 2 for i in range(5)]
-    monkeypatch.setattr(server, "_call", lambda path, body: {"choices": []})
+    monkeypatch.setattr(server, "_call", lambda path, body, tries: {"choices": []})
     with pytest.raises(ConfigError, match="wrong number"):
         server.sample(["1"], **options)
 
@@ -290,6 +290,39 @@ def test_answers_come_back_in_order_and_whole(monkeypatch):
 def test_a_missing_server_is_reported():
     with pytest.raises(ConfigError, match=r"serve/start\.sh"):
         serving.Server(None, "http://127.0.0.1:9").check("m")
+
+
+def test_a_connection_that_breaks_is_tried_again_and_a_refusal_is_not(monkeypatch):
+    server, seen = serving.Server(None), []
+    monkeypatch.setattr(serving.time, "sleep", lambda seconds: None)
+
+    def send(path, body):
+        seen.append(path)
+        if len(seen) < 3:
+            raise serving.Unreachable("gone")
+        return "ok"
+
+    monkeypatch.setattr(server, "_send", send)
+    assert server._call("/x", {}, tries=3) == "ok"
+
+    def refuse(path, body):
+        seen.append(path)
+        raise ConfigError("too long")
+
+    seen.clear()
+    monkeypatch.setattr(server, "_send", refuse)
+    with pytest.raises(ConfigError, match="too long"):
+        server._call("/x", {}, tries=3)
+    assert len(seen) == 1
+
+
+def test_a_prompt_that_does_not_fit_is_found_before_the_run(monkeypatch):
+    server = serving.Server(None)
+    monkeypatch.setattr(server, "_call", lambda path: {"data": [{"max_model_len": 100}]})
+    monkeypatch.setattr(server, "encode", lambda prompt: [0] * len(prompt))
+    server.check_room(["a" * 60, "b"], 40)
+    with pytest.raises(ConfigError, match="61 tokens and needs 40 more"):
+        server.check_room(["b", "a" * 61], 40)
 
 
 def test_the_server_must_hold_the_model_being_trained(monkeypatch):
@@ -307,7 +340,7 @@ def test_the_server_must_hold_the_model_being_trained(monkeypatch):
     ("text", "message"),
     [
         ("method: {source: self, steps: 3}", "only applies to source: online"),
-        ("method: {source: online, learn: x}", "passing, group or hint"),
+        ("method: {source: online, learn: x}", "passing, group, hint or repair"),
         ("method: {source: online, verdict: x}", "tests, shown, shuffled or mended"),
         ("search: {propose: x}", "informed, blind or list"),
         ("search: {propose: blind, data: acecode-test}", "cannot be used to choose"),
