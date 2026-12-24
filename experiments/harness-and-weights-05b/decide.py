@@ -15,6 +15,7 @@ SEEDS = (0, 1, 2)
 DRAWS = 10_000
 WIDTH = 1 - 0.05 / 8
 FRAGILE = 3.0  # points of spread between seeds, see README.md
+ABSENT = 5.0  # points; a gain counts as absent when the whole interval is below this
 TEST, WORDS = "acecode-test", "acecode-test with harness"
 
 
@@ -184,7 +185,7 @@ def decide(r: Results) -> dict[str, str]:
     difference("written by hand - base", r.get("search-list", "one"), base)
     difference("informed, after the code part - base, after it",
                r.get("search-informed", "one", stage="4", code=True), base_code)  # fmt: skip
-    unable = gap[1] <= 0 and all(gain[1] <= 0 for gain in gains)
+    unable = all(found[1] <= 0 and found[2] < ABSENT for found in (gap, *gains))
     tell("H3", unable, gap[1] > 0 and gains[0][1] > 0)
 
     print("H4, failures matter (after the code part)")
@@ -200,7 +201,8 @@ def decide(r: Results) -> dict[str, str]:
         r.get("grpo", "solved", stage="48", code=True),
         r.get("base", "solved", code=True),
     )
-    tell("H5", first[1] <= 0 and solved[1] <= 0, first[1] > 0 and solved[1] > 0)
+    absent = all(found[1] <= 0 and found[2] < ABSENT for found in (first, solved))
+    tell("H5", absent, first[1] > 0 and solved[1] > 0)
 
     print("H6, a better model improves better")
     gap = difference("trained writer - starting writer", r.get("search-swap", "one"), informed)

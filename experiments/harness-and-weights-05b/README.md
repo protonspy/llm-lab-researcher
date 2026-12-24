@@ -45,9 +45,9 @@ difference, and a verdict that rests on a difference with a spread above 3 point
 | H1, gains add up | `grpo` at step 48 and `base`, with and without the harness | both together above harness alone and above weights alone, and the harness adds at least 75% of what it added before training | both together not above the better of the two (point estimate at or below zero) |
 | H2, substitutes | `self-harness` and `base` with the words, one answer | the words add at most half of what they added before training, with the change below zero, the trained model without words is at most 1 point below the starting model with them, and the words lose more than they lose on `passing`, which was trained without them (below zero) | the words add at least 75% of what they added before |
 | Code part, H1 against H2 | `base`, `grpo` at step 48 and `grpo-mended`, one answer, with and without *code* | H2: *code* adds at most half of what it added before, the change is below zero, and it adds less on `grpo` than on `grpo-mended` (below zero). H1: it adds at least 75% of what it added before, and both together are above each alone | neither pattern |
-| H3, the model cannot write its harness | `search-informed`, `search-blind` and `base`, one answer | informed is not above blind, and neither is above `base` | informed is above blind and above `base` |
+| H3, the model cannot write its harness | `search-informed`, `search-blind` and `base`, one answer | informed is not above blind, neither is above `base`, and all three intervals end below 5 points | informed is above blind and above `base` |
 | H4, failures matter | `grpo` at step 48 against `passing`, one answer, after *code* | above zero | below zero, or the whole interval within 1.5 points of zero |
-| H5, only sharpening | `grpo` at step 48 against `base`, one answer and solved, after *code* | neither is above zero | both are above zero |
+| H5, only sharpening | `grpo` at step 48 against `base`, one answer and solved, after *code* | neither is above zero, and both intervals end below 5 points | both are above zero |
 | H6, a better model improves better | `search-swap` against `search-informed`, starting model as solver, one answer | above zero | below zero |
 | The loop at equal samples | `search-loop` against `grpo` at step 96 and `search-informed` at round 8, one answer, each with its own words | above both | below either |
 
@@ -64,6 +64,8 @@ difference, and a verdict that rests on a difference with a spread above 3 point
    after `mend`. The questions on the harness are still decided on answers as written, because this defect is what a
    harness can mend. `mend` was written after seeing answers to `dev` problems and none to `test` problems. It
    breaks none of the 857 reference solutions that pass without it.
+3. H3 and H5 predict that something is absent. On made-up data the first version of their rules called it support whenever
+   nothing was detected. Now a gain of 5 points or more has to be excluded as well.
 
 **Placebo.** If `shuffled` is above `base`, or `grpo` is not above `shuffled`, no gain of `grpo` is credited to the verdicts.
 
