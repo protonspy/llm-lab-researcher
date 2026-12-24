@@ -1760,6 +1760,52 @@
     "2503.14476"
    ]
   },
+  "2504.13359": {
+   "title": "Cost-of-Pass: An Economic Framework for Evaluating Language Models",
+   "authors": [
+    "Mehmet Hamza Erol",
+    "Batu El",
+    "Mirac Suzgun",
+    "Mert Yuksekgonul",
+    "James Zou"
+   ],
+   "published": "2025-04-17",
+   "updated": "2026-02-26",
+   "categories": [
+    "cs.AI",
+    "cs.CL"
+   ],
+   "abstract": "Widespread adoption of AI systems hinges on their ability to generate economic value that outweighs their inference costs. Evaluating this tradeoff requires metrics accounting for both performance and costs. Building on production theory, we develop an economically grounded framework to evaluate language models' productivity by combining accuracy and inference cost. We formalize cost-of-pass: the expected monetary cost of generating a correct solution. We then define the frontier cost-of-pass: the minimum cost-of-pass achievable across available models or the human-expert(s), using the approx. cost of hiring an expert. Our analysis reveals distinct economic insights. First, lightweight models are most cost-effective for basic quantitative tasks, large models for knowledge-intensive ones, and reasoning models for complex quantitative problems, despite higher per-token costs. Second, tracking the frontier cost-of-pass over the past year reveals significant progress, particularly for complex quant. tasks where the cost roughly halved every few months. Third, to trace key innovations driving this progress, we examine counterfactual frontiers -- estimates of cost-efficiency without specific model classes. We find that innovations in lightweight, large, and reasoning models have been essential for pushing the frontier in basic quant., knowledge-intensive, and complex quant. tasks, respectively. Finally, we assess the cost-reductions from common inference-time techniques (majority voting and self-refinement), and a budget-aware technique (TALE-EP). We find that performance-oriented methods with marginal performance gains rarely justify the costs, while TALE-EP shows some promise. Overall, our findings underscore that complementary model-level innovations are the primary drivers of cost-efficiency and our framework provides a principled tool for measuring this progress and guiding deployment.",
+   "topics": [
+    "capability-and-cost-2026"
+   ],
+   "references": [
+    "2110.14168",
+    "2305.05176",
+    "2405.17637",
+    "2406.06461",
+    "2407.01502",
+    "2407.19825",
+    "2407.21783",
+    "2408.03314",
+    "2410.21276",
+    "2412.01690",
+    "2412.16720",
+    "2412.21187",
+    "2501.08219",
+    "2502.04463",
+    "2502.07266",
+    "2502.07736",
+    "2502.08235",
+    "2502.12115",
+    "2502.12521",
+    "2502.18080",
+    "2502.18600",
+    "2503.05179",
+    "2503.16419",
+    "2504.07952"
+   ]
+  },
   "2504.13837": {
    "title": "Does Reinforcement Learning Really Incentivize Reasoning Capacity in LLMs Beyond the Base Model?",
    "authors": [
@@ -11302,6 +11348,40 @@
     "2606.26294"
    ]
   },
+  "2610.14146": {
+   "title": "Long-Horizon-Terminal-Bench 2.0: Automating Diverse Task Construction and Measuring Sustained Agent Progress",
+   "authors": [
+    "Zongxia Li",
+    "Zhongzhi Li",
+    "Yucheng Shi",
+    "Ruhan Wang",
+    "Junyao Yang",
+    "Chengsong Huang",
+    "Zhichao Liu",
+    "Xiyang Wu",
+    "Anhao Li",
+    "Yue Yu",
+    "Ergan Shang",
+    "Fuxiao Liu",
+    "Tong Zheng",
+    "Ninghao Liu",
+    "Lichao Sun",
+    "Haitao Mi",
+    "Leowei Liang"
+   ],
+   "published": "2026-10-09",
+   "updated": "2026-10-09",
+   "categories": [
+    "cs.AI"
+   ],
+   "abstract": "Long-horizon terminal benchmarks measure whether an agent can sustain progress through extended workflows with process rewards, not only whether its final state passes a binary check. We present Long-Horizon-Terminal-Bench 2.0 (LHTB 2.0), an extension of Long-Horizon-Terminal-Bench that preserves its 46 original tasks while correcting task and evaluation-infrastructure defects and extending 31 tasks. LHTB 2.0 contains 77 tasks across 13 domains and eight task types. The extended tasks are produced through a systematic reconstruction-task pipeline. We start from a working scientific or engineering artifact, then use a parameterized reference implementation to generate multiple scenarios, reveal six as behavioral evidence, hold out three for evaluation, and use dense progress ladders to reward partial progress while preventing memorization of public outputs. We also extend the evaluation horizon from 90 minutes to three hours and record verifier checkpoints every 30 minutes, enabling direct measurement of sustained progress within a run. Across 1,145 scored model-task runs from 15 frontier models, GPT-6-astra leads with dense mean reward 0.69 and 37 tasks at R at least 0.95, followed by GPT-5.6-sol with dense mean reward 0.67 and 32 tasks at the same threshold. On the 30 reconstruction tasks, binary verifier scores average 0.221, whereas dense ladder scores average 0.653, showing that outcome-only evaluation discards substantial intermediate progress. LHTB 2.0 provides a broader, hardened, and process-aware testbed for studying reliable agent execution over hours.",
+   "topics": [
+    "capability-and-cost-2026"
+   ],
+   "references": [
+    "2601.11868"
+   ]
+  },
   "2610.18613": {
    "title": "Does self-distillation improve reasoning?",
    "authors": [
@@ -17597,6 +17677,49 @@
     "2602.08234",
     "2603.17831",
     "2611.20655"
+   ]
+  },
+  "2612.27331": {
+   "title": "Agent Arena: Large-Scale Randomized Controlled Trials for AI Evaluation",
+   "authors": [
+    "Arena Team",
+    "Anastasios N. Angelopoulos",
+    "Kai-Wei Chang",
+    "Wei-Lin Chiang",
+    "Sam Corbett-Davies",
+    "Evan Frick",
+    "Thu Le",
+    "Shawn Liu",
+    "Chen Peng",
+    "Rattana Pukdee",
+    "Ion Stoica",
+    "Lezhi Tan",
+    "Clayton Thorrez",
+    "Ryan J. Tibshirani",
+    "Aryan Vichare",
+    "Kunhe Yang",
+    "Wayne Zhang",
+    "Tijana Zrnic"
+   ],
+   "published": "2026-12-16",
+   "updated": "2026-12-16",
+   "categories": [
+    "cs.AI",
+    "cs.LG",
+    "stat.AP",
+    "stat.ME"
+   ],
+   "abstract": "How quickly are AI agents improving at knowledge work? How fast is competition among AI labs driving down costs? Answering these questions is challenging, in part because of the interactive and subjective nature of agentic work and the rapidly evolving landscape of AI agents. To answer them, we follow gold-standard practices in experimental science and conduct a large-scale, longitudinal randomized controlled trial of AI agents in the course of real work. We conducted the trial on Agent Arena, a platform we built that randomly assigns AI agents to users performing real tasks and tracks outcomes ranging from task completion to user satisfaction. To analyze the data, we develop factorial regression methods to estimate the causal effects of individual agent components---such as the model and the harness---on these outcomes. Among other findings, we show that a greater share of knowledge work tasks are successfully completed by AI, and that competitive pressure erodes the pricing power of AI labs by commoditizing frontier performance within 2--6 months of a model's release. We also find that China leads the US by more than 4 months on open-weights models and trails it by 2--5 months on closed-weights models, and that frontier agents take unauthorized or deceptive actions in 0.5%--15% of knowledge work traces. Finally, we release a Python package for reproducing our leaderboards and a first-of-its-kind dataset of 10,000 agentic traces spanning a wide range of knowledge work tasks.",
+   "topics": [
+    "capability-and-cost-2026"
+   ],
+   "references": [
+    "2503.04761",
+    "2503.11926",
+    "2506.15740",
+    "2507.09089",
+    "2510.05179",
+    "2601.03267"
    ]
   },
   "2612.27703": {
