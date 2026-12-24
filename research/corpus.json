@@ -6203,6 +6203,64 @@
     "2607.13399"
    ]
   },
+  "2608.06301": {
+   "title": "HarnessOpt-Bench: Evaluating LLMs at Harness Optimization",
+   "authors": [
+    "Varun Ursekar",
+    "Apaar Shanker",
+    "Yash Maurya",
+    "Shehab Yasser",
+    "Vijay S. Kalmath",
+    "Veronica Chatrath",
+    "Yuan Xue"
+   ],
+   "published": "2026-08-06",
+   "updated": "2026-11-30",
+   "categories": [
+    "cs.AI",
+    "cs.CL",
+    "cs.LG"
+   ],
+   "abstract": "As LLMs are increasingly deployed within agentic systems, their capabilities depend not only on the model weights but also on the harness: the prompts, tools, control flow, memory, and orchestration code surrounding them. This makes automated harness optimization, the improvement of a harness by an AI system, both a route to better AI systems and a demanding capability in its own right. We introduce HarnessOpt-Bench, a benchmark for end-to-end harness optimization under expensive and stochastic evaluation. HarnessOpt-Bench provides a sandboxed environment in which an optimizer, an LLM in a coding harness, iteratively edits and evaluates a target agent's harness within a fixed budget, then submits a final candidate that is scored by normalized gain over the baseline on a held-out test partition. We evaluate 5 frontier LLMs as optimizers under two shared and their native coding harnesses across 4 downstream tasks, with 3 runs per condition. Of the 10 model pairs, 7 differ clearly, and these differences hold when the final candidates are run with two unseen target models. Native coding harnesses give no consistent advantage. Gains depend on the task and on the starting harness's strength. These results establish harness optimization as measurable and discriminative, with space for improvement. Code is available at https://github.com/scaleapi/vero/tree/main.",
+   "topics": [
+    "harness-weight-loop"
+   ],
+   "references": [
+    "2107.03374",
+    "2108.07732",
+    "2308.11432",
+    "2309.03409",
+    "2310.02304",
+    "2310.03714",
+    "2310.06770",
+    "2311.12983",
+    "2406.16218",
+    "2408.08435",
+    "2410.07095",
+    "2410.10762",
+    "2411.15114",
+    "2501.16673",
+    "2502.10517",
+    "2504.15228",
+    "2505.22954",
+    "2506.13131",
+    "2507.19457",
+    "2508.06600",
+    "2509.19349",
+    "2601.11868",
+    "2601.21557",
+    "2602.22480",
+    "2603.08640",
+    "2603.08655",
+    "2603.28052",
+    "2604.25850",
+    "2605.12673",
+    "2605.23950",
+    "2605.27922",
+    "2606.14249",
+    "2607.25886"
+   ]
+  },
   "2608.07645": {
    "title": "Mendel Gödel Machine: Recursive Self-Improving Coding Agents via Comparative Evolution",
    "authors": [
@@ -10233,6 +10291,73 @@
     "2607.20891"
    ]
   },
+  "2610.36469": {
+   "title": "CoHARL: Co-Evolving Agent Policies and Executable Harnesses with Reinforcement Learning",
+   "authors": [
+    "Jianwen Chen",
+    "Peng Xia",
+    "Kaide Zeng",
+    "Siwei Han",
+    "Zhen-Yu Zhang",
+    "Charles Fleming",
+    "Xinyu Ye",
+    "Huaxiu Yao"
+   ],
+   "published": "2026-10-27",
+   "updated": "2026-10-27",
+   "categories": [
+    "cs.LG"
+   ],
+   "abstract": "Large language model (LLM) agents interact with their environments through executable harnesses that govern tool use and feedback. Optimizing a harness for a fixed policy overlooks how its behavior changes during learning, while training a policy under a fixed harness leaves the interface that generates its training experience unchanged. This motivates adapting the harness throughout policy training. We introduce CoHARL, a population-based reinforcement learning framework that co-evolves a shared policy and a population of executable harnesses. The policy learns from rollouts across the population, and a proposer uses its execution traces to revise harness code during training. CoHARL achieves a 27.6% mean resolved rate on SWE-rebench, improving over harness-only search by 6.4 percentage points. Experiments on SWE-bench Verified and Terminal-Bench 2.0 show gains in software engineering and terminal-based tasks. Under matched training budgets, CoHARL also outperforms searching for a harness once before RL and alternating policy updates with revisions to a single active harness.",
+   "topics": [
+    "harness-weight-loop"
+   ],
+   "references": [
+    "2106.09685",
+    "2310.06770",
+    "2402.03300",
+    "2405.15793",
+    "2407.16741",
+    "2408.08435",
+    "2502.18449",
+    "2503.14476",
+    "2505.20411",
+    "2505.22954",
+    "2507.19457",
+    "2510.04618",
+    "2601.11868",
+    "2602.08234",
+    "2603.17187",
+    "2603.28052",
+    "2604.25850",
+    "2605.09998",
+    "2605.10913",
+    "2606.01779",
+    "2606.03108",
+    "2606.09498",
+    "2606.14249",
+    "2607.03451",
+    "2607.03935",
+    "2607.12227",
+    "2607.22688",
+    "2608.01918",
+    "2608.02276",
+    "2608.05446",
+    "2608.13951",
+    "2608.15071",
+    "2608.16798",
+    "2608.17528",
+    "2608.23041",
+    "2608.29641",
+    "2609.00196",
+    "2609.00829",
+    "2609.01437",
+    "2609.09134",
+    "2609.13739",
+    "2609.14857",
+    "2609.24972"
+   ]
+  },
   "2610.37255": {
    "title": "Your Policy Is Secretly a Harness: The Decision Geometry of Agent Interfaces",
    "authors": [
@@ -12902,6 +13027,60 @@
     "2607.14896"
    ]
   },
+  "2612.06756": {
+   "title": "CoEvo-RSI: A Recursive Self-Improvement Framework for Long-Horizon Model--Harness Co-Evolution",
+   "authors": [
+    "Junde Wu",
+    "Jiayuan Zhu",
+    "Minhao Hu",
+    "Weixiang Shen",
+    "Fenglin Liu",
+    "Jiazhen Pan",
+    "Qirong Ho",
+    "Min Xu"
+   ],
+   "published": "2026-12-04",
+   "updated": "2026-12-04",
+   "categories": [
+    "cs.AI"
+   ],
+   "abstract": "LLM-based agents now often couple a foundation model with an execution harness that determines what the model observes and how its actions are carried out. Recent work has begun enabling agents to self-improve their own harnesses. However, evolving the harness alone can create a growing mismatch between the model and its execution interface. Recursive co-evolution addresses this asymmetry by updating both components iteratively, yet existing approaches struggle over long horizons in that feeding every trajectory to both updates introduces excessive noise and can cause collapse, while hand-crafted attribution rules become misaligned as the system evolves and cause performance to saturate. We introduce CoEvo-RSI, a Recursive Self-Improvement framework proposed for long-horizon model--harness co-evolution. CoEvo-RSI scores each task for a receiving component based on the measured effect of the counterpart's latest update and a failure attribution weighted by the outcomes of prior interventions. Across 40 rounds on four benchmarks, CoEvo-RSI continues to improve as several published allocation strategies plateau or decline, and consistently outperforms existing co-evolution and RSI methods, achieving state-of-the-art performance in recursive model--harness co-evolution.",
+   "topics": [
+    "harness-weight-loop"
+   ],
+   "references": [
+    "1809.09600",
+    "2011.01060",
+    "2310.06770",
+    "2311.12983",
+    "2402.03300",
+    "2405.15793",
+    "2407.16741",
+    "2408.08435",
+    "2410.10762",
+    "2412.21139",
+    "2501.05366",
+    "2505.22954",
+    "2505.23885",
+    "2509.16941",
+    "2510.04618",
+    "2601.11868",
+    "2604.25850",
+    "2605.05802",
+    "2605.12484",
+    "2605.27276",
+    "2606.01779",
+    "2606.09498",
+    "2606.14249",
+    "2606.16458",
+    "2607.03935",
+    "2607.22688",
+    "2608.02276",
+    "2608.13951",
+    "2608.15071",
+    "2609.09134"
+   ]
+  },
   "2612.08251": {
    "title": "Off-Policy Hindsight Distillation",
    "authors": [
@@ -13681,6 +13860,62 @@
     "2509.08713",
     "2604.22080",
     "2606.27687"
+   ]
+  },
+  "2612.16674": {
+   "title": "Better at Tasks, Better at Self-Improvement? Controlling Collateral Regressions in Recursive Self-Improvement via Error Books",
+   "authors": [
+    "Yizhuo Li",
+    "Hongliang Sun",
+    "Bolin Zhang",
+    "Yao Zhu",
+    "Qingbin Liu",
+    "Dianhui Chu",
+    "Zhiying Tu",
+    "Dianbo Sui"
+   ],
+   "published": "2026-12-10",
+   "updated": "2026-12-10",
+   "categories": [
+    "cs.CL"
+   ],
+   "abstract": "Recursive Self-Improvement (RSI) seeks agents that rewrite their own code so that task gains strengthen future self-improvement. Standard evaluations track final task accuracy alone, leaving open whether an improved agent becomes better at improving itself. Auditing HyperAgents (DGM-H) on IMO-GradingBench under same-start controls exposes an asymmetric two-channel failure: the evolved meta-agent raises targeting (93.3% vs. 29.2%) and newly solved items (16.3% vs. 10.5%, p < 0.0001), yet leaves collateral regressions uncontrolled (17.8% vs. 20.1%, above the 13.0% self-noise), causing negative held-out net change. We introduce ErrorBook-RSI, which compiles parent-candidate differences into a two-ledger Error Book separating regressions to fix from gains to keep, runs one surgical repair, and applies a noise-calibrated gate. At the task level (EB-Task), it beats greedy selection on IMO-GradingBench (8 wins, 2 ties, 0 losses; +3.6 pp, p = 0.0039) and cuts regressions by 4.0 pp across three Peer Review generations (p = 0.0039), reaching 64.1% and 77.5% blind accuracy on $M_T$. Applied recursively to evolve domain-agnostic improvers (EB-Meta) solely on Peer Review under a locked budget, it cuts excess loss by nearly 90% vs. $M_0$ on unseen Peer Review parents and transfers zero-shot to IMO-GradingBench (56.7% accuracy, -1.4 pp excess loss). Code is available at https://github.com/zampttt/rsi-recursion-audit.",
+   "topics": [
+    "harness-weight-loop"
+   ],
+   "references": [
+    "2303.17651",
+    "2308.10144",
+    "2310.01798",
+    "2310.02304",
+    "2310.03714",
+    "2402.05403",
+    "2406.01297",
+    "2406.11695",
+    "2410.10762",
+    "2504.07952",
+    "2505.22954",
+    "2506.13131",
+    "2507.19457",
+    "2509.25140",
+    "2509.25370",
+    "2510.10232",
+    "2510.21614",
+    "2512.11485",
+    "2512.13598",
+    "2603.19461",
+    "2603.28052",
+    "2605.21318",
+    "2606.08106",
+    "2607.12227",
+    "2607.24300",
+    "2608.09096",
+    "2608.24735",
+    "2609.24972",
+    "2610.09239",
+    "2610.27610",
+    "2611.10787",
+    "2611.13524"
    ]
   },
   "2612.16829": {
@@ -14557,6 +14792,57 @@
     "2611.29513",
     "2611.31117",
     "cs/0309048"
+   ]
+  },
+  "2612.36154": {
+   "title": "LEAH: Jointly Training LLM Agents to Act and Revise Their Harness",
+   "authors": [
+    "Jiangweizhi Peng",
+    "Adel Elmahdy",
+    "Jiaxiang Li",
+    "Ruida Zhou",
+    "George Cheng",
+    "Taha Kass-Hout",
+    "Cao Xiao",
+    "Mingyi Hong"
+   ],
+   "published": "2026-12-22",
+   "updated": "2026-12-22",
+   "categories": [
+    "cs.LG",
+    "cs.AI"
+   ],
+   "abstract": "Large language model (LLM) agents rely on a harness that structures their context and mediates their interactions with tools and the environment. A useful harness must fit what the model can already do and adapt to what the task requires at each step. Most existing approaches fall short on both counts: they optimize either the model or the harness while holding the other fixed, and the resulting harness applies the same guidance throughout a task. We propose LEAH, which jointly trains an agent to decide when and how to revise its harness during execution and to take environment actions under the resulting harness. A harness revision can shape multiple subsequent actions, making its value depend on the execution behavior it induces. To account for this dependence, LEAH uses hierarchical reinforcement learning with separate advantage estimates that credit revisions for downstream execution and evaluate environment actions relative to their harness context. Across three agent benchmarks, LEAH outperforms both training under a fixed harness and joint training without hierarchical credit assignment. It achieves a 96.43% success rate on ALFWorld, a task goal completion score of 65.48 on AppWorld Test-Normal, and a 76.04% success rate on MedAgentGym. Our analysis further shows that joint hierarchical training leads the model and its harness to co-adapt: harness revisions become more relevant and actionable, and the model becomes better at leveraging them during execution.",
+   "topics": [
+    "harness-weight-loop"
+   ],
+   "references": [
+    "1506.02438",
+    "1609.05140",
+    "1703.01161",
+    "1707.06347",
+    "2010.03768",
+    "2402.03300",
+    "2402.19446",
+    "2407.18901",
+    "2502.01600",
+    "2504.20073",
+    "2505.10978",
+    "2505.18761",
+    "2506.04405",
+    "2508.03680",
+    "2510.04618",
+    "2511.14460",
+    "2603.28052",
+    "2604.26197",
+    "2605.09998",
+    "2605.23904",
+    "2606.02373",
+    "2606.06324",
+    "2608.05446",
+    "2609.09134",
+    "2610.00917",
+    "cs/9905014"
    ]
   },
   "cs/0309048": {
