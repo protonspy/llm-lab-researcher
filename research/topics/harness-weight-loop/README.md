@@ -89,8 +89,8 @@ differ and checkpoints are chosen on the test set ([2609.00196#C1](../../papers/
 [2609.00196#C2](../../papers/2609.00196.md), [2609.00196#C5](../../papers/2609.00196.md)). And in several of these studies a
 stronger outside model writes the harness, so "its own harness" is not literal ([2610.11655#C4](../../papers/2610.11655.md),
 [2609.00196#C6](../../papers/2609.00196.md), [2610.36469#C6](../../papers/2610.36469.md)). That the gain in improving itself
-grows from round to round has not been shown by anyone we read. Our own test on a 0.5B model is described
-[below](#our-experiment).
+grows from round to round has not been shown by anyone we read. Our own test on a 0.5B model was stopped after its pilots
+and does not answer the question ([below](#our-experiment)).
 
 ## Hypotheses
 
