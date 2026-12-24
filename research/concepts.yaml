@@ -169,3 +169,78 @@ harness-specificity:
   aliases: [interface shift, prompt-format sensitivity, harness-model compatibility]
   definition: A trained model losing its gain, or falling below the original, when the prompt, tools or interface differ from those of its training.
   related: [harness-weight-co-training, harness-internalization, held-out-generalization]
+cost-per-solved-task:
+  name: Cost per solved task
+  aliases: [cost per completed task, cost of pass, cost per benchmark, dollars per task]
+  definition: What is spent on tokens, retries included, divided by the tasks that end up solved, as against the price of a token.
+  related: [reasoning-effort, quality-adjusted-price, matched-budget-control]
+quality-adjusted-price:
+  name: Quality-adjusted price
+  aliases: [price at fixed capability, hedonic price index, price decline]
+  definition: How the price of model output moves over time once the ability of the model is held fixed.
+  related: [cost-per-solved-task, serving-cost, benchmark-validity]
+serving-cost:
+  name: Serving cost
+  aliases: [inference cost, cost per token, KV cache, prefix caching, inference efficiency]
+  definition: What it costs whoever runs a model to produce a token, which a list price does not show.
+  related: [quality-adjusted-price, cost-per-solved-task]
+reasoning-effort:
+  name: Reasoning effort
+  aliases: [thinking budget, effort level, reasoning length control, tokens per task]
+  definition: How many tokens a model spends on a task, set by the user or learned in training, and what each further token buys.
+  related: [cost-per-solved-task, decoding-baseline]
+capability-growth:
+  name: Growth of capability over time
+  aliases: [time horizon, doubling time, capabilities index, acceleration of progress]
+  definition: How fast the best models improve on a common scale, and whether that scale and its fit support a rate.
+  related: [benchmark-validity, analytic-flexibility, recursive-self-improvement]
+post-training-share:
+  name: Compute share of post-training
+  aliases: [RL compute, pretraining to RL allocation, training compute accounting]
+  definition: How much compute supervised tuning, RL and distillation take next to pretraining, and what ability they add for it.
+  related: [agentic-rl, on-policy-distillation]
+specialist-merging:
+  name: Merging specialists
+  aliases: [multi-teacher distillation, capability merging, weight merging]
+  definition: Training one model per domain and bringing their abilities together in a single one, by distillation or by averaging weights.
+  related: [on-policy-distillation, post-training-share]
+agent-memory:
+  name: Agent memory
+  aliases: [experience memory, memory system, file store, learning from experience]
+  definition: What an agent writes down outside its weights during earlier work and reads again later, as distinct from keeping the raw history or updating the weights.
+  related: [continual-learning, test-time-adaptation]
+test-time-adaptation:
+  name: Learning after deployment
+  aliases: [test-time training, online weight updates, test-time learning, in-context replay]
+  definition: Changing how a model behaves on a stream of tasks while it works, by updating weights or by replaying earlier attempts in context.
+  related: [continual-learning, agent-memory]
+agent-teams:
+  name: Agent teams
+  aliases: [multi-agent systems, swarms, sub-agents, orchestration]
+  definition: Several agents that share one task, as distinct from separate attempts of which the best is kept.
+  related: [matched-budget-control]
+agent-skills:
+  name: Agent skills
+  aliases: [skill files, SKILL.md, instruction files, AGENTS.md]
+  definition: Written procedures or instructions that a harness loads into the context of an unchanged model.
+  related: [harness-optimization, harness-transfer]
+harness-transfer:
+  name: Harness transfer
+  aliases: [harness portability, cross-model transfer, scaffold staleness]
+  definition: Whether a harness or skill made with one model keeps its gain with another model or with a later version.
+  related: [harness-specificity, harness-optimization, agent-skills]
+dense-reward:
+  name: Dense training signal
+  aliases: [process reward, step reward, credit assignment, token-level supervision]
+  definition: Feedback on the steps or tokens of an attempt and not only on its outcome.
+  related: [agentic-rl, on-policy-distillation, verification-signal]
+context-compaction:
+  name: Context compaction
+  aliases: [context compression, self-summary, context reset, context engineering]
+  definition: Replacing part of a long history by a summary or a shorter form so that the work can go on within the window.
+  related: [agent-memory, harness-optimization]
+curriculum-selection:
+  name: Choice of training tasks
+  aliases: [prompt selection, curriculum, difficulty filtering, task rewriting]
+  definition: Picking or rewriting the tasks a model trains on to suit what it can already do.
+  related: [agentic-rl, executable-environments, self-play-tasks]

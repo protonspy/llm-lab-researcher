@@ -1,0 +1,123 @@
+{
+ "all language models": {
+  "2026 Oct-Dec": 28937,
+  "2026 Apr-Jun": 30376,
+  "2025 Oct-Dec": 22622
+ },
+ "language agents": {
+  "2026 Oct-Dec": 7696,
+  "2026 Apr-Jun": 6672,
+  "2025 Oct-Dec": 3747
+ },
+ "agents trained by RL": {
+  "2026 Oct-Dec": 531,
+  "2025 Oct-Dec": 374
+ },
+ "RL for reasoning": {
+  "2026 Oct-Dec": 1012,
+  "2025 Oct-Dec": 525,
+  "2026 Apr-Jun": 997
+ },
+ "self-improvement": {
+  "2026 Oct-Dec": 451,
+  "2026 Apr-Jun": 339,
+  "2025 Oct-Dec": 158
+ },
+ "agent harness": {
+  "2026 Oct-Dec": 937,
+  "2026 Apr-Jun": 420,
+  "2025 Oct-Dec": 238
+ },
+ "automated research": {
+  "2026 Apr-Jun": 226,
+  "2025 Oct-Dec": 85,
+  "2026 Oct-Dec": 303
+ },
+ "agent memory": {
+  "2025 Oct-Dec": 100,
+  "2026 Apr-Jun": 265
+ },
+ "continual learning of language models": {
+  "2026 Apr-Jun": 104,
+  "2025 Oct-Dec": 71,
+  "2026 Oct-Dec": 107
+ },
+ "test-time training": {
+  "2026 Oct-Dec": 83,
+  "2025 Oct-Dec": 31
+ },
+ "world models": {
+  "2026 Oct-Dec": 1602,
+  "2026 Apr-Jun": 720,
+  "2025 Oct-Dec": 379
+ },
+ "vision-language-action": {
+  "2026 Oct-Dec": 1295,
+  "2026 Apr-Jun": 642,
+  "2025 Oct-Dec": 291
+ },
+ "test-time compute": {
+  "2026 Oct-Dec": 165,
+  "2026 Apr-Jun": 209,
+  "2025 Oct-Dec": 189
+ },
+ "self- and on-policy distillation": {
+  "2026 Oct-Dec": 306,
+  "2026 Apr-Jun": 176,
+  "2025 Oct-Dec": 29
+ },
+ "diffusion language models": {
+  "2026 Apr-Jun": 191,
+  "2025 Oct-Dec": 77,
+  "2026 Oct-Dec": 230
+ },
+ "reward hacking": {
+  "2026 Apr-Jun": 149,
+  "2025 Oct-Dec": 70,
+  "2026 Oct-Dec": 145
+ },
+ "RL environments": {
+  "2026 Oct-Dec": 45,
+  "2025 Oct-Dec": 21,
+  "2026 Apr-Jun": 58
+ },
+ "rubric rewards": {
+  "2026 Apr-Jun": 54,
+  "2025 Oct-Dec": 18,
+  "2026 Oct-Dec": 34
+ },
+ "asynchronous RL": {
+  "2026 Oct-Dec": 17,
+  "2026 Apr-Jun": 10,
+  "2025 Oct-Dec": 7
+ },
+ "long-horizon agents": {
+  "2026 Apr-Jun": 393,
+  "2025 Oct-Dec": 126,
+  "2026 Oct-Dec": 445
+ },
+ "multi-agent systems": {
+  "2026 Oct-Dec": 1444,
+  "2026 Apr-Jun": 1827,
+  "2025 Oct-Dec": 1137
+ },
+ "computer use": {
+  "2026 Oct-Dec": 65,
+  "2025 Oct-Dec": 44,
+  "2026 Apr-Jun": 74
+ },
+ "agent skills": {
+  "2026 Oct-Dec": 139,
+  "2026 Apr-Jun": 148,
+  "2025 Oct-Dec": 7
+ },
+ "context engineering": {
+  "2026 Oct-Dec": 111,
+  "2026 Apr-Jun": 91,
+  "2025 Oct-Dec": 54
+ },
+ "prompt injection": {
+  "2026 Oct-Dec": 346,
+  "2025 Oct-Dec": 136
+ }
+}
