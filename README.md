@@ -132,7 +132,7 @@ uv run train compare <slug>
 | [Self-distillation and recursive self-improvement](research/topics/self-distillation-rsi/README.md) | When does a model's own output carry enough signal to improve it, and can that loop compound? |
 | [Training a small model that improves its own harness and weights](research/topics/harness-weight-loop/README.md) | When a small model improves both its harness and its weights, which one carries the gain? |
 | [How frontier labs raised capability and held cost down in 2026](research/topics/capability-and-cost-2026/README.md) | How did Anthropic, OpenAI and DeepSeek do it, and what can a small lab use? |
-| [The main trend in AI research](research/topics/frontier-trends/README.md) | Where do the papers of 2026 go? A count only, narrowed to the topic above. |
+| [The main trends in training, agents and harness](research/topics/frontier-trends/README.md) | Which directions is research moving into, and which keep their gains once cost and tasks are matched? |
 
 ## Layout
 
