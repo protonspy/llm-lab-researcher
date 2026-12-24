@@ -329,7 +329,7 @@ The hypotheses H1 to H5 were committed before any paper of this topic was read. 
   papers and the two boards. The topic came out of a [count of research directions](../frontier-trends/README.md).
 - **Reading and audit.** Every note written for this topic was audited against its paper by an agent that did not write
   it. The notes on 2610.00890, 2609.26457 and other earlier papers come from previous surveys of this base. Of 132 claims
-  in 22 notes whose audit we counted, 59 were narrowed, corrected or removed, mostly because they reached further than the
+  in 22 notes whose audit we counted, 61 were narrowed, corrected or removed, mostly because they reached further than the
   paper. This dossier was audited the same way, against the claims, the data and the web pages. That recomputed every
   number of the table and changed the Answer, the headings of H1, H2 and H5, and the list for small labs.
 - **Challenge.** Five challengers: two for H2, who did not see each other, and one each for H1, H4 and H5. They kept H2
