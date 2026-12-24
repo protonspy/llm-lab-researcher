@@ -27,25 +27,38 @@ problems had been seen, except those of two-step smoke runs on eight of them.
 - *one answer*: share of answers that pass every test, at the temperature that suited that model best on `acecode-dev`;
 - *chosen*: eight answers are drawn and the first that passes the one test shown in the prompt is handed in;
 - *words*: an instruction is added to the prompt. **The harness is the words and the choice together.**
-- *solved*: problems solved at least once in eight answers.
+- *solved*: problems solved at least once in eight answers;
+- *code*: the same answers are judged again after `mend` has gone over them. It puts the usual imports in front and keeps only what
+  the answer defines. It sees no test and changes no function, so it is the part of a harness that is written in code.
 
-**Intervals.** Differences are paired by problem and by seed. Problems and seeds are resampled 10,000 times. Seven questions
-are asked, so the intervals are 99.3% wide (5% divided by seven). *Above zero* and *below zero* refer to the whole
+**Intervals.** Differences are paired by problem and by seed. Problems and seeds are resampled 10,000 times. Eight questions
+are asked, so the intervals are 99.4% wide (5% divided by eight). *Above zero* and *below zero* refer to the whole
 interval. Everything else is reported as not detected, with the interval.
 
 | Question | Compared | Supports | Contradicts |
 |---|---|---|---|
 | H1, gains add up | `grpo` at step 48 and `base`, with and without the harness | both together above harness alone and above weights alone, and the harness adds at least 75% of what it added before training | both together not above the better of the two (point estimate at or below zero) |
 | H2, substitutes | `self-harness` and `base` with the words, one answer | the words add at most half of what they added before training, with the change below zero, the trained model without words is at most 1 point below the starting model with them, and the words lose more than they lose on `passing`, which was trained without them (below zero) | the words add at least 75% of what they added before |
+| Code part, H1 against H2 | `base`, `grpo` at step 48 and `grpo-mended`, one answer, with and without *code* | H2: *code* adds at most half of what it added before, the change is below zero, and it adds less on `grpo` than on `grpo-mended` (below zero). H1: it adds at least 75% of what it added before, and both together are above each alone | neither pattern |
 | H3, the model cannot write its harness | `search-informed`, `search-blind` and `base`, one answer | informed is not above blind, and neither is above `base` | informed is above blind and above `base` |
-| H4, failures matter | `grpo` at step 48 against `passing`, one answer | above zero | below zero, or the whole interval within 1.5 points of zero |
-| H5, only sharpening | `grpo` at step 48 against `base`, one answer and solved | neither is above zero | both are above zero |
+| H4, failures matter | `grpo` at step 48 against `passing`, one answer, after *code* | above zero | below zero, or the whole interval within 1.5 points of zero |
+| H5, only sharpening | `grpo` at step 48 against `base`, one answer and solved, after *code* | neither is above zero | both are above zero |
 | H6, a better model improves better | `search-swap` against `search-informed`, starting model as solver, one answer | above zero | below zero |
 | The loop at equal samples | `search-loop` against `grpo` at step 96 and `search-informed` at round 8, one answer, each with its own words | above both | below either |
 
-**Amended on 2026-12-23, during the pilots and before any run that the rules are applied to.** The comparison with `passing` in
-H2 was added after a reviewer pointed out that a harness is worth less on any better model, because less is left to
-gain, and that the first version of the rule would have called this absorption.
+**Amended on 2026-12-23, during the pilots and before any run that the rules are applied to.**
+
+1. The comparison with `passing` in H2 was added after a reviewer pointed out that a harness is worth less on any better model,
+   because less is left to gain, and that the first version of the rule would have called this absorption.
+2. The first pilot (`grpo`, 1e-4, 32 steps) rose from 34 to 60% on `dev`, which was too much to believe, so its answers were read. In 24%
+   of its answers the starting model copies type hints such as `List[int]` from the question and does not import their names, and
+   in others it adds tests of its own that are wrong or that run into the length limit. A correct function then fails. When the
+   same answers are judged after `mend`, the starting model reaches 54% and the trained one stays at 60%. Of a gain of 25.9
+   points, 6.0 [1.2, 10.6] are left (95%, one seed, `dev`). Therefore every answer is now scored both ways; the question on the
+   code part and the arm `grpo-mended` were added; and H4 and H5, which ask what the model is able to solve, are decided
+   after `mend`. The questions on the harness are still decided on answers as written, because this defect is what a
+   harness can mend. `mend` was written after seeing answers to `dev` problems and none to `test` problems. It
+   breaks none of the 857 reference solutions that pass without it.
 
 **Placebo.** If `shuffled` is above `base`, or `grpo` is not above `shuffled`, no gain of `grpo` is credited to the verdicts.
 
@@ -69,6 +82,7 @@ tested and is reported so.
 |---|---|
 | `base` | nothing; its seeds repeat the measurement |
 | `grpo` | right answers up, wrong answers down, relative to the same problem |
+| `grpo-mended` | as `grpo`, with every answer judged after `mend`: trained inside the code part of the harness |
 | `passing` | right answers up |
 | `shuffled` | as `grpo`, with verdicts dealt out at random within each problem |
 | `self-harness` | answers drawn with the words and kept by the shown test alone, learned without the words |
@@ -89,7 +103,7 @@ again in every round, so that one lucky measurement does not decide.
 becomes `harness.txt`, the words that every model is scored with. (3) The weights. (4) `search-swap` and `search-loop`.
 
 **Pilots.** 32 steps at 1e-4 and 3e-4 for `grpo`, `passing` and `self-distill`, one seed, scored on `dev` only. The better rate
-is used; `shuffled` takes that of `grpo` and `self-harness` that of `passing`. All six are reported.
+is used; `shuffled` and `grpo-mended` take that of `grpo`, and `self-harness` that of `passing`. All six are reported.
 
 ## Baselines
 
@@ -99,6 +113,6 @@ fail the shown test: asking again, and showing the model a failed answer.
 
 ## Cost
 
-One RTX 3060 with 12 GB. About 1 hour for the pilots, 3 hours for the searches and 7 hours for the weights: 11 hours in all.
+One RTX 3060 with 12 GB. About 1 hour for the pilots, 3 hours for the searches and 9 hours for the weights: 13 hours in all.
 
 ## Result

@@ -44,6 +44,7 @@ class Method:
     learn: str = "passing"
     # Who accepts an answer. tests: all of its tests. shown: only the tests in the prompt, which the
     # model can run by itself. shuffled: verdicts dealt out at random within each problem.
+    # mended: all tests, after the code part of the harness has gone over the answer.
     verdict: str = "tests"
     # False samples from the starting model at every step instead of the one being trained.
     refresh: bool = True
@@ -188,8 +189,8 @@ def validate(config: Config) -> None:
         raise ConfigError("method.source must be online, reference or self")
     if method.learn not in ("passing", "group", "hint"):
         raise ConfigError("method.learn must be passing, group or hint")
-    if method.verdict not in ("tests", "shown", "shuffled"):
-        raise ConfigError("method.verdict must be tests, shown or shuffled")
+    if method.verdict not in ("tests", "shown", "shuffled", "mended"):
+        raise ConfigError("method.verdict must be tests, shown, shuffled or mended")
     if method.steps and method.source != "online":
         raise ConfigError("method.steps only applies to source: online")
     if method.source == "online" and config.four_bit:

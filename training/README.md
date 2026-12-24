@@ -56,7 +56,7 @@ the samples come from the model as it is at every step:
 
 | Template | What is learned or changed | Outside signal |
 |---|---|---|
-| [`online`](configs/online.yaml) | weights, one step per batch of fresh samples | set by `verdict`: all tests, the one in the prompt, or a shuffled placebo |
+| [`online`](configs/online.yaml) | weights, one step per batch of fresh samples | set by `verdict`: all tests, all tests after `mend`, the one in the prompt, or a shuffled placebo |
 | [`search`](configs/search.yaml) | the instruction added to every problem; weights stay | the tests of `acecode-select` |
 
 `online` learns in one of three ways. `passing` imitates accepted answers. `group` also moves away from the rejected
@@ -67,6 +67,11 @@ answer. All three see the same problems in the same order for the same seed, so 
 Both score a model in two ways, each at the temperature that suits it on the development set: `single`, one
 answer, and `several`, where the harness hands in the first of eight answers that passes the test shown in the
 prompt. Results keep every problem's outcome, so that arms can be compared problem by problem.
+
+Every answer is also judged after `mend` has put the usual imports in front and dropped all but its definitions
+(`mended`). Compare both before crediting a gain to better programming: the 0.5B model often copies type hints
+without importing their names, and in a pilot most of what training added was that one line. `verdict: mended` trains
+on the second verdict.
 
 `method.restart: true` trains a fresh copy of the starting model in every round, on the previous
 round's samples. That separates a teacher that got better at teaching from a student that was simply

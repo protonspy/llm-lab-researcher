@@ -59,15 +59,19 @@ class Bench:
     ) -> dict[str, Any]:
         prompts = [with_instruction(problem, instruction) for problem in problems]
         answers = self.draw(prompts, samples, heat, adapter)
-        verdicts = judge(problems, answers)
+        verdicts = judge(problems, answers, mending=True)
         if label:
             write_rows(self.work / f"{label}.jsonl", rows(problems, answers, verdicts))
         picks = min(self.config.evaluation.picks, samples)
         summary = summarise(problems, answers, verdicts, picks)
         # Kept for every problem, because runs are compared problem by problem.
-        passes = [sum(verdict.passed for verdict in group) for group in verdicts]
-        chosen = [int(pick(group[:picks])) for group in verdicts]
-        return {"temperature": heat, **summary, "passes": passes, "chosen": chosen}
+        each = {
+            "passes": [sum(verdict.passed for verdict in group) for group in verdicts],
+            "chosen": [int(pick(group[:picks])) for group in verdicts],
+            "mended": [sum(verdict.mended for verdict in group) for group in verdicts],
+            "mended_chosen": [int(pick(group[:picks], mended=True)) for group in verdicts],
+        }
+        return {"temperature": heat, **summary, **each}
 
     def heats(self) -> tuple[float, ...]:
         return self.config.evaluation.temperatures or (self.config.evaluation.temperature,)
@@ -90,7 +94,7 @@ class Bench:
         curve = [self.score(problems, 4, heat, adapter, instruction) for heat in self.heats()]
         single = max(curve, key=lambda s: s["pass_rate"])["temperature"]
         several = max(curve, key=lambda s: s["picked"])["temperature"]
-        lists = ("passes", "chosen")
+        lists = ("passes", "chosen", "mended", "mended_chosen")
         result: dict[str, Any] = {
             "dev": {name: [{k: v for k, v in s.items() if k not in lists} for s in curve]},
             "test": {},
@@ -135,7 +139,7 @@ def rows(
     problems: list[Problem], answers: list[list[Answer]], verdicts: list[list[Verdict]]
 ) -> list[dict[str, Any]]:
     return [
-        {"id": p.id, "passed": v.passed, "shown": v.shown, "text": a.text, "finished": a.finished}
+        {"id": p.id, **dataclasses.asdict(v), "text": a.text, "finished": a.finished}
         for p, group, judged in zip(problems, answers, verdicts, strict=True)
         for a, v in zip(group, judged, strict=True)
     ]
@@ -148,6 +152,8 @@ def accepted(verdicts: list[Verdict], kind: str, dice: random.Random) -> list[bo
     """Which answers of one problem count as good."""
     if kind == "shown":
         return [verdict.shown for verdict in verdicts]
+    if kind == "mended":
+        return [verdict.mended for verdict in verdicts]
     good = [verdict.passed for verdict in verdicts]
     if kind == "shuffled":
         dice.shuffle(good)
@@ -285,7 +291,7 @@ def train_online(
                 adapter=name if step and method.refresh else None,
             )
             clock.append(time.monotonic())
-            verdicts = judge(batch, answers)
+            verdicts = judge(batch, answers, mending=method.verdict == "mended")
             clock.append(time.monotonic())
             good = [accepted(group, method.verdict, dice) for group in verdicts]
             report = learner.step(lessons(server, batch, answers, good, method.learn))

@@ -13,7 +13,7 @@ import numpy as np
 
 SEEDS = (0, 1, 2)
 DRAWS = 10_000
-WIDTH = 1 - 0.05 / 7
+WIDTH = 1 - 0.05 / 8
 TEST, WORDS = "acecode-test", "acecode-test with harness"
 
 
@@ -27,8 +27,14 @@ class Results:
         self.problems = dice.integers(0, count, (DRAWS, count))
         self.seeds = dice.integers(0, len(SEEDS), (DRAWS, len(SEEDS)))
 
-    def get(self, name: str, measure: str, words: bool = False, stage: str = "") -> np.ndarray:
-        """One row per seed and one column per problem, between 0 and 1."""
+    def get(
+        self, name: str, measure: str, words: bool = False, stage: str = "", code: bool = False
+    ) -> np.ndarray:
+        """One row per seed and one column per problem, between 0 and 1.
+
+        ``code`` reads the scores of the same answers after the code part of the harness.
+        """
+        passes, chosen = ("mended", "mended_chosen") if code else ("passes", "chosen")
         rows = []
         for seed in SEEDS:
             run = self.runs[f"{name}-s{seed}"]
@@ -37,9 +43,9 @@ class Results:
             one, eight = scores["single"], scores["several"]
             rows.append(
                 {
-                    "one": lambda one=one: np.array(one["passes"]) / one["samples"],
-                    "chosen": lambda eight=eight: np.array(eight["chosen"], float),
-                    "solved": lambda eight=eight: np.array(eight["passes"]) > 0,
+                    "one": lambda one=one: np.array(one[passes]) / one["samples"],
+                    "chosen": lambda eight=eight: np.array(eight[chosen], float),
+                    "solved": lambda eight=eight: np.array(eight[passes]) > 0,
                 }[measure]()
             )
         return np.stack(rows).astype(float)
@@ -74,19 +80,24 @@ def decide(r: Results) -> dict[str, str]:
         show(label, found)
         return found
 
-    print("Scores (mean of the seeds, %): one answer | chosen | solved | with the words: same")
-    arms = [("base", ""), ("grpo", "48"), ("grpo", ""), ("passing", ""), ("shuffled", "")]
+    print("Scores (mean of the seeds, %): one answer | chosen | solved, as written, then with the")
+    print("words, then after the code part, then with both")
+    arms = [("base", ""), ("grpo", "48"), ("grpo", ""), ("grpo-mended", ""), ("passing", "")]
+    arms += [("shuffled", "")]
     arms += [("self-harness", ""), ("self-distill", "")]
     for name, stage in arms:
         cells = [
-            100 * r.get(name, m, w, stage).mean() for w in (False, True) for m in
-            ("one", "chosen", "solved")
+            100 * r.get(name, m, w, stage, c).mean() for c in (False, True)
+            for w in (False, True) for m in ("one", "chosen", "solved")
         ]  # fmt: skip
         print(f"  {name + ' ' + stage:<18}" + " ".join(f"{cell:6.1f}" for cell in cells))
     searches = [(f"search-{k}", s) for k, s in (("informed", "4"), ("informed", ""), ("blind", ""),
                 ("list", ""), ("swap", ""), ("loop", ""))]  # fmt: skip
     for name, stage in searches:
-        cells = [100 * r.get(name, m, False, stage).mean() for m in ("one", "chosen", "solved")]
+        cells = [
+            100 * r.get(name, m, False, stage, c).mean() for c in (False, True)
+            for m in ("one", "chosen", "solved")
+        ]  # fmt: skip
         print(f"  {name + ' ' + stage:<18}" + " ".join(f"{cell:6.1f}" for cell in cells))
 
     print("\nPlacebo")
@@ -95,6 +106,31 @@ def decide(r: Results) -> dict[str, str]:
     credited = placebo[1] <= 0 and real[1] > 0
     verdicts["placebo"] = "verdicts matter" if credited else "gain not credited to the verdicts"
     print(f"  => {verdicts['placebo']}\n")
+
+    print("The code part of the harness, one answer")
+    base_code = r.get("base", "one", code=True)
+    grpo_code = r.get("grpo", "one", stage="48", code=True)
+    inside, inside_code = r.get("grpo-mended", "one"), r.get("grpo-mended", "one", code=True)
+    before = difference("code on the starting weights", base_code, base)
+    after = difference("code on grpo, trained without it", grpo_code, grpo)
+    difference("code on grpo-mended, trained inside it", inside_code, inside)
+    shrink = r.interval((grpo_code - grpo) - (base_code - base))
+    show("change in what it adds, trained without it", shrink)
+    signal = r.interval((grpo_code - grpo) - (inside_code - inside))
+    show("trained without it - trained inside it", signal)
+    over_code = difference("weights and code - code alone", grpo_code, base_code)
+    over_weights = difference("weights and code - weights alone", grpo_code, grpo)
+    difference("trained inside it - trained without it, both with code", inside_code, grpo_code)
+    if before[1] <= 0:
+        verdicts["code"] = "cannot be tested, the code part does not help"
+        print(f"  => code: {verdicts['code']}\n")
+    else:
+        learned = after[0] <= 0.5 * before[0] and shrink[2] < 0 and signal[2] < 0
+        adds = after[0] >= 0.75 * before[0] and over_code[1] > 0 and over_weights[1] > 0
+        verdicts["code"] = (
+            "training learned it (H2)" if learned else "adds up (H1)" if adds else "not detected"
+        )
+        print(f"  => code: {verdicts['code']}\n")
 
     print("H1, gains add up (harness = words and choice)")
     harness = r.get("base", "chosen", words=True)
@@ -138,19 +174,23 @@ def decide(r: Results) -> dict[str, str]:
     gap = difference("informed - blind", informed, blind)
     gains = [difference("informed - base", informed, base), difference("blind - base", blind, base)]
     difference("written by hand - base", r.get("search-list", "one"), base)
+    difference("informed, after the code part - base, after it",
+               r.get("search-informed", "one", stage="4", code=True), base_code)  # fmt: skip
     unable = gap[1] <= 0 and all(gain[1] <= 0 for gain in gains)
     tell("H3", unable, gap[1] > 0 and gains[0][1] > 0)
 
-    print("H4, failures matter")
-    gap = difference("grpo - passing", grpo, r.get("passing", "one"))
+    print("H4, failures matter (after the code part)")
+    difference("grpo - passing, as written", grpo, r.get("passing", "one"))
+    gap = difference("grpo - passing", grpo_code, r.get("passing", "one", code=True))
     tell("H4", gap[1] > 0, gap[2] < 0 or (gap[1] > -1.5 and gap[2] < 1.5))
 
-    print("H5, only sharpening")
-    first = difference("grpo - base, one answer", grpo, base)
+    print("H5, only sharpening (after the code part)")
+    difference("grpo - base, one answer, as written", grpo, base)
+    first = difference("grpo - base, one answer", grpo_code, base_code)
     solved = difference(
         "grpo - base, solved in eight",
-        r.get("grpo", "solved", stage="48"),
-        r.get("base", "solved"),
+        r.get("grpo", "solved", stage="48", code=True),
+        r.get("base", "solved", code=True),
     )
     tell("H5", first[1] <= 0 and solved[1] <= 0, first[1] > 0 and solved[1] > 0)
 

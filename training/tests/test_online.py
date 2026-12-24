@@ -96,6 +96,37 @@ def test_judge_runs_each_program_once_and_tells_shown_tests_apart(sandbox):
     assert [len(programs) for programs in sandbox] == [6]
 
 
+def runs(code):
+    names = {}
+    exec(harness.mend(code), names)  # noqa: S102
+    return names
+
+
+def test_mending_imports_what_type_hints_need_and_drops_the_answers_own_tests():
+    code = "LIMIT = 2\ndef f(xs: List[int]) -> int:\n    return LIMIT\n"
+    assert runs(code)["f"]([]) == 2
+    assert runs(code + "def check():\n    assert f([]) == 3\ncheck()")["f"]([]) == 2
+    assert runs(code + "x = f([])\nassert x == 3\nprint(x)")["f"]([]) == 2
+    assert runs(code + "assert f([1, 2")["f"]([]) == 2
+    assert runs("from __future__ import annotations\n" + code)["f"]([]) == 2
+
+
+def test_mending_changes_no_function_and_survives_what_is_not_code():
+    wrong = "def f(x):\n    return x + 1"
+    assert harness.mend(wrong).endswith(wrong)
+    assert harness.mend("def (") == "def ("
+
+
+def test_mended_answers_are_judged_beside_the_original_ones(monkeypatch):
+    monkeypatch.setattr(harness, "run_programs", lambda ps: ["from typing" in p for p in ps])
+    group = [[answer("def f(): pass")]]
+    assert harness.judge([PROBLEM], group) == [[Verdict(False, False)]]
+    ((verdict,),) = harness.judge([PROBLEM], group, mending=True)
+    assert verdict == Verdict(False, False, True, True)
+    assert harness.pick([verdict]) is False
+    assert harness.pick([verdict], mended=True) is True
+
+
 def test_pick_trusts_only_the_shown_tests():
     assert harness.pick([WRONG, RIGHT]) is True
     assert harness.pick([FOOLED, RIGHT]) is False
@@ -139,6 +170,7 @@ def test_verdict_kinds():
     group = [RIGHT, FOOLED, WRONG, WRONG]
     assert online.accepted(group, "tests", dice) == [True, False, False, False]
     assert online.accepted(group, "shown", dice) == [True, True, False, False]
+    assert online.accepted([Verdict(False, False, True)], "mended", dice) == [True]
     dealt = [online.accepted(group, "shuffled", dice) for _ in range(40)]
     assert all(sum(marks) == 1 for marks in dealt)
     assert len({tuple(marks) for marks in dealt}) == 4
@@ -254,7 +286,7 @@ def test_the_server_must_hold_the_model_being_trained(monkeypatch):
     [
         ("method: {source: self, steps: 3}", "only applies to source: online"),
         ("method: {source: online, learn: x}", "passing, group or hint"),
-        ("method: {source: online, verdict: x}", "tests, shown or shuffled"),
+        ("method: {source: online, verdict: x}", "tests, shown, shuffled or mended"),
         ("search: {propose: x}", "informed, blind or list"),
         ("search: {propose: blind, data: acecode-test}", "cannot be used to choose"),
         ("four_bit: true\nmethod: {source: online}", "four_bit is not supported"),

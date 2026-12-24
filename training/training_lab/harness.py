@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ast
 from collections.abc import Callable
 from dataclasses import dataclass
 from statistics import fmean
@@ -17,26 +18,76 @@ Draw = Callable[[list[str], int], list[list[Answer]]]
 class Verdict:
     passed: bool  # every test
     shown: bool  # the tests that the prompt shows, which a harness may look at
+    mended: bool = False  # every test, once ``mend`` has gone over the answer
+    mended_shown: bool = False
+
+
+USUAL_IMPORTS = """\
+import bisect, copy, datetime, functools, heapq, itertools, json, math, operator, random, re, string
+from typing import *
+from collections import *
+"""
+DEFINITIONS = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Import, ast.ImportFrom)
+
+
+def mend(code: str) -> str:
+    """The answer with the usual imports in front and nothing kept but what it defines.
+
+    A small model often copies type hints from the question without importing their names, and adds
+    tests of its own that are wrong. Either makes a correct function fail. This is the part of a
+    harness that is written in code: it looks at no test and changes no function.
+    """
+    lines = code.split("\n")
+    for end in range(len(lines), 0, -1):
+        try:  # an answer that was cut off is read up to the last line where it is still valid
+            body = ast.parse("\n".join(lines[:end])).body
+            break
+        except (SyntaxError, ValueError, RecursionError, MemoryError):
+            continue
+    else:
+        return code
+    own = {node.name for node in body if isinstance(node, DEFINITIONS[:3])}
+
+    def constant(node: ast.stmt) -> bool:
+        called = {n.func.id for n in ast.walk(node)
+                  if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)}  # fmt: skip
+        return isinstance(node, ast.Assign | ast.AnnAssign) and not called & own
+
+    def future(node: ast.stmt) -> bool:
+        return isinstance(node, ast.ImportFrom) and node.module == "__future__"
+
+    kept = [node for node in body if isinstance(node, DEFINITIONS) or constant(node)]
+    first = [ast.unparse(node) for node in kept if future(node)]
+    return "\n".join([*first, USUAL_IMPORTS, *(ast.unparse(n) for n in kept if not future(n))])
 
 
 def with_instruction(problem: Problem, instruction: str) -> str:
     return f"{problem.prompt}\n\n{instruction}" if instruction else problem.prompt
 
 
-def judge(problems: list[Problem], answers: list[list[Answer]]) -> list[list[Verdict]]:
+def judge(
+    problems: list[Problem], answers: list[list[Answer]], mending: bool = False
+) -> list[list[Verdict]]:
     """Run every distinct program once with all tests and once with the shown ones alone.
 
-    Both go in one batch, so that endless loops are waited for once and not twice.
+    With ``mending`` the mended form of every answer is judged as well. All programs go in one
+    batch, so that endless loops are waited for once.
     """
     codes = [[extract_code(answer.text) for answer in group] for group in answers]
+    mended = {code: mend(code) for group in codes for code in group} if mending else {}
     pairs = [(p, code) for p, group in zip(problems, codes, strict=True) for code in group]
+    pairs += [(p, mended[code]) for p, code in pairs if mending]
     programs = {p.program(code) for p, code in pairs}
     programs |= {p.public_program(code) for p, code in pairs if p.public}
     ended = _run(programs)
 
-    def verdict(problem: Problem, code: str) -> Verdict:
+    def ends(problem: Problem, code: str) -> tuple[bool, bool]:
         passed = ended[problem.program(code)]
-        return Verdict(passed, passed or ended.get(problem.public_program(code), False))
+        return passed, passed or ended.get(problem.public_program(code), False)
+
+    def verdict(problem: Problem, code: str) -> Verdict:
+        after = ends(problem, mended[code]) if mending else (False, False)
+        return Verdict(*ends(problem, code), *after)
 
     return [[verdict(p, code) for code in group] for p, group in zip(problems, codes, strict=True)]
 
@@ -46,8 +97,10 @@ def _run(programs: set[str]) -> dict[str, bool]:
     return dict(zip(ordered, run_programs(ordered), strict=True))
 
 
-def pick(group: list[Verdict]) -> bool:
+def pick(group: list[Verdict], mended: bool = False) -> bool:
     """Whether the harness would hand in a right answer: its first that passes the shown tests."""
+    if mended:
+        return next((v.mended for v in group if v.mended_shown), group[0].mended)
     return next((verdict.passed for verdict in group if verdict.shown), group[0].passed)
 
 
@@ -65,6 +118,7 @@ def summarise(
         "picked": fmean(fmean(chunk) for chunk in chunks) if all(chunks) else 0.0,
         "solved_by_any": fmean(any(v.passed for v in group) for group in verdicts),
         "shown_rate": fmean(fmean(v.shown for v in group) for group in verdicts),
+        "mended_rate": fmean(fmean(v.mended for v in group) for group in verdicts),
         "distinct": fmean(
             len({shape(extract_code(answer.text)) for answer in group}) / len(group)
             for group in answers
