@@ -31,3 +31,40 @@ hypotheses:
 ---
 
 # The main trend in AI research, and the most promising one
+
+**Narrowed on 2026-12-24, before any paper was read for it.** The question became [how frontier labs raised capability and held
+cost down in 2026](../capability-and-cost-2026/README.md). The five hypotheses here stay open: only a count was made, and a
+count shows where papers go and not which direction is right.
+
+## What was counted
+
+[`count.py`](count.py) looks up fixed words in the titles and abstracts of arXiv papers known to OpenAlex. The words were chosen before
+counting. The last column divides the growth of a direction by the growth of all language model papers (from 8,425 to 18,239),
+so 1.0 means that it kept its share.
+
+| Direction | Oct–Dec 2025 | Oct–Dec 2026 | Change in share |
+|---|---|---|---|
+| Self- and on-policy distillation | 14 | 294 | 9.7 |
+| Diffusion language models | 23 | 218 | 4.4 |
+| Agent harness | 106 | 821 | 3.6 |
+| Vision-language-action models | 169 | 1,278 | 3.5 |
+| Automated research | 34 | 244 | 3.3 |
+| World models | 212 | 1,486 | 3.2 |
+| Agent memory | 48 | 237 | 2.3 |
+| RL for reasoning | 209 | 998 | 2.2 |
+| Test-time training | 18 | 78 | 2.0 |
+| Language agents | 1,574 | 5,725 | 1.7 |
+| Reward hacking | 38 | 133 | 1.6 |
+| Video generation | 312 | 802 | 1.2 |
+| Continual learning of language models | 37 | 94 | 1.2 |
+| Interpretability | 68 | 146 | 1.0 |
+| Test-time compute | 102 | 155 | 0.7 |
+
+Language agents are by far the largest direction counted and still gain share. The steepest growth is in small directions with a
+recent name, and part of it is the name spreading: a paper that did the same thing in 2025 without the word is not counted.
+RL for reasoning stopped growing within 2026 (1,009 papers in April to June, 998 in October to December).
+
+**Limits.** The service refused some requests, so two directions lack a figure and are left out: agents trained by RL (447
+papers in the last window) and self-improvement (281 in April to June 2026, against 84 in October to December 2025).
+OpenAlex may know recent papers less completely. World models, vision-language-action, video generation, RL for reasoning, automated research,
+test-time training, diffusion language models and reward hacking are counted without requiring a word for language models, so their column compares growth and not a true share.
