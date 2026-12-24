@@ -175,7 +175,7 @@ has published accepted improvements per researcher or per GPU-hour, which is wha
 
 ### H5, the premise is wrong: disputed, wrong on fixed tasks and right at the top
 **On fixed tasks its main prediction failed.** Cost per solved task fell; see the table above. On 77 long tasks it also fell in three of four
-pairs of successive models ([2610.14146#C2](../../papers/2610.14146.md)).
+pairs of successive models, all below the frontier, with costs that are partly extrapolated ([2610.14146#C2](../../papers/2610.14146.md)).
 
 **What survives: the best model of the day costs more.** On users' own tasks it cost 5.5 times more in December than in July, while confirmed
 completion went from 85% to 91% ([2612.27331#C1](../../papers/2612.27331.md), [#C3](../../papers/2612.27331.md)). The study does not separate harder tasks, longer
@@ -183,9 +183,8 @@ sessions, price and tokens ([#C6](../../papers/2612.27331.md)). Until late 2025 
 ([2511.23455#C2](../../papers/2511.23455.md)). In one agent test with a fixed harness a solved task went from $0.70 with GPT-5 to $1.95 with GPT-6 Astra ([2604.22750#C1](../../papers/2604.22750.md)). More effort on the
 same model multiplies the cost of the same solved tasks 2.5 to 5 times ([2610.34491#C1](../../papers/2610.34491.md)).
 
-**The mechanism is often the reverse of what H5 says.** Where the frontier got dearer, the price of a token rose more than their number: GPT-6 Astra
-costs 5.4 times as much per solved long task as GPT-5.6 Sol, on similar tokens ([2610.14146#C1](../../papers/2610.14146.md), without cache discounts).
-Claude Fable 5.2 is the exception, with four times the tokens of Fable 5.
+**More tokens are not always the reason.** GPT-6 Astra used the fewest tokens of the twelve models in that same test and was still the second dearest per task
+([2604.22750#C1](../../papers/2604.22750.md)), because its tokens cost more. Claude Fable 5.2 is the opposite case, with four times the tokens of Fable 5.
 
 ### H6, more compute and staff: open
 Added after the challenge. Training compute of frontier models grows about [5 times a year](https://epoch.ai/trends). Among the models that
@@ -276,8 +275,8 @@ The hypotheses H1 to H5 were committed before any paper of this topic was read. 
 
 - **Finding.** Searches on alphaXiv, the web pages of the labs, METR and Epoch, and what the challengers brought in: nine papers and
   the two boards. The topic came out of a [count of research directions](../frontier-trends/README.md).
-- **Reading and audit.** Every note cited here was audited against its paper by an agent that did not write it. Of 114 claims in 19 notes whose audit we
-  counted, 53 were narrowed, corrected or removed, mostly because they reached further than the paper.
+- **Reading and audit.** Every note cited here was audited against its paper by an agent that did not write it. Of 132 claims in 22 notes whose audit we
+  counted, 59 were narrowed, corrected or removed, mostly because they reached further than the paper.
 - **Challenge.** Five challengers: two for H2, who did not see each other, and one each for H1, H4 and H5. They moved H2 from likely to disputed,
   corrected our reading of Epoch's index, and found the boards that decided H5.
 - **Filed and not read.** Two reading agents were stopped by a safety classifier before writing notes on eight papers about architecture and
