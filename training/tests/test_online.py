@@ -93,7 +93,7 @@ def test_acecode_parts_share_no_function(monkeypatch):
 def test_judge_runs_each_program_once_and_tells_shown_tests_apart(sandbox):
     answers = [[answer("right"), answer("right"), answer("fooled"), answer("wrong")]]
     assert harness.judge([PROBLEM], answers) == [[RIGHT, RIGHT, FOOLED, WRONG]]
-    assert [len(programs) for programs in sandbox] == [3, 2]
+    assert [len(programs) for programs in sandbox] == [6]
 
 
 def test_pick_trusts_only_the_shown_tests():

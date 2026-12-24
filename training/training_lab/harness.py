@@ -24,16 +24,19 @@ def with_instruction(problem: Problem, instruction: str) -> str:
 
 
 def judge(problems: list[Problem], answers: list[list[Answer]]) -> list[list[Verdict]]:
-    """Run every distinct program once, then the shown tests alone for those that failed."""
+    """Run every distinct program once with all tests and once with the shown ones alone.
+
+    Both go in one batch, so that endless loops are waited for once and not twice.
+    """
     codes = [[extract_code(answer.text) for answer in group] for group in answers]
     pairs = [(p, code) for p, group in zip(problems, codes, strict=True) for code in group]
-    full = _run({p.program(code) for p, code in pairs})
-    failed = [(p, code) for p, code in pairs if p.public and not full[p.program(code)]]
-    shown = _run({p.public_program(code) for p, code in failed})
+    programs = {p.program(code) for p, code in pairs}
+    programs |= {p.public_program(code) for p, code in pairs if p.public}
+    ended = _run(programs)
 
     def verdict(problem: Problem, code: str) -> Verdict:
-        passed = full[problem.program(code)]
-        return Verdict(passed, passed or shown.get(problem.public_program(code), False))
+        passed = ended[problem.program(code)]
+        return Verdict(passed, passed or ended.get(problem.public_program(code), False))
 
     return [[verdict(p, code) for code in group] for p, group in zip(problems, codes, strict=True)]
 
