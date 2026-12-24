@@ -169,3 +169,38 @@ harness-specificity:
   aliases: [interface shift, prompt-format sensitivity, harness-model compatibility]
   definition: A trained model losing its gain, or falling below the original, when the prompt, tools or interface differ from those of its training.
   related: [harness-weight-co-training, harness-internalization, held-out-generalization]
+cost-per-solved-task:
+  name: Cost per solved task
+  aliases: [cost per completed task, cost of pass, cost per benchmark, dollars per task]
+  definition: What is spent on tokens, retries included, divided by the tasks that end up solved, as against the price of a token.
+  related: [reasoning-effort, quality-adjusted-price, matched-budget-control]
+quality-adjusted-price:
+  name: Quality-adjusted price
+  aliases: [price at fixed capability, hedonic price index, price decline]
+  definition: How the price of model output moves over time once the ability of the model is held fixed.
+  related: [cost-per-solved-task, serving-cost, benchmark-validity]
+serving-cost:
+  name: Serving cost
+  aliases: [inference cost, cost per token, KV cache, prefix caching, inference efficiency]
+  definition: What it costs whoever runs a model to produce a token, which a list price does not show.
+  related: [quality-adjusted-price, cost-per-solved-task]
+reasoning-effort:
+  name: Reasoning effort
+  aliases: [thinking budget, effort level, reasoning length control, tokens per task]
+  definition: How many tokens a model spends on a task, set by the user or learned in training, and what each further token buys.
+  related: [cost-per-solved-task, decoding-baseline]
+capability-growth:
+  name: Growth of capability over time
+  aliases: [time horizon, doubling time, capabilities index, acceleration of progress]
+  definition: How fast the best models improve on a common scale, and whether that scale and its fit support a rate.
+  related: [benchmark-validity, analytic-flexibility, recursive-self-improvement]
+post-training-share:
+  name: Compute share of post-training
+  aliases: [RL compute, pretraining to RL allocation, training compute accounting]
+  definition: How much compute supervised tuning, RL and distillation take next to pretraining, and what ability they add for it.
+  related: [agentic-rl, on-policy-distillation]
+specialist-merging:
+  name: Merging specialists
+  aliases: [multi-teacher distillation, capability merging, weight merging]
+  definition: Training one model per domain and bringing their abilities together in a single one, by distillation or by averaging weights.
+  related: [on-policy-distillation, post-training-share]

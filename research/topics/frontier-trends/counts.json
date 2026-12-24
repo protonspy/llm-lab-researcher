@@ -1,0 +1,106 @@
+{
+ "all computer science": {
+  "2026 Oct-Dec": 47878,
+  "2026 Apr-Jun": 41188,
+  "2025 Oct-Dec": 25149,
+  "2024 Oct-Dec": 18629
+ },
+ "all language models": {
+  "2026 Oct-Dec": 18239,
+  "2026 Apr-Jun": 16859,
+  "2025 Oct-Dec": 8425,
+  "2024 Oct-Dec": 4489
+ },
+ "language agents": {
+  "2026 Oct-Dec": 5725,
+  "2026 Apr-Jun": 4262,
+  "2025 Oct-Dec": 1574,
+  "2024 Oct-Dec": 488
+ },
+ "agents trained by RL": {
+  "2026 Oct-Dec": 447
+ },
+ "RL for reasoning": {
+  "2026 Oct-Dec": 998,
+  "2026 Apr-Jun": 1009,
+  "2025 Oct-Dec": 209,
+  "2024 Oct-Dec": 4
+ },
+ "self-improvement": {
+  "2026 Apr-Jun": 281,
+  "2025 Oct-Dec": 84,
+  "2024 Oct-Dec": 23
+ },
+ "agent harness": {
+  "2026 Oct-Dec": 821,
+  "2026 Apr-Jun": 337,
+  "2025 Oct-Dec": 106,
+  "2024 Oct-Dec": 105
+ },
+ "automated research": {
+  "2026 Oct-Dec": 244,
+  "2026 Apr-Jun": 160,
+  "2025 Oct-Dec": 34,
+  "2024 Oct-Dec": 8
+ },
+ "agent memory": {
+  "2026 Oct-Dec": 237,
+  "2026 Apr-Jun": 176,
+  "2025 Oct-Dec": 48,
+  "2024 Oct-Dec": 7
+ },
+ "continual learning of language models": {
+  "2026 Oct-Dec": 94,
+  "2026 Apr-Jun": 85,
+  "2025 Oct-Dec": 37,
+  "2024 Oct-Dec": 14
+ },
+ "test-time training": {
+  "2026 Oct-Dec": 78,
+  "2026 Apr-Jun": 50,
+  "2025 Oct-Dec": 18,
+  "2024 Oct-Dec": 9
+ },
+ "world models": {
+  "2026 Oct-Dec": 1486,
+  "2026 Apr-Jun": 668,
+  "2025 Oct-Dec": 212,
+  "2024 Oct-Dec": 68
+ },
+ "vision-language-action": {
+  "2026 Oct-Dec": 1278,
+  "2026 Apr-Jun": 667,
+  "2025 Oct-Dec": 169,
+  "2024 Oct-Dec": 46
+ },
+ "video generation": {
+  "2026 Oct-Dec": 802,
+  "2026 Apr-Jun": 637,
+  "2025 Oct-Dec": 312
+ },
+ "test-time compute": {
+  "2026 Oct-Dec": 155,
+  "2026 Apr-Jun": 240,
+  "2025 Oct-Dec": 102
+ },
+ "self- and on-policy distillation": {
+  "2026 Oct-Dec": 294,
+  "2026 Apr-Jun": 135,
+  "2025 Oct-Dec": 14
+ },
+ "diffusion language models": {
+  "2026 Oct-Dec": 218,
+  "2026 Apr-Jun": 179,
+  "2025 Oct-Dec": 23
+ },
+ "interpretability": {
+  "2026 Oct-Dec": 146,
+  "2026 Apr-Jun": 169,
+  "2025 Oct-Dec": 68
+ },
+ "reward hacking": {
+  "2026 Oct-Dec": 133,
+  "2026 Apr-Jun": 148,
+  "2025 Oct-Dec": 38
+ }
+}
