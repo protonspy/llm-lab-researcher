@@ -204,3 +204,43 @@ specialist-merging:
   aliases: [multi-teacher distillation, capability merging, weight merging]
   definition: Training one model per domain and bringing their abilities together in a single one, by distillation or by averaging weights.
   related: [on-policy-distillation, post-training-share]
+agent-memory:
+  name: Agent memory
+  aliases: [experience memory, memory system, file store, learning from experience]
+  definition: What an agent writes down outside its weights during earlier work and reads again later, as distinct from keeping the raw history or updating the weights.
+  related: [continual-learning, test-time-adaptation]
+test-time-adaptation:
+  name: Learning after deployment
+  aliases: [test-time training, online weight updates, test-time learning, in-context replay]
+  definition: Changing how a model behaves on a stream of tasks while it works, by updating weights or by replaying earlier attempts in context.
+  related: [continual-learning, agent-memory]
+agent-teams:
+  name: Agent teams
+  aliases: [multi-agent systems, swarms, sub-agents, orchestration]
+  definition: Several agents that share one task, as distinct from separate attempts of which the best is kept.
+  related: [matched-budget-control]
+agent-skills:
+  name: Agent skills
+  aliases: [skill files, SKILL.md, instruction files, AGENTS.md]
+  definition: Written procedures or instructions that a harness loads into the context of an unchanged model.
+  related: [harness-optimization, harness-transfer]
+harness-transfer:
+  name: Harness transfer
+  aliases: [harness portability, cross-model transfer, scaffold staleness]
+  definition: Whether a harness or skill made with one model keeps its gain with another model or with a later version.
+  related: [harness-specificity, harness-optimization, agent-skills]
+dense-reward:
+  name: Dense training signal
+  aliases: [process reward, step reward, credit assignment, token-level supervision]
+  definition: Feedback on the steps or tokens of an attempt and not only on its outcome.
+  related: [agentic-rl, on-policy-distillation, verification-signal]
+context-compaction:
+  name: Context compaction
+  aliases: [context compression, self-summary, context reset, context engineering]
+  definition: Replacing part of a long history by a summary or a shorter form so that the work can go on within the window.
+  related: [agent-memory, harness-optimization]
+curriculum-selection:
+  name: Choice of training tasks
+  aliases: [prompt selection, curriculum, difficulty filtering, task rewriting]
+  definition: Picking or rewriting the tasks a model trains on to suit what it can already do.
+  related: [agentic-rl, executable-environments, self-play-tasks]
