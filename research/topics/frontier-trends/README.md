@@ -82,7 +82,7 @@ and none is favoured. What holds best:
 | Harness | The choice between mature harnesses changes cost a lot and success a little | How much cheaper one is does not carry over between models |
 | Skills | Still help the next models of a family | Reliably help weaker models without being rewritten |
 | Memory and learning after release | Raw earlier attempts put back in the context are the baseline to beat | A winner at equal cost on a stream of tasks: we found no study that measured it |
-| Systems that improve themselves | Loops that also train the weights beat plain retries in one study | Search over the harness alone mostly ties with retries or loses |
+| Systems that improve themselves | Some loops that also train the weights beat plain retries, in one study | Search over the harness alone mostly ties with retries or loses |
 
 **For a small lab** we infer this order; no study tested it as a whole.
 1. Start with a minimal harness and count dollars per solved task. With a weaker model test the vendor's harness too: it
@@ -152,11 +152,12 @@ separate RL from other post-training.
 
 ### H2, systems that improve themselves: disputed
 
-**What holds.** A loop that trains the weights inside an evolving harness beats the same number of attempts spent on sampling
-and refining, on four benchmarks of four with a 35B model (44.6 against 31.1 on Terminal-Bench 2,
-[2612.06756#C1](../../papers/2612.06756.md), [#C7](../../papers/2612.06756.md)). The GPU time for training is not in that
-match. In another loop the system makes its own training better. When agents rewrite the tasks while Qwen3.5-9B trains on
-them, it ends at 40.2% on Terminal-Bench 2.1, against 31.0% on fixed tasks with equal steps and attempts
+**What holds.** One study gives loops that train the weights inside an evolving harness, and plain sampling and refining, the
+same cap on attempts, with a 35B model. The authors' loop wins on four benchmarks of four (44.6 against 31.1 on
+Terminal-Bench 2, [2612.06756#C1](../../papers/2612.06756.md), [#C7](../../papers/2612.06756.md)), and so do three of the
+five others in the paper's table. The GPU time for training is not in that match, and no arm trains only the weights, so
+plain RL may explain the lead. In another loop the system makes its own training better. When agents rewrite the tasks while
+Qwen3.5-9B trains on them, it ends at 40.2% on Terminal-Bench 2.1, against 31.0% on fixed tasks with equal steps and attempts
 ([2612.21970#C1](../../papers/2612.21970.md)). Keeping a record of past harness edits helps the search go on when the
 benchmark changes ([2611.18856#C3](../../papers/2611.18856.md)).
 
@@ -180,7 +181,7 @@ The answer depends on how far the new task is from what the agent has met.
 | New task | What does best | Evidence |
 |---|---|---|
 | Already met | Text or raw attempts, as good as weights or better in most cases | [2611.19700#C7](../../papers/2611.19700.md), [2611.14505#C2](../../papers/2611.14505.md), [2607.21051#C6](../../papers/2607.21051.md) |
-| New, of the same kind | Mixed. Raw attempts or retrieved successes beat plain online RL in two studies. Weights win in a third, also in unseen rooms of the same game (88.8 against 70.1%), and on one of two streams in a fourth | [2611.19700#C1](../../papers/2611.19700.md), [2605.06702#C4](../../papers/2605.06702.md); [2610.05303#C1](../../papers/2610.05303.md), [#C4](../../papers/2610.05303.md), [2611.35765#C1](../../papers/2611.35765.md), [#C2](../../papers/2611.35765.md) |
+| New, of the same kind | Mixed. Raw attempts or retrieved successes beat plain online RL in two studies. Weights beat written memory in a third, also in unseen rooms of the same game (88.8 against 70.1% at 9B, within noise at 4B), and beat retrieval on one of two streams in a fourth | [2611.19700#C1](../../papers/2611.19700.md), [2605.06702#C4](../../papers/2605.06702.md); [2610.05303#C1](../../papers/2610.05303.md), [#C4](../../papers/2610.05303.md), [2611.35765#C1](../../papers/2611.35765.md), [#C2](../../papers/2611.35765.md) |
 | New rules, never shown | Only weights, in one study, taught by a stronger model | [2611.14505#C1](../../papers/2611.14505.md), [#C3](../../papers/2611.14505.md) |
 
 **Strongest attack: nobody matched the cost.** The study in favour of raw attempts reports no tokens or time
@@ -265,11 +266,12 @@ without agents, prompts cost less for a thousand queries and a tuned small model
 - *What lasts seems to be knowledge the model lacks.* In one porting task a 25-line reference of an unknown interface takes a
   model from 0 to 85%, and the rest of the harness to 97% ([2612.04403#C1](../../papers/2612.04403.md)). A model that knew
   the interface gained 7 points from it ([#C6](../../papers/2612.04403.md)).
-- *A harness tuned with one model travels unevenly.* Two harnesses moved unchanged to other families kept gains of 3.4 to
-  10.1 points ([2612.33451#C2](../../papers/2612.33451.md)). One evolved with Claude Opus 5.5 made Gemini 3.8 Flash worse
-  than the untouched one in four domains of four, one run each ([2611.18856#C1](../../papers/2611.18856.md)). Passed on to
-  later models of its own family together with its record, a harness ends 3.5 and 1.6 points above a fresh one, and then 0.8
-  below ([#C5](../../papers/2611.18856.md)).
+- *A harness tuned with one model travels unevenly.* Of two harnesses moved unchanged to other families, one gained 5.1 to
+  10.1 points on tasks used in its development, and the other 3.4 on held-out tasks, against 8.8 with its own model
+  ([2612.33451#C2](../../papers/2612.33451.md)). One evolved with Claude Opus 5.5 made Gemini 3.8 Flash worse than the
+  untouched one in four domains of four, one run each ([2611.18856#C1](../../papers/2611.18856.md)). Passed on to later
+  models of its own family together with its record, a harness with 20 to 40 rounds behind it ends 3.5 and 1.6 points above a
+  fresh one with ten, and then 0.8 below ([#C5](../../papers/2611.18856.md)).
 - *Vendors say that workarounds expire.* Anthropic wrote that for a newer model its context
   ["resets had become dead weight"](https://www.anthropic.com/engineering/managed-agents), and that it removed over 80% of
   Claude Code's system prompt
@@ -305,14 +307,15 @@ Neither published the comparison.
 | [2612.36734#C1](../../papers/2612.36734.md), planning, 4B | 34% on larger tasks, 84% at training size | 47%, 82% | 23% more for distillation ([#C2](../../papers/2612.36734.md)) |
 | [2611.24059#C1](../../papers/2611.24059.md), tools, 4B | 58.1 | 52.5 | joint RL had 2.7 times fewer samples ([#C2](../../papers/2611.24059.md)) |
 | [2612.08251#C3](../../papers/2612.08251.md), tools and search, 8B | 35.8 with one teacher, 36.9 with three | 35.7 | twice as much, or 1.1 times if stopped once the score was flat |
-| [2611.05609#C1](../../papers/2611.05609.md), harder math, 8B | 11.2 points below untrained | 15.7 below untrained | not reported |
+| [2611.05609#C1](../../papers/2611.05609.md), harder math, 8B | 11.2 points below untrained, average of four mixtures; level with all three sets mixed ([#C2](../../papers/2611.05609.md)) | 15.7 below untrained | not reported |
 | [2606.30406#C1](../../papers/2606.30406.md), math, code and instructions, 30B | 0.94 of the teachers' gain, 0.89 at the last step ([#C3](../../papers/2606.30406.md)) | 0.88, or 0.83 at the last step | 1.05 to 1.24 times the samples for distillation ([#C2](../../papers/2606.30406.md)) |
-| [2611.32131#C4](../../papers/2611.32131.md), three levels of effort, DeepSeek-V4-Flash | 67.0 | 66.8 | far less for joint RL, by the authors' estimate ([#C5](../../papers/2611.32131.md)) |
 | [2611.08453#C5](../../papers/2611.08453.md), math and code, 4B | level | level | 42% less for distillation |
 
 Each arm is one training run or seed. On tasks beyond those of training the two studies that test them disagree: joint RL
-wins on larger planning tasks, and distillation loses less on harder math. We found no study that gives joint RL the whole
-compute of teachers and distillation on agent tasks of many turns.
+wins on larger planning tasks, and distillation loses less on harder math. When the goal was shorter thinking at three levels
+of effort and not merged skills, the two routes were level on 24 benchmarks (67.0 against 66.8, and the reverse without one
+of them, [2611.32131#C4](../../papers/2611.32131.md)). We found no study that gives joint RL the whole compute of teachers
+and distillation on agent tasks of many turns.
 
 **What survives.**
 - *Distillation merges specialists well.* Students reach their teachers when these came from the same starting model
@@ -323,9 +326,9 @@ compute of teachers and distillation on agent tasks of many turns.
 - *Before RL it can add more than the RL after it.* This is so in two small models that report each stage
   ([2612.22025#C2](../../papers/2612.22025.md), [2612.00514#C2](../../papers/2612.00514.md)). In the second the step includes
   the RL of six teachers, and on agentic coding the order is the reverse ([2612.00514#C5](../../papers/2612.00514.md)).
-  Neither varied the order. Two papers of which we read only the abstract did, on math and science, and both find RL ending
-  higher after distillation than after supervised training ([2609.28145](https://arxiv.org/abs/2609.28145),
-  [2609.31900](https://arxiv.org/abs/2609.31900)).
+  Neither varied the order. Two papers of which we read only the abstract find RL ending higher after distillation than after
+  supervised training ([2609.28145](https://arxiv.org/abs/2609.28145), [2609.31900](https://arxiv.org/abs/2609.31900)). The
+  second adds that a student already strengthened by RL gets worse under distillation.
 - *A dense signal inside the RL run is promising and unproven.* Replaying logged attempts with a teacher's score gave 38.9
   against 35.7 for GRPO, with another learning rate and batch size ([2612.08251#C1](../../papers/2612.08251.md)). At the same
   rate a simpler variant leads by 1.8 ([#C2](../../papers/2612.08251.md)).
@@ -364,10 +367,10 @@ The reasons in the last column are our inference.
 
 | Question | One side | Other side | Most likely reason |
 |---|---|---|---|
-| Does supervised training carry over to new harnesses worse than RL? | Yes, in 7 of 9 cases ([2611.31427#C2](../../papers/2611.31427.md)) | No, it is ahead at equal attempts ([2610.29458#C5](../../papers/2610.29458.md)) | Who wrote the examples, and how many of them |
-| Do weight updates beat memory on new tasks of the same kind? | Yes ([2610.05303#C4](../../papers/2610.05303.md), [2611.35765#C1](../../papers/2611.35765.md)) | No ([2611.19700#C1](../../papers/2611.19700.md), [2605.06702#C4](../../papers/2605.06702.md)) | How much of an earlier solution can be copied, and which RL method stands for the weights |
+| Does supervised training carry over to new harnesses worse than RL? | Yes, in 7 of 9 cases ([2611.31427#C2](../../papers/2611.31427.md)) | No, it is ahead of RL in one harness at equal attempts, though RL over 18 harnesses leads both ([2610.29458#C5](../../papers/2610.29458.md)) | Who wrote the examples, and how many of them |
+| Do weight updates beat memory on new tasks of the same kind? | Yes ([2610.05303#C4](../../papers/2610.05303.md), [2611.35765#C1](../../papers/2611.35765.md)) | No ([2611.19700#C1](../../papers/2611.19700.md), [2605.06702#C4](../../papers/2605.06702.md)) | Raw attempts stand for memory on one side and mostly written memory on the other, and the RL methods differ |
 | Does distilling specialists lose less than joint RL? | Yes, on harder math ([2611.05609#C1](../../papers/2611.05609.md)) | No, on larger planning tasks ([2612.36734#C1](../../papers/2612.36734.md)) | Domains that conflict or help each other, and unequal compute |
-| Is a self-improving loop better than retries? | Yes, when the weights are trained too ([2612.06756#C1](../../papers/2612.06756.md)) | No, when only the harness changes ([2607.12227#C2](../../papers/2607.12227.md), [2612.06756#C7](../../papers/2612.06756.md)) | The compute for training is left out of the comparison |
+| Is a self-improving loop better than retries? | Yes, for four of six loops that train the weights too ([2612.06756#C1](../../papers/2612.06756.md), [2612.06756#C7](../../papers/2612.06756.md)) | No, when only the harness changes ([2607.12227#C2](../../papers/2607.12227.md), [2612.06756#C7](../../papers/2612.06756.md)) | The compute for training is left out of the comparison, and no arm trains only the weights |
 
 ## What nobody has shown
 
