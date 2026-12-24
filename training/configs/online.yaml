@@ -1,0 +1,10 @@
+# One training step per batch of fresh samples. Needs the server in serve/.
+# learn: passing, group (GRPO) or hint (self-distillation); verdict: tests, shown or shuffled (placebo).
+model: 0.5b-instruct
+train_data: acecode-train
+method: { source: online, steps: 48, prompts: 16, samples: 8, learn: group }
+training: { learning_rate: 1e-4 }
+evaluation:
+  dev: [acecode-dev]
+  test: [acecode-test, humaneval]
+  temperatures: [0.2, 0.6, 1.0]
