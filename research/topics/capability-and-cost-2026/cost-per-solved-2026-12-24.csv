@@ -1,0 +1,336 @@
+board,release_date,model,effort,harness,tasks_tried,solved,cost_usd,output_tokens,total_tokens
+terminal-bench-4.1,2026-02-19,Gemini 3.1 Pro,high,Antigravity CLI,330,9,3651.15,28933887,7932198780
+terminal-bench-4.1,2026-03-17,GPT-5.4 Mini,xhigh,Codex,330,6,671.57,55967029,4185553052
+terminal-bench-4.1,2026-05-28,Opus 4.8,max,Claude Code,330,78,6481.26,88813309,6415823126
+terminal-bench-4.1,2026-06-01,MiniMax M3,,mini-swe-agent,330,25,1149.33,77358791,16498936190
+terminal-bench-4.1,2026-06-09,Fable 5,max,Claude Code,330,148,7265.01,58619905,3785220369
+terminal-bench-4.1,2026-06-26,GPT-5.6 Luna,max,Codex,330,58,346.67,61282672,11557463640
+terminal-bench-4.1,2026-06-26,GPT-5.6 Sol,max,Codex,330,127,2541.7,23451415,4409948969
+terminal-bench-4.1,2026-06-26,GPT-5.6 Terra,max,Codex,330,71,1733.52,33224833,5683805798
+terminal-bench-4.1,2026-06-30,Sonnet 5,max,Claude Code,330,40,9603.86,116598866,21562180742
+terminal-bench-4.1,2026-07-16,Grok 4.5,high,Grok Build,330,41,2094.11,32389328,3402536479
+terminal-bench-4.1,2026-07-16,Kimi K3,max,Claude Code,330,76,1919.83,64490859,4923348457
+terminal-bench-4.1,2026-07-17,Inkling,,mini-swe-agent,330,0,1011.52,12971689,1389283126
+terminal-bench-4.1,2026-07-24,Opus 5,high,Claude Code,330,164,4662.27,47599774,5482033334
+terminal-bench-4.1,2026-07-24,Opus 5,low,Claude Code,330,115,2393.88,23835411,2721178403
+terminal-bench-4.1,2026-07-24,Opus 5,max,Claude Code,330,172,5969.11,66012156,6527147637
+terminal-bench-4.1,2026-07-24,Opus 5,medium,Claude Code,330,149,3191.59,33478510,3668060107
+terminal-bench-4.1,2026-07-24,Opus 5,xhigh,Claude Code,330,176,6086.22,59162574,6897141993
+terminal-bench-4.1,2026-07-30,Inkling Small,,mini-swe-agent,330,3,49.55,6634481,373378039
+terminal-bench-4.1,2026-08-12,Grok 4.6,high,Grok Build,330,65,3591.58,32618221,4001923428
+terminal-bench-4.1,2026-08-13,DeepSeek V4 Pro 0813,max,Claude Code,330,22,727.02,80917599,3830219168
+terminal-bench-4.1,2026-08-13,Gemini 3.7 Flash,high,mini-SWE-agent,330,41,1261.87,52134001,11137189802
+terminal-bench-4.1,2026-08-14,GLM-5.3,max,Claude Code,330,136,2727.63,68660047,8677039373
+terminal-bench-4.1,2026-08-26,GLM-5.3-Flash,,Claude Code,330,117,118.74,44554633,2916503275
+terminal-bench-4.1,2026-08-26,GLM-5.3-Flash,max,Claude Code,330,122,374.72,151701696,8180504468
+terminal-bench-4.1,2026-08-28,Hy4 Preview,max,Claude Code,330,63,658.09,102067572,6035957325
+terminal-bench-4.1,2026-09-01,Fable 5.1,high,Claude Code,330,181,3985.38,37429044,2233621484
+terminal-bench-4.1,2026-09-01,Fable 5.1,low,Claude Code,330,143,2358.72,19935011,1334012516
+terminal-bench-4.1,2026-09-01,Fable 5.1,max,Claude Code,330,189,6243.5,63121568,2746221560
+terminal-bench-4.1,2026-09-01,Fable 5.1,medium,Claude Code,330,178,2832.9,25991800,1620460859
+terminal-bench-4.1,2026-09-01,Fable 5.1,xhigh,Claude Code,330,190,4872.04,50426931,2343414000
+terminal-bench-4.1,2026-09-02,Gemini 3.8 Flash,high,mini-SWE-agent,330,60,1828.77,68056484,17189729495
+terminal-bench-4.1,2026-09-02,Muse Spark 1.3,xhigh,Muse Code,330,49,2007.28,87486990,9010923518
+terminal-bench-4.1,2026-09-02,Qwen3.8-Max-0902,max,Claude Code,330,89,4635.67,83393525,2957967711
+terminal-bench-4.1,2026-09-03,GPT-6 Astra,high,Codex,330,198,2269.42,13703943,1208224034
+terminal-bench-4.1,2026-09-03,GPT-6 Astra,low,Codex,330,168,1557.3,7988337,889780710
+terminal-bench-4.1,2026-09-03,GPT-6 Astra,max,Codex,330,199,3267.18,23988992,1529778322
+terminal-bench-4.1,2026-09-03,GPT-6 Astra,medium,Codex,330,182,1914.8,10770605,1051885207
+terminal-bench-4.1,2026-09-03,GPT-6 Astra,xhigh,Codex,330,197,2350.51,14950287,1201907334
+terminal-bench-4.1,2026-09-21,Grok 4.7,xhigh,Grok Build,330,128,3683.29,22977067,5485862389
+terminal-bench-4.1,2026-09-22,GPT-6 Luna,max,Codex,330,50,72.14,45490894,3909124893
+terminal-bench-4.1,2026-09-22,GPT-6 Sol,max,Codex,330,166,1451.32,30571836,4977940044
+terminal-bench-4.1,2026-09-22,MiMo V2.6 Flash,,mini-swe-agent,330,53,194.6,66029681,9904029742
+terminal-bench-4.1,2026-09-22,MiMo V2.6 Pro,,mini-swe-agent,330,89,282.32,81130126,7789265216
+terminal-bench-4.1,2026-09-22,Opus 5.5,max,Claude Code,330,217,4718.65,88814607,8034082467
+terminal-bench-4.1,2026-09-24,Ember-1,,mini-swe-agent,330,72,4718.49,61939334,11906454756
+terminal-bench-4.1,2026-09-28,Sonnet 5.5,max,Claude Code,330,211,7333.64,186577885,19413047384
+terminal-bench-4.1,2026-09-29,GPT-6.1 Sol,max,Codex,330,201,634.24,31314516,1459936514
+terminal-bench-4.1,2026-09-30,Gemini 4 Argon,high,Antigravity CLI,330,183,1108.98,53786108,2779705514
+terminal-bench-4.1,2026-10-06,Mistral Large 4,max,Claude Code,330,91,718.4,83704424,5768673528
+terminal-bench-4.1,2026-10-07,Haiku 5.5,max,Claude Code,330,132,952.47,127539294,12076550775
+terminal-bench-4.1,2026-10-12,Muse Wonder,xhigh,Muse Code,330,155,2452.31,42676808,5452903717
+terminal-bench-4.1,2026-10-15,Nemotron 3.5 Super VL,,mini-swe-agent,330,1,167.29,52703911,3349579857
+terminal-bench-4.1,2026-10-16,Beam 1.0,,mini-swe-agent,330,21,220.96,21292613,4124399942
+terminal-bench-4.1,2026-10-17,DeepSeek V4.1 Flash 1017,max,Claude Code,330,127,184.89,164097378,8187123046
+terminal-bench-4.1,2026-10-24,Kimi K3.1 Pro,max,Claude Code,330,197,1086.66,26715630,3163165614
+terminal-bench-4.1,2026-10-26,GPT-6.1 Terra,max,Codex,330,176,874.44,33045407,8481798574
+terminal-bench-4.1,2026-10-28,Gemini 4 Carbon,high,Antigravity CLI,330,213,1358.25,54806980,3781194078
+terminal-bench-4.1,2026-11-04,Hy4,max,Claude Code,330,125,347.6,121707519,5345903946
+terminal-bench-4.1,2026-11-05,Inkling Small 2,xhigh,mini-swe-agent,330,43,963.65,102229941,27469901900
+terminal-bench-4.1,2026-11-09,Fable 5.2,max,Claude Code,330,217,16492.76,162146230,15726404102
+terminal-bench-4.1,2026-11-09,Muse Ember,xhigh,Muse Code,330,101,157.18,54565890,8131161565
+terminal-bench-4.1,2026-11-12,Gemini 4 Hydrogen,high,Antigravity CLI,330,186,784.24,39428967,3586959926
+terminal-bench-4.1,2026-11-16,Hy4 Flash,,mini-swe-agent,330,39,15.47,25734928,4479123106
+terminal-bench-4.1,2026-11-16,Qwen4 Max,xhigh,mini-swe-agent,330,149,1286.52,50562894,11615741597
+terminal-bench-4.1,2026-11-17,Copilot Fusion,max,GitHub Copilot,330,235,1987.33,80239033,3316652076
+terminal-bench-4.1,2026-11-17,GPT-6.2 Astra,max,Codex,330,205,1409.14,16465076,1115258588
+terminal-bench-4.1,2026-11-17,GPT-6.2 Sol,max,Codex,330,203,349.16,16025289,1085250438
+terminal-bench-4.1,2026-11-18,Gemini 4 Neon,xhigh,Antigravity CLI,330,202,1922.24,57282503,3190918994
+terminal-bench-4.1,2026-12-01,Amazon Ergo 1.0,max,mini-swe-agent,330,112,1708.88,233330757,25091995650
+terminal-bench-4.1,2026-12-02,GLM 5.4,max,Claude Code,330,146,1517.82,78443572,3954053170
+terminal-bench-4.1,2026-12-07,Muse Ember 1.1,xhigh,Muse Code,330,156,33.55,41083697,4913332346
+terminal-bench-4.1,2026-12-11,GPT-6.3 Astra,max,Codex,330,225,1653.02,16340286,1473532586
+terminal-bench-4.1,2026-12-14,DeepSeek V4.1 Flash 1214,max,Claude Code,330,188,68.69,80598705,11018701104
+terminal-bench-4.1,2026-12-18,Gemini Helium,xhigh,Antigravity CLI,330,200,742.02,42448777,2419811730
+terminal-bench-4.1,2026-12-21,Opus 5.6,max,Claude Code,330,232,3719.35,92149024,4299903485
+terminal-bench-4.1,2026-12-21,Sonnet 5.6,max,Claude Code,330,229,1671,65597764,3954549662
+arc-agi-2,2025-11-13,gpt-5-1-2025-11-13-thinking-high,,,1,0.1764,1.1607,,
+arc-agi-2,2025-11-13,gpt-5-1-2025-11-13-thinking-low,,,1,0.0194,0.129,,
+arc-agi-2,2025-11-13,gpt-5-1-2025-11-13-thinking-medium,,,1,0.0653,0.4171,,
+arc-agi-2,2025-11-13,gpt-5-1-2025-11-13-thinking-none,,,1,0.0042,0.0581,,
+arc-agi-2,2025-11-18,gemini-3-pro-preview,,,1,0.3111,0.8109,,
+arc-agi-2,2025-11-24,claude-opus-4-5-20251101-thinking-16k,,,1,0.2278,0.7867,,
+arc-agi-2,2025-11-24,claude-opus-4-5-20251101-thinking-1k,,,1,0.0944,0.2284,,
+arc-agi-2,2025-11-24,claude-opus-4-5-20251101-thinking-32k,,,1,0.3056,1.29,,
+arc-agi-2,2025-11-24,claude-opus-4-5-20251101-thinking-64k,,,1,0.3764,2.4024,,
+arc-agi-2,2025-11-24,claude-opus-4-5-20251101-thinking-8k,,,1,0.1389,0.4784,,
+arc-agi-2,2025-11-24,claude-opus-4-5-20251101-thinking-none,,,1,0.0778,0.2152,,
+arc-agi-2,2025-12-01,deepseek-v3.2,,,1,0.0403,0.12,,
+arc-agi-2,2025-12-04,poetiq-arc-agi-gemini-3-d_v1,,,1,0.54,30.568,,
+arc-agi-2,2025-12-11,gpt-5-2-2025-12-11-thinking-high,,,1,0.4333,1.393,,
+arc-agi-2,2025-12-11,gpt-5-2-2025-12-11-thinking-low,,,1,0.0972,0.2642,,
+arc-agi-2,2025-12-11,gpt-5-2-2025-12-11-thinking-medium,,,1,0.2667,0.7594,,
+arc-agi-2,2025-12-11,gpt-5-2-2025-12-11-thinking-none,,,1,0.0083,0.0818,,
+arc-agi-2,2025-12-11,gpt-5-2-2025-12-11-thinking-xhigh,,,1,0.5292,1.8349,,
+arc-agi-2,2025-12-11,gpt-5-2-pro-2025-12-11-high,,,1,0.5417,15.59,,
+arc-agi-2,2025-12-11,gpt-5-2-pro-2025-12-11-medium,,,1,0.3847,8.9928,,
+arc-agi-2,2025-12-17,gemini-3-flash-preview-thinking-high,,,1,0.3361,0.2314,,
+arc-agi-2,2025-12-17,gemini-3-flash-preview-thinking-low,,,1,0.0125,0.0249,,
+arc-agi-2,2025-12-17,gemini-3-flash-preview-thinking-medium,,,1,0.1278,0.0824,,
+arc-agi-2,2025-12-17,gemini-3-flash-preview-thinking-minimal,,,1,0.0333,0.0205,,
+arc-agi-2,2026-01-27,kimi-k2.5,,,1,0.1181,0.28,,
+arc-agi-2,2026-02-03,johan_land_gpt_5_2_refine,,,1,0.729,38.99,,
+arc-agi-2,2026-02-05,claude-opus-4-6-thinking-120K-high,,,1,0.6917,3.4719,,
+arc-agi-2,2026-02-05,claude-opus-4-6-thinking-120K-low,,,1,0.6458,2.2507,,
+arc-agi-2,2026-02-05,claude-opus-4-6-thinking-120K-max,,,1,0.6875,3.641,,
+arc-agi-2,2026-02-05,claude-opus-4-6-thinking-120K-medium,,,1,0.6625,2.6755,,
+arc-agi-2,2026-02-12,gemini-3-deep-think-preview,,,1,0.4514,77.1631,,
+arc-agi-2,2026-02-12,gemini_3_deep_think_022026,,,1,0.8458,13.6213,,
+arc-agi-2,2026-02-12,minimax-m2.5,,,1,0.0486,0.17,,
+arc-agi-2,2026-02-17,claude_sonnet_4_6_high,,,1,0.6042,2.6966,,
+arc-agi-2,2026-02-17,claude_sonnet_4_6_max,,,1,0.5833,2.7179,,
+arc-agi-2,2026-02-19,gemini-3-1-pro-preview,,,1,0.7708,0.9382,,
+arc-agi-2,2026-02-20,glm-5,,,1,0.0486,0.27,,
+arc-agi-2,2026-03-04,gpt-5-4-pro-xhigh,,,1,0.8333,16.41,,
+arc-agi-2,2026-03-05,gpt-5-4-high,,,1,0.675,1.02,,
+arc-agi-2,2026-03-05,gpt-5-4-low,,,1,0.2917,0.27,,
+arc-agi-2,2026-03-05,gpt-5-4-medium,,,1,0.5542,0.68,,
+arc-agi-2,2026-03-05,gpt-5-4-xhigh,,,1,0.7395,1.52,,
+arc-agi-2,2026-03-09,grok-4.20-beta-0309b-reasoning,,,1,0.6514,0.92,,
+arc-agi-2,2026-03-17,gpt-5-4-mini-high,,,1,0.1319,0.56,,
+arc-agi-2,2026-03-17,gpt-5-4-mini-low,,,1,0.0111,0.06,,
+arc-agi-2,2026-03-17,gpt-5-4-mini-medium,,,1,0.0444,0.33,,
+arc-agi-2,2026-03-17,gpt-5-4-mini-xhigh,,,1,0.189,0.75,,
+arc-agi-2,2026-03-17,gpt-5-4-nano-high,,,1,0.0361,0.13,,
+arc-agi-2,2026-03-17,gpt-5-4-nano-low,,,1,0.0153,0.01,,
+arc-agi-2,2026-03-17,gpt-5-4-nano-medium,,,1,0.0194,0.06,,
+arc-agi-2,2026-03-17,gpt-5-4-nano-xhigh,,,1,0.0569,0.16,,
+arc-agi-2,2026-04-16,claude-4-7-high,,,1,0.6833,3.17,,
+arc-agi-2,2026-04-16,claude-4-7-low,,,1,0.6208,2.38,,
+arc-agi-2,2026-04-16,claude-4-7-max,,,1,0.7583,7.43,,
+arc-agi-2,2026-04-16,claude-4-7-medium,,,1,0.675,2.96,,
+arc-agi-2,2026-04-22,gpt-5-5-2026-04-22-thinking-high,,,1,0.8333,1.45,,
+arc-agi-2,2026-04-22,gpt-5-5-2026-04-22-thinking-low,,,1,0.3333,0.35,,
+arc-agi-2,2026-04-22,gpt-5-5-2026-04-22-thinking-medium,,,1,0.7042,0.86,,
+arc-agi-2,2026-04-22,gpt-5-5-2026-04-22-thinking-xhigh,,,1,0.85,1.87,,
+arc-agi-2,2026-04-23,gpt-5-5-pro-2026-04-23-high,,,1,0.8458,10.5079,,
+arc-agi-2,2026-04-23,gpt-5-5-pro-2026-04-23-xhigh,,,1,0.8417,10.5852,,
+arc-agi-2,2026-05-19,gemini-3-5-flash-high,,,1,0.7208,0.8503,,
+arc-agi-2,2026-05-19,gemini-3-5-flash-minimal,,,1,0.0889,0.1074,,
+arc-agi-2,2026-06-01,anthropic-opus-4-8-high,,,1,0.7208,2.7425,,
+arc-agi-2,2026-06-01,anthropic-opus-4-8-low,,,1,0.6222,1.6818,,
+arc-agi-2,2026-06-01,anthropic-opus-4-8-medium,,,1,0.7167,2.3896,,
+arc-agi-2,2026-06-09,anthropic-claude-fable-5-high,,,1,0.875,2.4359,,
+arc-agi-2,2026-06-09,anthropic-claude-fable-5-low,,,1,0.7681,1.4489,,
+arc-agi-2,2026-06-09,anthropic-claude-fable-5-max,,,1,0.8917,5.4491,,
+arc-agi-2,2026-06-09,anthropic-claude-fable-5-medium,,,1,0.825,1.927,,
+arc-agi-2,2026-06-09,anthropic-claude-fable-5-xhigh,,,1,0.8833,3.0044,,
+arc-agi-2,2026-06-13,glm-5.2,,,1,0.2278,0.2501,,
+arc-agi-2,2026-07-09,openai-gpt-5-6-luna-high,,,1,0.2931,0.289,,
+arc-agi-2,2026-07-09,openai-gpt-5-6-luna-low,,,1,0.0514,0.0671,,
+arc-agi-2,2026-07-09,openai-gpt-5-6-luna-max,,,1,0.5806,0.6502,,
+arc-agi-2,2026-07-09,openai-gpt-5-6-luna-medium,,,1,0.0736,0.1065,,
+arc-agi-2,2026-07-09,openai-gpt-5-6-luna-xhigh,,,1,0.4764,0.5426,,
+arc-agi-2,2026-07-09,openai-gpt-5-6-sol-high,,,1,0.8542,0.7357,,
+arc-agi-2,2026-07-09,openai-gpt-5-6-sol-low,,,1,0.425,0.3199,,
+arc-agi-2,2026-07-09,openai-gpt-5-6-sol-max,,,1,0.925,1.4403,,
+arc-agi-2,2026-07-09,openai-gpt-5-6-sol-medium,,,1,0.6708,0.4669,,
+arc-agi-2,2026-07-09,openai-gpt-5-6-sol-xhigh,,,1,0.9,1.0419,,
+arc-agi-2,2026-07-09,openai-gpt-5-6-terra-high,,,1,0.6708,0.5507,,
+arc-agi-2,2026-07-09,openai-gpt-5-6-terra-low,,,1,0.1875,0.1706,,
+arc-agi-2,2026-07-09,openai-gpt-5-6-terra-max,,,1,0.825,1.0681,,
+arc-agi-2,2026-07-09,openai-gpt-5-6-terra-medium,,,1,0.375,0.2673,,
+arc-agi-2,2026-07-09,openai-gpt-5-6-terra-xhigh,,,1,0.7417,0.6925,,
+arc-agi-2,2026-07-15,thinky-inkling,,,1,0.3653,0.6421,,
+arc-agi-2,2026-07-16,moonshot-kimi-k3-high,,,1,0.55,0.9472,,
+arc-agi-2,2026-07-16,moonshot-kimi-k3-low,,,1,0.1236,0.2541,,
+arc-agi-2,2026-07-16,moonshot-kimi-k3-max,,,1,0.6042,1.5927,,
+arc-agi-2,2026-07-16,xai-grok-4-5-high,,,1,0.5264,0.7845,,
+arc-agi-2,2026-07-16,xai-grok-4-5-low,,,1,0.3306,0.4013,,
+arc-agi-2,2026-07-16,xai-grok-4-5-medium,,,1,0.5264,0.7497,,
+arc-agi-2,2026-07-21,gemini-3-5-flash-lite-high,,,1,0.1028,0.139,,
+arc-agi-2,2026-07-21,gemini-3-5-flash-lite-low,,,1,0.0153,0.0171,,
+arc-agi-2,2026-07-21,gemini-3-5-flash-lite-medium,,,1,0.0528,0.0437,,
+arc-agi-2,2026-07-21,gemini-3-5-flash-lite-minimal,,,1,0.0083,0.0143,,
+arc-agi-2,2026-07-21,gemini-3-6-flash-high,,,1,0.6042,0.303,,
+arc-agi-2,2026-07-21,gemini-3-6-flash-low,,,1,0.3042,0.1115,,
+arc-agi-2,2026-07-21,gemini-3-6-flash-medium,,,1,0.5042,0.2278,,
+arc-agi-2,2026-07-21,gemini-3-6-flash-minimal,,,1,0.0264,0.0354,,
+arc-agi-2,2026-07-24,anthropic-claude-opus-5-high,,,1,0.8833,1.45,,
+arc-agi-2,2026-07-24,anthropic-claude-opus-5-max,,,1,0.9042,2.06,,
+arc-agi-2,2026-07-30,openai-gpt-5-6-luna-high-2026-07-30,,,1,0.3333,0.0625,,
+arc-agi-2,2026-07-30,openai-gpt-5-6-luna-low-2026-07-30,,,1,0.0361,0.0136,,
+arc-agi-2,2026-07-30,openai-gpt-5-6-luna-max-2026-07-30,,,1,0.5958,0.1767,,
+arc-agi-2,2026-07-30,openai-gpt-5-6-luna-medium-2026-07-30,,,1,0.0736,0.0221,,
+arc-agi-2,2026-07-30,openai-gpt-5-6-luna-none-2026-07-30,,,1,0.0083,0.0082,,
+arc-agi-2,2026-07-30,openai-gpt-5-6-luna-xhigh-2026-07-30,,,1,0.4347,0.1305,,
+arc-agi-2,2026-07-30,thinky-inkling-small-high,,,1,0.3306,0.1329,,
+arc-agi-2,2026-07-30,thinky-inkling-small-low,,,1,0.0486,0.0559,,
+arc-agi-2,2026-07-30,thinky-inkling-small-medium,,,1,0.1361,0.0638,,
+arc-agi-2,2026-07-30,thinky-inkling-small-minimal,,,1,0.0403,0.053,,
+arc-agi-2,2026-07-30,thinky-inkling-small-xhigh,,,1,0.4014,0.2326,,
+arc-agi-2,2026-07-31,deepseek-v4-flash-0731-high,,,1,0.5722,0.046,,
+arc-agi-2,2026-07-31,deepseek-v4-flash-0731-low,,,1,0.4597,0.0206,,
+arc-agi-2,2026-07-31,deepseek-v4-flash-0731-max,,,1,0.6139,0.0416,,
+arc-agi-2,2026-07-31,deepseek-v4-flash-0731-none,,,1,0.0208,0.0038,,
+arc-agi-2,2026-08-12,xai-grok-4-6-high,,,1,0.6514,0.7339,,
+arc-agi-2,2026-08-12,xai-grok-4-6-low,,,1,0.2764,0.2124,,
+arc-agi-2,2026-08-12,xai-grok-4-6-medium,,,1,0.6125,0.6587,,
+arc-agi-2,2026-08-12,xai-grok-4-6-xhigh,,,1,0.6708,0.7575,,
+arc-agi-2,2026-08-13,deepseek-v4-pro-0813-high,,,1,0.5972,0.5969,,
+arc-agi-2,2026-08-13,deepseek-v4-pro-0813-low,,,1,0.5625,0.3703,,
+arc-agi-2,2026-08-13,deepseek-v4-pro-0813-max,,,1,0.6125,0.5976,,
+arc-agi-2,2026-08-13,deepseek-v4-pro-0813-none,,,1,0.0083,0.0403,,
+arc-agi-2,2026-08-13,google-gemini-3-7-flash-high,,,1,0.8458,0.2494,,
+arc-agi-2,2026-08-13,google-gemini-3-7-flash-low,,,1,0.5292,0.0794,,
+arc-agi-2,2026-08-13,google-gemini-3-7-flash-medium,,,1,0.6375,0.1158,,
+arc-agi-2,2026-08-14,alibaba-qwen3-8-27b-low,,,1,0.2278,0.238,,
+arc-agi-2,2026-08-14,alibaba-qwen3-8-27b-medium,,,1,0.1319,0.2863,,
+arc-agi-2,2026-08-14,alibaba-qwen3-8-27b-none,,,1,0.0153,0.0589,,
+arc-agi-2,2026-08-14,alibaba-qwen3-8-27b-xhigh,,,1,0.4236,0.4469,,
+arc-agi-2,2026-08-14,dots-studio-dots3-note-prev-max,,,1,0.7681,0.0767,,
+arc-agi-2,2026-08-26,zai-glm-5-3-flash-high,,,1,0.5014,0.0773,,
+arc-agi-2,2026-08-26,zai-glm-5-3-flash-low,,,1,0.2792,0.0582,,
+arc-agi-2,2026-08-26,zai-glm-5-3-flash-max,,,1,0.6583,0.0933,,
+arc-agi-2,2026-09-01,anthropic-claude-fable-5-1-high,,,1,0.8875,1.6673,,
+arc-agi-2,2026-09-01,anthropic-claude-fable-5-1-low,,,1,0.7833,0.9523,,
+arc-agi-2,2026-09-01,anthropic-claude-fable-5-1-max,,,1,0.9,4.4923,,
+arc-agi-2,2026-09-01,anthropic-claude-fable-5-1-medium,,,1,0.8625,1.2239,,
+arc-agi-2,2026-09-01,anthropic-claude-fable-5-1-xhigh,,,1,0.9,3.1202,,
+arc-agi-2,2026-09-02,google-gemini-3-8-flash-high,,,1,0.8917,0.3997,,
+arc-agi-2,2026-09-02,google-gemini-3-8-flash-low,,,1,0.775,0.1545,,
+arc-agi-2,2026-09-02,google-gemini-3-8-flash-medium,,,1,0.8292,0.2478,,
+arc-agi-2,2026-09-02,openai-gpt-6-astra-high,,,1,0.9208,0.6681,,
+arc-agi-2,2026-09-02,openai-gpt-6-astra-low,,,1,0.8542,0.4162,,
+arc-agi-2,2026-09-02,openai-gpt-6-astra-max,,,1,0.95,1.1195,,
+arc-agi-2,2026-09-02,openai-gpt-6-astra-medium,,,1,0.9208,0.4801,,
+arc-agi-2,2026-09-02,openai-gpt-6-astra-none,,,1,0.5958,0.3697,,
+arc-agi-2,2026-09-02,openai-gpt-6-astra-xhigh,,,1,0.9333,0.8287,,
+arc-agi-2,2026-09-10,deepseek-v4-1-flash-high,,,1,0.675,0.1334,,
+arc-agi-2,2026-09-10,deepseek-v4-1-flash-low,,,1,0.6056,0.119,,
+arc-agi-2,2026-09-10,deepseek-v4-1-flash-max,,,1,0.7292,0.1294,,
+arc-agi-2,2026-09-10,deepseek-v4-1-flash-none,,,1,0.0125,0.0102,,
+arc-agi-2,2026-09-21,xai-grok-4-7-high,,,1,0.5833,1.549,,
+arc-agi-2,2026-09-21,xai-grok-4-7-low,,,1,0.1667,0.1737,,
+arc-agi-2,2026-09-21,xai-grok-4-7-medium,,,1,0.5875,1.4759,,
+arc-agi-2,2026-09-21,xai-grok-4-7-xhigh,,,1,0.6139,2.0149,,
+arc-agi-2,2026-09-22,anthropic-claude-opus-5-5-high,,,1,0.9333,0.4079,,
+arc-agi-2,2026-09-22,anthropic-claude-opus-5-5-low,,,1,0.7014,0.2413,,
+arc-agi-2,2026-09-22,anthropic-claude-opus-5-5-max,,,1,0.9167,1.8517,,
+arc-agi-2,2026-09-22,anthropic-claude-opus-5-5-medium,,,1,0.875,0.3369,,
+arc-agi-2,2026-09-22,anthropic-claude-opus-5-5-xhigh,,,1,0.925,0.6709,,
+arc-agi-2,2026-09-22,openai-gpt-6-luna-high,,,1,0.3139,0.0234,,
+arc-agi-2,2026-09-22,openai-gpt-6-luna-low,,,1,0.0458,0.0053,,
+arc-agi-2,2026-09-22,openai-gpt-6-luna-max,,,1,0.5931,0.0618,,
+arc-agi-2,2026-09-22,openai-gpt-6-luna-medium,,,1,0.1806,0.0122,,
+arc-agi-2,2026-09-22,openai-gpt-6-luna-xhigh,,,1,0.4194,0.0323,,
+arc-agi-2,2026-09-22,openai-gpt-6-sol-high,,,1,0.6889,0.2027,,
+arc-agi-2,2026-09-22,openai-gpt-6-sol-low,,,1,0.3153,0.1009,,
+arc-agi-2,2026-09-22,openai-gpt-6-sol-max,,,1,0.8958,0.4389,,
+arc-agi-2,2026-09-22,openai-gpt-6-sol-medium,,,1,0.5778,0.1476,,
+arc-agi-2,2026-09-22,openai-gpt-6-sol-none,,,1,0.0167,0.0741,,
+arc-agi-2,2026-09-22,openai-gpt-6-sol-xhigh,,,1,0.7806,0.2772,,
+arc-agi-2,2026-09-28,anthropic-claude-sonnet-5-5-high,,,1,0.6736,0.2768,,
+arc-agi-2,2026-09-28,anthropic-claude-sonnet-5-5-low,,,1,0.2403,0.1092,,
+arc-agi-2,2026-09-28,anthropic-claude-sonnet-5-5-medium,,,1,0.3278,0.1554,,
+arc-agi-2,2026-09-28,anthropic-claude-sonnet-5-5-xhigh,,,1,0.8389,0.5462,,
+arc-agi-2,2026-09-29,openai-gpt-6-1-sol-high,,,1,0.9167,0.1347,,
+arc-agi-2,2026-09-29,openai-gpt-6-1-sol-low,,,1,0.7667,0.0855,,
+arc-agi-2,2026-09-29,openai-gpt-6-1-sol-max,,,1,0.9417,0.2537,,
+arc-agi-2,2026-09-29,openai-gpt-6-1-sol-medium,,,1,0.8667,0.1004,,
+arc-agi-2,2026-09-29,openai-gpt-6-1-sol-xhigh,,,1,0.9167,0.1781,,
+arc-agi-2,2026-10-07,anthropic-claude-haiku-5-5-high,,,1,0.3069,0.0467,,
+arc-agi-2,2026-10-07,anthropic-claude-haiku-5-5-low,,,1,0.0278,0.008,,
+arc-agi-2,2026-10-07,anthropic-claude-haiku-5-5-medium,,,1,0.0944,0.015,,
+arc-agi-2,2026-10-07,anthropic-claude-haiku-5-5-xhigh,,,1,0.6125,0.085,,
+arc-agi-2,2026-10-13,google-gemini-4-argon-high,,,1,0.9125,0.3249,,
+arc-agi-2,2026-10-13,google-gemini-4-argon-low,,,1,0.4208,0.0738,,
+arc-agi-2,2026-10-13,google-gemini-4-argon-medium,,,1,0.8708,0.1373,,
+arc-agi-2,2026-10-15,meta-muse-spark-open-high,,,1,0.475,0.6245,,
+arc-agi-2,2026-10-15,meta-muse-spark-open-low,,,1,0.1222,0.1065,,
+arc-agi-2,2026-10-15,meta-muse-spark-open-medium,,,1,0.275,0.2514,,
+arc-agi-2,2026-10-15,meta-muse-spark-open-xhigh,,,1,0.575,0.7285,,
+arc-agi-2,2026-10-15,nvidia-nemotron-3-5-super-vl-120b-a12b-high,,,1,0.0153,0.0433,,
+arc-agi-2,2026-10-15,nvidia-nemotron-3-5-super-vl-120b-a12b-medium,,,1,0.0194,0.0173,,
+arc-agi-2,2026-10-15,nvidia-nemotron-3-5-super-vl-120b-a12b-none,,,1,0.0083,0.0064,,
+arc-agi-2,2026-10-16,reflection-beam-1-0-high,,,1,0.2,0.3478,,
+arc-agi-2,2026-10-16,reflection-beam-1-0-low,,,1,0.0278,0.1001,,
+arc-agi-2,2026-10-16,reflection-beam-1-0-medium,,,1,0.0639,0.1804,,
+arc-agi-2,2026-10-16,reflection-beam-1-0-xhigh,,,1,0.2347,0.6096,,
+arc-agi-2,2026-10-17,deepseek-v4-1-flash-1017-high,,,1,0.6861,0.1469,,
+arc-agi-2,2026-10-17,deepseek-v4-1-flash-1017-low,,,1,0.7361,0.1335,,
+arc-agi-2,2026-10-17,deepseek-v4-1-flash-1017-max,,,1,0.7806,0.1631,,
+arc-agi-2,2026-10-17,deepseek-v4-1-flash-1017-none,,,1,0.0208,0.0102,,
+arc-agi-2,2026-10-19,inception-mercury-3-preview-high,,,1,0.6181,0.0581,,
+arc-agi-2,2026-10-19,inception-mercury-3-preview-instant,,,1,0.0125,0.0035,,
+arc-agi-2,2026-10-19,inception-mercury-3-preview-low,,,1,0.4097,0.0295,,
+arc-agi-2,2026-10-19,inception-mercury-3-preview-medium,,,1,0.4181,0.0296,,
+arc-agi-2,2026-11-05,thinky-inkling-2-small-xhigh,,,1,0.8167,0.2719,,
+arc-agi-2,2026-11-09,anthropic-claude-fable-5-2-high,,,1,0.9042,0.9076,,
+arc-agi-2,2026-11-09,anthropic-claude-fable-5-2-low,,,1,0.8667,0.5158,,
+arc-agi-2,2026-11-09,anthropic-claude-fable-5-2-max,,,1,0.925,2.8135,,
+arc-agi-2,2026-11-09,anthropic-claude-fable-5-2-medium,,,1,0.8958,0.6268,,
+arc-agi-2,2026-11-09,anthropic-claude-fable-5-2-xhigh,,,1,0.9375,0.9832,,
+arc-agi-2,2026-11-10,google-gemini-4-carbon-high,,,1,0.9208,0.6839,,
+arc-agi-2,2026-11-10,google-gemini-4-carbon-low,,,1,0.4958,0.0985,,
+arc-agi-2,2026-11-10,google-gemini-4-carbon-medium,,,1,0.9417,0.3752,,
+arc-agi-2,2026-11-12,google-gemini-4-hydrogen-high,,,1,0.9,0.459,,
+arc-agi-2,2026-11-12,google-gemini-4-hydrogen-low,,,1,0.6583,0.1418,,
+arc-agi-2,2026-11-12,google-gemini-4-hydrogen-medium,,,1,0.8917,0.2839,,
+arc-agi-2,2026-11-12,google-gemini-4-hydrogen-xhigh,,,1,0.925,1.2633,,
+arc-agi-2,2026-11-17,openai-gpt-6-2-astra-high,,,1,0.9458,0.4083,,
+arc-agi-2,2026-11-17,openai-gpt-6-2-astra-low,,,1,0.9167,0.2749,,
+arc-agi-2,2026-11-17,openai-gpt-6-2-astra-max,,,1,0.9583,0.9695,,
+arc-agi-2,2026-11-17,openai-gpt-6-2-astra-medium,,,1,0.9333,0.3089,,
+arc-agi-2,2026-11-17,openai-gpt-6-2-astra-xhigh,,,1,0.9583,0.4996,,
+arc-agi-2,2026-11-17,openai-gpt-6-2-sol-high,,,1,0.8583,0.1326,,
+arc-agi-2,2026-11-17,openai-gpt-6-2-sol-low,,,1,0.5792,0.0758,,
+arc-agi-2,2026-11-17,openai-gpt-6-2-sol-max,,,1,0.8583,0.2611,,
+arc-agi-2,2026-11-17,openai-gpt-6-2-sol-medium,,,1,0.8292,0.1032,,
+arc-agi-2,2026-11-17,openai-gpt-6-2-sol-xhigh,,,1,0.8583,0.1742,,
+arc-agi-2,2026-11-18,google-gemini-4-neon-high,,,1,0.9333,1.1184,,
+arc-agi-2,2026-11-18,google-gemini-4-neon-low,,,1,0.9375,0.3222,,
+arc-agi-2,2026-11-18,google-gemini-4-neon-medium,,,1,0.9375,0.5945,,
+arc-agi-2,2026-11-18,google-gemini-4-neon-xhigh,,,1,0.9375,2.691,,
+arc-agi-2,2026-11-20,thinky-inkling-2-mini-xhigh,,,1,0.4931,0.1445,,
+arc-agi-2,2026-12-01,amazon-ergo-1-0-standard,,,1,0.5542,0.5802,,
+arc-agi-2,2026-12-11,openai-gpt-6-3-astra-high,,,1,0.9333,0.347,,
+arc-agi-2,2026-12-11,openai-gpt-6-3-astra-low,,,1,0.8625,0.2992,,
+arc-agi-2,2026-12-11,openai-gpt-6-3-astra-max,,,1,0.9583,0.6604,,
+arc-agi-2,2026-12-11,openai-gpt-6-3-astra-medium,,,1,0.8958,0.3089,,
+arc-agi-2,2026-12-11,openai-gpt-6-3-astra-xhigh,,,1,0.9417,0.4155,,
+arc-agi-2,2026-12-14,deepseek-v4-1-flash-1214-high,,,1,0.7889,0.0752,,
+arc-agi-2,2026-12-14,deepseek-v4-1-flash-1214-low,,,1,0.7319,0.0612,,
+arc-agi-2,2026-12-14,deepseek-v4-1-flash-1214-max,,,1,0.8083,0.1054,,
+arc-agi-2,2026-12-14,deepseek-v4-1-flash-1214-none,,,1,0.0167,0.0084,,
+arc-agi-2,2026-12-21,anthropic-claude-opus-5-6-high,,,1,0.9333,0.233,,
+arc-agi-2,2026-12-21,anthropic-claude-opus-5-6-low,,,1,0.95,0.2135,,
+arc-agi-2,2026-12-21,anthropic-claude-opus-5-6-max,,,1,0.9542,0.7439,,
+arc-agi-2,2026-12-21,anthropic-claude-opus-5-6-medium,,,1,0.925,0.2182,,
+arc-agi-2,2026-12-21,anthropic-claude-opus-5-6-xhigh,,,1,0.9375,0.2754,,
+arc-agi-2,2026-12-21,anthropic-claude-sonnet-5-6-high,,,1,0.9208,0.1957,,
+arc-agi-2,2026-12-21,anthropic-claude-sonnet-5-6-low,,,1,0.7958,0.1225,,
+arc-agi-2,2026-12-21,anthropic-claude-sonnet-5-6-max,,,1,0.9125,0.7517,,
+arc-agi-2,2026-12-21,anthropic-claude-sonnet-5-6-medium,,,1,0.8458,0.1523,,
+arc-agi-2,2026-12-21,anthropic-claude-sonnet-5-6-xhigh,,,1,0.8917,0.2987,,
