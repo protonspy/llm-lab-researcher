@@ -6,7 +6,8 @@ arXiv. A direction with a fashionable name is counted better than one without. O
 periods better than others, so read shares of `all language models` and not the bare counts.
 
 The windows are the same weeks of three years, so that conference seasons do not matter, and one
-window half a year ago. 77 requests; the free budget without a key is about 100 a day.
+window half a year ago. The free budget without a key is about 100 requests a day, so every answer
+is kept in counts.json at once and only missing ones are asked for.
 
 Usage: uv run python research/topics/frontier-trends/count.py
 """
@@ -18,7 +19,6 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 LLM = '("language model" OR "language models" OR LLM OR LLMs)'
@@ -97,29 +97,34 @@ def count(words: str, first: str, last: str) -> int:
     request = urllib.request.Request(
         f"https://api.openalex.org/works?{asked}", headers={"User-Agent": "paper-counts/1.0"}
     )
-    for attempt in range(4):
-        try:
-            with urllib.request.urlopen(request, timeout=60) as reply:  # noqa: S310
-                return json.load(reply)["meta"]["count"]
-        except (OSError, urllib.error.HTTPError):
-            time.sleep(2 * (attempt + 1))
-    raise RuntimeError(f"no answer for {words[:80]}")
+    with urllib.request.urlopen(request, timeout=60) as reply:  # noqa: S310
+        return json.load(reply)["meta"]["count"]
 
 
 def main() -> None:
     out = Path(__file__).with_name("counts.json")
-    jobs = [(name, window) for name in DIRECTIONS for window in WINDOWS]
-    with ThreadPoolExecutor(4) as pool:
-        found = list(pool.map(lambda j: count(DIRECTIONS[j[0]][1], *WINDOWS[j[1]]), jobs))
-    table: dict[str, dict[str, int]] = {name: {} for name in DIRECTIONS}
-    for (name, window), number in zip(jobs, found, strict=True):
-        table[name][window] = number
-    out.write_text(json.dumps(table, indent=1) + "\n", encoding="utf-8", newline="\n")
+    table = json.loads(out.read_text("utf-8")) if out.exists() else {}
+    for window in reversed(WINDOWS):  # the newest first, in case the budget runs out
+        for name, (_, words) in DIRECTIONS.items():
+            row = table.setdefault(name, {})
+            if window in row:
+                continue
+            try:
+                row[window] = count(words, *WINDOWS[window])
+            except urllib.error.HTTPError as error:
+                print(f"{name}, {window}: {error}")
+                if error.code != 429:
+                    raise
+                time.sleep(3)
+            out.write_text(json.dumps(table, indent=1) + "\n", encoding="utf-8", newline="\n")
+            time.sleep(0.25)
     base, (_, before, _, now) = table["all language models"], WINDOWS
     print(f"{'':<38}", *(f"{w:>13}" for w in WINDOWS), "  share x in a year")
     for name, row in table.items():
-        growth = (row[now] / base[now]) / (row[before] / base[before])
-        print(f"{name:<38}", *(f"{n:>13}" for n in row.values()), f"{growth:>10.2f}")
+        cells = " ".join(f"{row.get(w, '-'):>13}" for w in WINDOWS)
+        known = all(w in table[n] for n in (name, "all language models") for w in (before, now))
+        growth = (row[now] / base[now]) / (row[before] / base[before]) if known else float("nan")
+        print(f"{name:<38} {cells} {growth:>10.2f}")
 
 
 if __name__ == "__main__":
