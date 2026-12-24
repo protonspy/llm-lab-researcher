@@ -100,8 +100,8 @@ How far to trust it:
 - "Cheaper token" is the bill divided by all tokens, cached ones included. It mixes list price, caching and the share of output.
 - The board does not say how it computes cost. List prices are not what serving costs the lab.
 - The tasks have been public since [28 August 2026](https://www.tbench.ai/news/terminal-bench-4-0). Models released later may
-  have seen them, which would inflate their share solved. That version also dropped two tasks because the newest models always
-  solved them, which makes older models look worse.
+  have seen them, which would inflate their share solved. That version also dropped eight tasks, two of them because the newest models
+  always solved them, which makes older models look worse.
 - An outside re-grading found that 10.4% of the passes on this version were wrong ([2612.39507#C1](../../papers/2612.39507.md)).
 - Each score has an interval of about 2 to 3 points. The pairs were chosen by us, one per product line.
 - ARC-AGI-2 does not have the problem of public tasks, but its scores are near the ceiling.
@@ -111,8 +111,9 @@ How far to trust it:
 ### H1, architecture and serving: disputed
 **What holds.** The savings exist. DeepSeek estimates that V4-Pro needs 27% of the operations and 10% of the cache of V3.2 per
 token at one million tokens of context ([2606.19348#C1](../../papers/2606.19348.md)), and measures 1.50 to 1.73 times faster
-inference from one kernel ([2606.19348#C6](../../papers/2606.19348.md)). OpenAI says that code rewritten by its model
-[cut end-to-end serving costs by 20%](https://openai.com/index/gpt-5-6-frontier-intelligence-efficiency/), without a baseline.
+inference from one kernel ([2606.19348#C6](../../papers/2606.19348.md)). OpenAI says that new low-level code, part of it
+written by its model, ["reduced end-to-end serving costs by 20%"](https://openai.com/index/gpt-5-6-frontier-intelligence-efficiency/), without a
+baseline.
 Anthropic says that Opus 5.5 ["requires less compute to serve than Opus 5"](https://www.anthropic.com/news/claude-opus-5-5),
 without a figure.
 
@@ -133,7 +134,7 @@ similar prices ([2608.29843#C3](../../papers/2608.29843.md)), and finds no estab
   ([2612.35428#C4](../../papers/2612.35428.md)).
 - One epoch on 1,700 tasks raised Kimi K2.7 Code on six benchmarks, also on those released after the training data was collected
   ([2610.00890#C3](../../papers/2610.00890.md)).
-- Z.ai says GLM-5.3 has the same base as GLM-5.2 and that ["every gain comes from post-training"](https://z.ai/blog/glm-5.3).
+- Z.ai says GLM-5.3 has the same base as GLM-5.2 and that ["every gain comes from post-training"](https://www.alphaxiv.org/abs/2608.glm-5).
   DeepSWE goes from 46.2 to 66.9 by its own report, at the [same list price](https://docs.z.ai/guides/overview/pricing). An outside
   study of 40 contest problems finds a small gain, 83% to 86%, with 1.7 times fewer tokens
   ([2612.35831#C4](../../papers/2612.35831.md)).
@@ -162,7 +163,8 @@ credits ["mostly"](https://openai.com/index/perplexity-and-intelligence/) long-t
 **For.** Anthropic reports that progress on its internal index became
 [2.17 times faster](https://assets.claude.com/5138206ba4bff1f425c849a6198b806a4d962ad5.pdf) from October 2025 (95% interval 1.74 to 2.67). It says the
 start of this was mainly not due to AI. METR, with access to redacted evidence,
-[guesses](https://metr.org/blog/2026-11-05-anthropic-ai-rd-acceleration-assessment/) that about 80% of the acceleration by October 2026 was.
+[guesses](https://metr.org/blog/2026-11-05-anthropic-ai-rd-acceleration-assessment/) that about 80% of the speed-up as it stood in October 2026 was. That is
+the pace at one moment and not the sum since 2025.
 
 **Strongest attack, which it did not survive.** The 2.17 moves between 1.1 and 4.0 with the statistical link function alone, in the same report.
 On METR's [own tasks](https://metr.org/blog/2026-11-20-q4-2026-capability-update/) the change since October 2025 is 1.10 for all public
@@ -195,7 +197,7 @@ confident that faster growth of compute does not explain the acceleration at Ant
 Low prices are not a sign that the labs sell below the cost of serving. Secondhand reports of Anthropic's prospectus put its
 [cost of revenue](https://dev.to/tokely/anthropics-s-1-serving-1-of-claude-now-costs-145-cents-so-where-does-the-money-go-60o) at 60.5 cents per
 dollar of revenue in 2025 and 14.5 cents in the first nine months of 2026; [CNBC](https://www.cnbc.com/2026/10/30/anthropic-ipo-s1-revenue-compute.html)
-agrees for the first half of the year. We could not read the filing. The figure leaves training out. DeepSeek reported in February 2025 a daily
+agrees for the first half of the year. We could not read the filing. The figure leaves training out. DeepSeek estimated in February 2025, from an assumed rent per GPU, a daily
 serving cost of [$87,072](https://github.com/deepseek-ai/open-infra-index/blob/main/202502OpenSourceWeek/day_6_one_more_thing_deepseekV3R1_inference_system_overview.md)
 against a theoretical revenue of $562,027, and said that the real revenue was much lower. We infer that margins, investors and customers pay for training, and
 that a price says little about cost: a list price cannot tell a small model at a high margin from a large one at a low margin
@@ -218,7 +220,7 @@ that a price says little about cost: a list price cannot tell a small model at a
 
 - **At a fixed level, price falls fast.** Four groups agree on the direction and not on the rate: 15 times in three and a half months for one level on
   users' tasks ([2612.27331#C2](../../papers/2612.27331.md)), 5.3 times a year on GPQA-Diamond ([2511.23455#C1](../../papers/2511.23455.md)), about 40% a year for the market average ([2608.29843#C1](../../papers/2608.29843.md)), and
-  [47% a quarter](https://epoch.ai/publications/the-plunging-price-of-thought) by Epoch.
+  [47% a quarter](https://epoch.ai/publications/the-plunging-price-of-thought) by Epoch, averaged over five benchmarks and slower as a level gets older.
 - **The same base can end far apart.** NVIDIA, Prime Intellect, DeepSeek, Z.ai and the group behind the Kimi K2.7 study each report it.
 - **List price misleads.** In 32% of comparisons the model with the lower list price had the higher bill
   ([2603.23971#C1](../../papers/2603.23971.md)), and ignoring cached tokens can turn the sign of a comparison ([2612.15434#C1](../../papers/2612.15434.md)).
@@ -228,7 +230,7 @@ that a price says little about cost: a list price cannot tell a small model at a
 ## What is disputed
 
 - **Whether 2026 sped up.** Anthropic says so of itself. METR's tasks do not show it for the public frontier. Epoch's
-  [index](https://epoch.ai/trends) fits one straight line since September 2024 and does not test for a change in 2026. The likely reason is that the
+  [index](https://epoch.ai/trends) is described as linear since September 2024, and the page mentions no test for a change in 2026. The likely reason is that the
   measures differ, and that Anthropic started 2025 behind the frontier.
 - **Whether more post-training means more or fewer tokens.** Both occur. The reward decides: with a charge for tokens they stay level
   ([2612.35428#C4](../../papers/2612.35428.md)), without one they can double ([2609.19969#C5](../../papers/2609.19969.md)). This is our inference.
