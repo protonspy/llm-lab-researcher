@@ -3041,6 +3041,37 @@
     "2508.11033"
    ]
   },
+  "2511.23455": {
+   "title": "The Price of Progress: Price Performance and the Future of AI",
+   "authors": [
+    "Hans Gundlach",
+    "Jayson Lynch",
+    "Matthias Mertens",
+    "Neil Thompson"
+   ],
+   "published": "2025-11-28",
+   "updated": "2026-03-23",
+   "categories": [
+    "cs.LG",
+    "cs.AI",
+    "cs.CY"
+   ],
+   "abstract": "Language models have seen enormous progress on advanced benchmarks in recent years, but much of this progress has only been possible by using more costly models. Benchmarks may therefore present a warped picture of progress in practical capabilities *per dollar*. To remedy this, we use data from Artificial Analysis and Epoch AI to form the largest dataset of current and historical prices to run benchmarks to date. We find that the price for a given level of benchmark performance has decreased remarkably fast, around $5\\times$ to $10\\times$ per year, for frontier models on knowledge, reasoning, math, and software engineering benchmarks. These reductions in the cost of AI inference are due to economic forces, hardware efficiency improvements, and algorithmic efficiency improvements. Isolating out open models to control for competition effects and dividing by hardware price declines, we estimate that algorithmic efficiency progress is around $3\\times$ per year. However, at the same time, the price of running frontier models is rising between $3\\times$ to $18\\times$ per year due to bigger models and larger reasoning demands. Finally, we recommend that evaluators both publicize and take into account the price of benchmarking as an essential part of measuring the real-world impact of AI.",
+   "topics": [
+    "capability-and-cost-2026"
+   ],
+   "references": [
+    "2401.04757",
+    "2402.13718",
+    "2403.05812",
+    "2405.10938",
+    "2504.13359",
+    "2504.15440",
+    "2506.04645",
+    "2511.07885",
+    "2602.07238"
+   ]
+  },
   "2512.02556": {
    "title": "DeepSeek-V3.2: Pushing the Frontier of Open Large Language Models",
    "authors": [
@@ -4300,6 +4331,75 @@
     "2504.01848"
    ]
   },
+  "2603.23971": {
+   "title": "The Price Reversal Phenomenon: When Cheaper Reasoning Models Cost More",
+   "authors": [
+    "Lingjiao Chen",
+    "Chi Zhang",
+    "Yeye He",
+    "Ion Stoica",
+    "Matei Zaharia",
+    "James Zou"
+   ],
+   "published": "2026-03-25",
+   "updated": "2026-05-28",
+   "categories": [
+    "cs.CL",
+    "cs.AI",
+    "cs.GT",
+    "cs.LG",
+    "cs.MA"
+   ],
+   "abstract": "Developers and consumers increasingly choose reasoning models (RMs) based on their listed API prices. However, how accurately do these prices reflect actual inference costs? We conduct the first systematic study of this question, evaluating 8 frontier RMs across 12 diverse tasks covering competition math, science QA, code generation, and multi-domain agents. We uncover the pricing reversal phenomenon: in 32% of model-pair comparisons, the model with a lower listed price actually incurs a higher total cost, with reversal magnitude reaching up to 28x. For example, Gemini 3 Flash's listed price is 80% cheaper than GPT-5.4's, yet its actual cost across all tasks is 38% higher. We build a formal cost attribution framework based on Shapley value, and leverage it to trace the dominating contributors to vast heterogeneity in thinking token consumption and number of interaction turns: on the same query, one model may use 900% more thinking tokens than another, or 10x more turns of environment interactions. We further show that per-query cost prediction is fundamentally difficult: repeated runs of the same query yield thinking token variation up to 9.7x, establishing an irreducible noise floor for any predictor. Thus, we propose cost distribution prediction as an open challenge. Our findings demonstrate that listed API pricing is an unreliable proxy for actual cost, calling for cost-aware model selection and transparent per-request cost monitoring.",
+   "topics": [
+    "capability-and-cost-2026"
+   ],
+   "references": [
+    "1705.07874",
+    "1902.10275",
+    "1904.02868",
+    "1908.08474",
+    "2006.07512",
+    "2102.09127",
+    "2110.14049",
+    "2211.05102",
+    "2211.17192",
+    "2302.01318",
+    "2303.11366",
+    "2303.17651",
+    "2305.05176",
+    "2305.14325",
+    "2308.08155",
+    "2311.12022",
+    "2311.12983",
+    "2312.15234",
+    "2402.01742",
+    "2403.07974",
+    "2403.12031",
+    "2405.02134",
+    "2406.01574",
+    "2406.02818",
+    "2406.04692",
+    "2406.11939",
+    "2407.06089",
+    "2408.08926",
+    "2408.12320",
+    "2411.02343",
+    "2411.04368",
+    "2411.04468",
+    "2412.13147",
+    "2412.21187",
+    "2501.04901",
+    "2501.12948",
+    "2501.14249",
+    "2501.19393",
+    "2502.18482",
+    "2503.16419",
+    "2504.13359",
+    "2505.05410",
+    "2601.11868"
+   ]
+  },
   "2603.24477": {
    "title": "Composer 2 Technical Report",
    "authors": [
@@ -5156,6 +5256,71 @@
     "2510.11661",
     "2512.24661",
     "2601.21165"
+   ]
+  },
+  "2604.22750": {
+   "title": "How Do AI Agents Spend Your Money? Analyzing and Predicting Token Consumption in Agentic Coding Tasks",
+   "authors": [
+    "Longju Bai",
+    "Zhemin Huang",
+    "Huimin Zeng",
+    "Xingyao Wang",
+    "Jiao Sun",
+    "Kai-Wei Chang",
+    "Rada Mihalcea",
+    "Erik Brynjolfsson",
+    "Alex Pentland",
+    "Jiaxin Pei"
+   ],
+   "published": "2026-04-24",
+   "updated": "2026-12-10",
+   "categories": [
+    "cs.CL",
+    "cs.AI",
+    "cs.CY",
+    "cs.HC",
+    "cs.SE"
+   ],
+   "abstract": "Wide adoption of AI agents in complex human workflows drives rapid growth of LLM token consumption. When agents are deployed on tasks that can require a large amount of tokens, three questions naturally arise: (1) How do AI agents spend the tokens? (2) What models are more token efficient? and (3) Can token usage be predicted before task execution to enable budget alerts? In this paper, we present a systematic study of token consumption in AI agents, analyzing up to twelve frontier LLMs across two coding-agent harnesses and four agentic environments, with repeated runs per task. We find that: (1) agentic tasks are uniquely expensive, with input tokens rather than output tokens accounting for most of the consumption. (2) Token usage is highly variable: on the same task, the most expensive run typically consumes twice as many tokens as the cheapest, and higher usage does not guarantee higher accuracy. (3) Human-labeled task difficulty only weakly aligns with actual resource expenditure. (4) Models differ systematically in token efficiency, with similarly accurate models consuming up to 3x different amounts, but the harness can change consumption several-fold and even reorder models. (5) Finally, agents that explore the repository before predicting their own usage are the most accurate of several pre-execution predictors, and pre-execution prediction enables budget alerts that flag over-budget runs before execution and avoid about 31% of execution cost. Our study reveals important insights regarding the economics of AI agents and can inspire new studies in this direction. Code and data are available at https://longjubai.github.io/agent_token_consumption/",
+   "topics": [
+    "capability-and-cost-2026"
+   ],
+   "references": [
+    "2207.05221",
+    "2302.04761",
+    "2303.17651",
+    "2305.05176",
+    "2305.13144",
+    "2305.16291",
+    "2306.03091",
+    "2308.03688",
+    "2310.06770",
+    "2310.08560",
+    "2311.08719",
+    "2401.03065",
+    "2402.01030",
+    "2402.14848",
+    "2405.15793",
+    "2406.18665",
+    "2407.01502",
+    "2407.16741",
+    "2408.03314",
+    "2410.18745",
+    "2502.12215",
+    "2502.18080",
+    "2506.07982",
+    "2507.14417",
+    "2508.02694",
+    "2508.13141",
+    "2508.21433",
+    "2509.09853",
+    "2510.11977",
+    "2510.16786",
+    "2511.17006",
+    "2601.14470",
+    "2602.07150",
+    "2603.23971",
+    "2604.06132"
    ]
   },
   "2605.08741": {
@@ -7441,6 +7606,31 @@
     "2607.28582",
     "2608.04794",
     "2608.09228"
+   ]
+  },
+  "2608.16956": {
+   "title": "The Price of Thinking: Reasoning Effort as a Model-Specific API Contract",
+   "authors": [
+    "Yeabin Moon"
+   ],
+   "published": "2026-08-16",
+   "updated": "2026-08-16",
+   "categories": [
+    "cs.AI",
+    "cs.CL",
+    "cs.CY",
+    "cs.LG"
+   ],
+   "abstract": "API buyers purchase a dated contract, not a model name alone: the contract includes the requested and served model, reasoning-effort term or its omission, output rail, service product, prompt, and price schedule. We study the reasoning-effort term through a registered paired contrast of Sonnet 5 with explicit high effort against the same model with effort omitted, using 30 AIME 2026 items and five calls per item. Every paid attempt was assigned one frozen terminal category, and inference resampled items while retaining their repeated calls. Mean delivered cost was \\$0.01031 per call higher under the explicit-high contract than under the omitted contract [+\\$0.00204, +\\$0.01974]. The corresponding accuracy contrast was +0.0133 [-0.0267, +0.0467]; we did not detect an accuracy difference, and the interval permits a gain of up to 4.67 percentage points that this design cannot rule out. Cost per correct answer was \\$0.08665 under the high-effort contract and \\$0.07662 under the omitted contract, as registered point estimates. A dated contract census, Models-API metadata, and preregistered raw-response probes further documented model-specific omission semantics, including within a provider; claims remained at documentation grade when raw structure was indeterminate. The request registry, parser, terminal taxonomy, statistical plan, and analysis pipeline were frozen before outcomes were examined; the resulting claims are bounded to the model, task, and collection date studied.",
+   "topics": [
+    "capability-and-cost-2026"
+   ],
+   "references": [
+    "2009.04202",
+    "2305.05176",
+    "2504.13359",
+    "2603.23971",
+    "2605.00674"
    ]
   },
   "2608.17393": {
@@ -16489,6 +16679,72 @@
     "2608.07437",
     "2611.04070",
     "2611.10787"
+   ]
+  },
+  "2612.15434": {
+   "title": "Six Pitfalls in Measuring the Cost of Coding Agents: Evidence from a Cross-provider Study of Code Mode",
+   "authors": [
+    "Max Reischl",
+    "Alexander Feurer"
+   ],
+   "published": "2026-12-09",
+   "updated": "2026-12-09",
+   "categories": [
+    "cs.SE"
+   ],
+   "abstract": "Agent benchmarks now report dollars beside accuracy, but cost is usually estimated from token counts and one provider's price list, on one task suite, in one run and one execution order. We compared code mode (programmatic tool calling) against native tool calling across six models from five providers, plus four other open-source harnesses, on two task suites (8,520 planned cells), under a pre-registered protocol. Every request was metered at a gateway that records each provider's usage and cache accounting. On the second suite, code mode was cheaper per task for DeepSeek (-21.8%) and gpt-6-luna (-16.6%); both intervals exclude zero, both survive Holm correction, and a counterbalanced re-run reproduced them. Neither saving appears on batch 1. We use the study to quantify six pitfalls. (1) Token volume is not cost: pricing tokens without cache accounting reverses the sign of the code-mode effect for three of six models. (2) Cache configuration is part of the treatment: moving the cache breakpoint made the same matrix 3.4 times cheaper. (3) Accounting can be missing: on one compatibility endpoint 128.1M input tokens arrived without a cache split, and our own cost tool over-reported spend. (4) Execution order carries cost: one configuration's cost varied 1.75 to 3.82-fold with its slot. (5) Cost without quality misleads: on one model code mode looked 54% dearer per task but was 101% dearer per solved task, because it solved fewer tasks (46 vs 60 of 62). (6) One suite is not enough: two interleaved collections of identical requests differed by 5.3%, and our pre-registered replication on a second suite failed for all four providers. We give a checklist for cost measurement and release the gateway, logs and analysis code.",
+   "topics": [
+    "capability-and-cost-2026"
+   ],
+   "references": [
+    "2304.15004",
+    "2305.05176",
+    "2307.16789",
+    "2310.06770",
+    "2310.06839",
+    "2311.04934",
+    "2402.01030",
+    "2404.05427",
+    "2404.14618",
+    "2405.15793",
+    "2405.16444",
+    "2406.18665",
+    "2407.01489",
+    "2407.01502",
+    "2410.03492",
+    "2410.05229",
+    "2410.14594",
+    "2412.14161",
+    "2504.13359",
+    "2508.02694",
+    "2510.11977",
+    "2512.07795",
+    "2601.06007",
+    "2602.07150",
+    "2603.23749",
+    "2603.23971",
+    "2604.22750",
+    "2605.18859",
+    "2605.23950",
+    "2606.01326",
+    "2606.12344",
+    "2606.20695",
+    "2607.10569",
+    "2607.22585",
+    "2607.23722",
+    "2607.28871",
+    "2608.01347",
+    "2608.06370",
+    "2608.26218",
+    "2609.11999",
+    "2609.17394",
+    "2609.20804",
+    "2609.28919",
+    "2609.30725",
+    "2609.33812",
+    "2610.04433",
+    "2610.32131",
+    "2610.34817"
    ]
   },
   "2612.15554": {
