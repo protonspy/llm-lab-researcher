@@ -36,12 +36,16 @@ interval. Everything else is reported as not detected, with the interval.
 | Question | Compared | Supports | Contradicts |
 |---|---|---|---|
 | H1, gains add up | `grpo` at step 48 and `base`, with and without the harness | both together above harness alone and above weights alone, and the harness adds at least 75% of what it added before training | both together not above the better of the two (point estimate at or below zero) |
-| H2, substitutes | `self-harness` and `base` with the words, one answer | the words add at most half of what they added before training, with the change below zero, and the trained model without words is at most 1 point below the starting model with them | the words add at least 75% of what they added before |
+| H2, substitutes | `self-harness` and `base` with the words, one answer | the words add at most half of what they added before training, with the change below zero, the trained model without words is at most 1 point below the starting model with them, and the words lose more than they lose on `passing`, which was trained without them (below zero) | the words add at least 75% of what they added before |
 | H3, the model cannot write its harness | `search-informed`, `search-blind` and `base`, one answer | informed is not above blind, and neither is above `base` | informed is above blind and above `base` |
 | H4, failures matter | `grpo` at step 48 against `passing`, one answer | above zero | below zero, or the whole interval within 1.5 points of zero |
 | H5, only sharpening | `grpo` at step 48 against `base`, one answer and solved | neither is above zero | both are above zero |
 | H6, a better model improves better | `search-swap` against `search-informed`, starting model as solver, one answer | above zero | below zero |
 | The loop at equal samples | `search-loop` against `grpo` at step 96 and `search-informed` at round 8, one answer, each with its own words | above both | below either |
+
+**Amended on 2026-12-23, during the pilots and before any run that the rules are applied to.** The comparison with `passing` in
+H2 was added after a reviewer pointed out that a harness is worth less on any better model, because less is left to
+gain, and that the first version of the rule would have called this absorption.
 
 **Placebo.** If `shuffled` is above `base`, or `grpo` is not above `shuffled`, no gain of `grpo` is credited to the verdicts.
 

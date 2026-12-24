@@ -115,12 +115,23 @@ def decide(r: Results) -> dict[str, str]:
     change = r.interval((trained_words - trained) - (base_words - base))
     show("change in what they add", change)
     reached = difference("trained, no words - starting, words", trained, base_words)
+    # A better model leaves less to gain whatever it was trained on. Only a larger loss than after
+    # training without the words is a sign that the words themselves were absorbed.
+    plain, plain_words = r.get("passing", "one"), r.get("passing", "one", words=True)
+    difference("words on weights trained without them", plain_words, plain)
+    extra = r.interval((trained_words - trained) - (plain_words - plain))
+    show("change beyond that of weights trained without them", extra)
     if words[1] <= 0:
         verdicts["H2"] = "cannot be tested, the words do not help"
         print(f"  => H2: {verdicts['H2']}\n")
     else:
-        absorbed = left[0] <= 0.5 * words[0] and change[2] < 0 and reached[0] >= -1
-        tell("H2", absorbed, left[0] >= 0.75 * words[0])
+        shrunk = left[0] <= 0.5 * words[0] and change[2] < 0 and reached[0] >= -1
+        tell("H2", shrunk and extra[2] < 0, left[0] >= 0.75 * words[0])
+        if shrunk and extra[2] >= 0:
+            verdicts["H2"] = (
+                "not detected, the words lose value but no more than after any training"
+            )
+            print(f"     {verdicts['H2']}\n")
 
     print("H3, the model cannot write its harness")
     informed, blind = r.get("search-informed", "one", stage="4"), r.get("search-blind", "one")
