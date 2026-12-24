@@ -1,0 +1,15 @@
+# The model rewrites its instruction after seeing its score and two failures. Round 8 is twice the budget.
+model: 0.5b-instruct
+train_data: acecode-train
+search:
+  propose: informed
+  rounds: 8
+  candidates: 3
+  samples: 4
+  stages: [4]
+evaluation:
+  dev: [acecode-dev]
+  test: [acecode-test, humaneval]
+  temperatures: [0.2, 0.6, 1.0]
+  samples: 4
+  picks: 8

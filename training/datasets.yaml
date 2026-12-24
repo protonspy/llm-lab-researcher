@@ -8,3 +8,14 @@ mbpp-test:
   { id: google-research-datasets/mbpp, revision: 4bb6404fdc6cacfda99d4ac4205087b89d32030c, config: full, split: test, format: mbpp, use: test, license: cc-by-4.0 }
 humaneval:
   { id: openai/openai_humaneval, revision: 7dce6050a7d6d172f3cc5c32aa97f52fa1a2e544, config: openai_humaneval, split: test, format: humaneval, use: test, license: mit }
+# AceCode has model-written tests, so a score says how often answers agree with them, not how often they
+# are right. One upload is divided here by a hash: `select` is for choosing a harness, `dev` for choosing
+# a temperature or a setting, `test` for the final score.
+acecode-train:
+  { id: TIGER-Lab/AceCode-87K, revision: 13216309a9f6cb40b60cb1a9750071efeac414ad, files: [data/train-00000-of-00011.parquet, data/train-00001-of-00011.parquet], split: train, part: train, format: acecode, use: train, license: mit }
+acecode-select:
+  { id: TIGER-Lab/AceCode-87K, revision: 13216309a9f6cb40b60cb1a9750071efeac414ad, files: [data/train-00000-of-00011.parquet, data/train-00001-of-00011.parquet], split: train, part: select, format: acecode, use: dev, license: mit }
+acecode-dev:
+  { id: TIGER-Lab/AceCode-87K, revision: 13216309a9f6cb40b60cb1a9750071efeac414ad, files: [data/train-00000-of-00011.parquet, data/train-00001-of-00011.parquet], split: train, part: dev, format: acecode, use: dev, license: mit }
+acecode-test:
+  { id: TIGER-Lab/AceCode-87K, revision: 13216309a9f6cb40b60cb1a9750071efeac414ad, files: [data/train-00000-of-00011.parquet, data/train-00001-of-00011.parquet], split: train, part: test, format: acecode, use: test, license: mit }

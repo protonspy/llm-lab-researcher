@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import subprocess
+from concurrent.futures import ThreadPoolExecutor
 
 from .config import ConfigError
 
@@ -15,6 +16,8 @@ from .config import ConfigError
 IMAGE = "python:3.12-slim@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14"
 TIMEOUT = 8
 BATCH = 256
+# Containers at a time, with four processors each.
+CONTAINERS = 3
 
 # A program passes only by exiting with this status, which it reaches after its tests. Exiting early
 # with status 0 is therefore a failure, as it should be.
@@ -74,8 +77,8 @@ def check_ready() -> None:
 
 def run_programs(programs: list[str]) -> list[bool]:
     """Whether each program ran to its end, tests included."""
-    results: list[bool] = []
-    for start in range(0, len(programs), BATCH):
+
+    def run(start: int) -> list[bool]:
         batch = programs[start : start + BATCH]
         job = {"programs": batch, "timeout": TIMEOUT, "reached_end": REACHED_END}
         done = subprocess.run(  # noqa: S603
@@ -89,5 +92,8 @@ def run_programs(programs: list[str]) -> list[bool]:
         verdicts = json.loads(done.stdout)
         if len(verdicts) != len(batch):
             raise ConfigError("the sandbox returned the wrong number of results")
-        results += verdicts
-    return results
+        return verdicts
+
+    with ThreadPoolExecutor(CONTAINERS) as pool:
+        batches = pool.map(run, range(0, len(programs), BATCH))
+        return [verdict for batch in batches for verdict in batch]

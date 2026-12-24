@@ -1,0 +1,14 @@
+# Instructions written by hand before any result: help from outside.
+model: 0.5b-instruct
+train_data: acecode-train
+search:
+  propose: list
+  rounds: 4
+  candidates: 3
+  samples: 4
+evaluation:
+  dev: [acecode-dev]
+  test: [acecode-test, humaneval]
+  temperatures: [0.2, 0.6, 1.0]
+  samples: 4
+  picks: 8

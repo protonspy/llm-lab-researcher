@@ -1,0 +1,14 @@
+# The starting model, scored like every other arm. Its seeds repeat the measurement.
+model: 0.5b-instruct
+train_data: acecode-train
+harness: harness.txt
+method:
+  source: online
+  steps: 0
+evaluation:
+  dev: [acecode-dev]
+  test: [acecode-test, humaneval]
+  temperatures: [0.2, 0.6, 1.0]
+  samples: 4
+  picks: 8
+  retries: true

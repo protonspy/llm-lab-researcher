@@ -1,0 +1,100 @@
+---
+title: Harness or weights on a 0.5B model, at equal samples
+status: running
+tests: ["2610.11655#C1", "2610.11655#C2", "2605.08741#C1", "2607.12227#C1", "2610.25812#C1", "2612.14010#C1"]
+---
+
+## Hypothesis
+
+With Qwen2.5-Coder-0.5B-Instruct on short Python problems, improving the harness and improving the weights give gains
+that add up, and doing both beats spending the same number of samples on either one.
+
+The rival hypotheses are H1 to H6 of [the topic](../../research/topics/harness-weight-loop/README.md). They were written
+after the abstracts of several papers had been seen, so they are not blind predictions. The plan, the rules below and
+the script that applies them were committed before the first run listed here.
+
+**What was known beforehand.** While the workflow was being built, the starting model was sampled on 300 problems that
+are now in the selection and training sets. It solved 33% with one answer, 49 to 50% when the best of up to eight was
+chosen by the test shown in the prompt, and 39% with the first line of `instructions.txt` added. No score on the 400 test
+problems had been seen, except those of two-step smoke runs on eight of them.
+
+## Decision rule
+
+`decide.py` applies these rules to the files in `results/`. It was tested on made-up results before the first run.
+
+**Measures**, all on the 400 problems of `acecode-test`, none of which was used to train or to choose anything:
+
+- *one answer*: share of answers that pass every test, at the temperature that suited that model best on `acecode-dev`;
+- *chosen*: eight answers are drawn and the first that passes the one test shown in the prompt is handed in;
+- *words*: an instruction is added to the prompt. **The harness is the words and the choice together.**
+- *solved*: problems solved at least once in eight answers.
+
+**Intervals.** Differences are paired by problem and by seed. Problems and seeds are resampled 10,000 times. Seven questions
+are asked, so the intervals are 99.3% wide (5% divided by seven). *Above zero* and *below zero* refer to the whole
+interval. Everything else is reported as not detected, with the interval.
+
+| Question | Compared | Supports | Contradicts |
+|---|---|---|---|
+| H1, gains add up | `grpo` at step 48 and `base`, with and without the harness | both together above harness alone and above weights alone, and the harness adds at least 75% of what it added before training | both together not above the better of the two (point estimate at or below zero) |
+| H2, substitutes | `self-harness` and `base` with the words, one answer | the words add at most half of what they added before training, with the change below zero, and the trained model without words is at most 1 point below the starting model with them | the words add at least 75% of what they added before |
+| H3, the model cannot write its harness | `search-informed`, `search-blind` and `base`, one answer | informed is not above blind, and neither is above `base` | informed is above blind and above `base` |
+| H4, failures matter | `grpo` at step 48 against `passing`, one answer | above zero | below zero, or the whole interval within 1.5 points of zero |
+| H5, only sharpening | `grpo` at step 48 against `base`, one answer and solved | neither is above zero | both are above zero |
+| H6, a better model improves better | `search-swap` against `search-informed`, starting model as solver, one answer | above zero | below zero |
+| The loop at equal samples | `search-loop` against `grpo` at step 96 and `search-informed` at round 8, one answer, each with its own words | above both | below either |
+
+**Placebo.** If `shuffled` is above `base`, or `grpo` is not above `shuffled`, no gain of `grpo` is credited to the verdicts.
+
+**If the words chosen for the harness do not beat the plain prompt** on the test problems with the starting model, H2 cannot be
+tested and is reported so.
+
+## Setup
+
+- **Model:** Qwen2.5-Coder-0.5B-Instruct, LoRA rank 16. AdamW, constant rate after five warm-up steps, clipping at 1.
+- **Problems:** AceCode-87K, two of its files, one prompt test shown and all tests used to judge. No function name is shared between
+  the parts: train 5,447, `select` 96 for the search, `dev` 200 for temperatures and pilots, `test` 400.
+  HumanEval is scored as well, as a task that nothing here aims at.
+- **Budget:** one training step draws 8 answers to 16 problems. 48 steps are 6,144 samples. Four rounds of search measure
+  17 instructions on 96 problems with 4 answers each, 6,528 samples. Step 96 and round 8 are twice that. Samples for scoring
+  and pilots are outside the budget, for every arm alike.
+- **Seeds:** 0, 1 and 2 for every arm. A seed fixes the order of the training problems, the same for all arms.
+
+**Changing the weights**
+
+| Run | What it learns from a batch of its own answers |
+|---|---|
+| `base` | nothing; its seeds repeat the measurement |
+| `grpo` | right answers up, wrong answers down, relative to the same problem |
+| `passing` | right answers up |
+| `shuffled` | as `grpo`, with verdicts dealt out at random within each problem |
+| `self-harness` | answers drawn with the words and kept by the shown test alone, learned without the words |
+| `self-distill` | the distribution of the starting model after it was shown another right answer |
+
+**Changing the harness.** The search keeps the instruction with the best mean on `select`, and measures the current one
+again in every round, so that one lucky measurement does not decide.
+
+| Run | Who writes the instructions, and for whom |
+|---|---|
+| `search-informed` | the model, after its score and two of its failures |
+| `search-blind` | the model, shown neither |
+| `search-list` | drawn from 16 lines written by hand beforehand (`instructions.txt`), which is help from outside |
+| `search-swap` | the model trained by `grpo` for 48 steps writes, the starting model solves |
+| `search-loop` | the trained model writes for itself |
+
+**Order.** (1) Pilots. (2) The first three searches. Of the nine instructions they end with, the one with the best score on `dev`
+becomes `harness.txt`, the words that every model is scored with. (3) The weights. (4) `search-swap` and `search-loop`.
+
+**Pilots.** 32 steps at 1e-4 and 3e-4 for `grpo`, `passing` and `self-distill`, one seed, scored on `dev` only. The better rate
+is used; `shuffled` takes that of `grpo` and `self-harness` that of `passing`. All six are reported.
+
+## Baselines
+
+The starting model at its own best temperature; the same model with eight answers; an uninformed proposer; an uninformed
+judge; and the same samples spent on one part alone. `base` also compares two ways to spend eight calls when the first four
+fail the shown test: asking again, and showing the model a failed answer.
+
+## Cost
+
+One RTX 3060 with 12 GB. About 1 hour for the pilots, 3 hours for the searches and 7 hours for the weights: 11 hours in all.
+
+## Result

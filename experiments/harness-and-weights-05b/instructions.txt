@@ -1,0 +1,16 @@
+Reply with the function only. Leave out docstrings, comments and examples.
+Read the test carefully first. Match the exact function name, the order of the arguments and the type of the return value.
+Think about empty input, zero, negative numbers and duplicates before writing the code.
+First explain the approach in two sentences, then write the function.
+List the steps of the algorithm as comments, then fill in the code under each comment.
+Choose the simplest approach that is correct. Prefer built-in functions and the standard library.
+Before you answer, run the test in your head line by line and correct the code if it fails.
+Write out what the function returns for the test, explain why, and then write the function.
+Do not modify the input. Return a new value and never print.
+Handle every condition in the problem statement one by one, in the order in which it is given.
+Import every module you use. Do not call functions that you have not defined.
+You are an expert Python programmer. Write correct, complete and efficient code.
+Write a short function of at most 15 lines.
+Restate the problem in one sentence in your own words, then write the function.
+Use plain loops and clear variable names instead of clever one-line expressions.
+Pay attention to the details of the output format: rounding, order, spaces, and upper or lower case.

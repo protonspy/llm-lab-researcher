@@ -10,6 +10,7 @@ from pathlib import Path
 
 from .config import REPOSITORY, ConfigError, load, registry, shrink
 from .loop import execute, places
+from .online import execute_online, execute_search, find_band
 from .report import compare, read_results
 
 
@@ -30,6 +31,9 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="every stage on 8 problems and 2 steps, into .lab/smoke; its scores mean nothing",
     )
+    sub = commands.add_parser("band", help="list the training problems worth training on")
+    sub.add_argument("config", type=Path)
+    sub.add_argument("--look-at", type=int, default=2400, help="training problems to try")
     sub = commands.add_parser("compare", help="tabulate the results of an experiment")
     sub.add_argument("experiment")
     arguments = parser.parse_args(argv)
@@ -57,10 +61,19 @@ def run(arguments: argparse.Namespace) -> int:
     if arguments.command == "check":
         print(json.dumps(dataclasses.asdict(config), indent=1))
         return 0
+    folder = arguments.config.resolve().parent
+    if arguments.command == "band":
+        print(find_band(config, folder, arguments.look_at))
+        return 0
     if arguments.smoke:
         config = shrink(config)
     where = places(arguments.config, config.name, arguments.seed, arguments.smoke)
-    record = execute(config, arguments.seed, where, arguments.smoke)
+    if config.search.propose:
+        record = execute_search(config, arguments.seed, where, arguments.smoke, folder)
+    elif config.method.source == "online":
+        record = execute_online(config, arguments.seed, where, arguments.smoke, folder)
+    else:
+        record = execute(config, arguments.seed, where, arguments.smoke)
     print(f"{record['minutes']} minutes, written to {where.result}")
     return 0
 
